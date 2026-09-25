@@ -679,7 +679,7 @@ df_test.columns = df_test.columns.str.strip()
 df_test = drop_missing(df_test)
 print(f'Test records: {len(df_test)}')
 
-test_ds = PandasOverlapDataset(IMAGES_DIR, df_test, transforms=None, overlap=0)
+test_ds = PandasOverlapDataset(IMAGES_DIR, df_test, transforms=None, overlap=int(256*0.1))
 test_loader = DataLoader(test_ds, batch_size=2, shuffle=False, num_workers=NUM_WORKERS, pin_memory=True)
 
 test_gts = []

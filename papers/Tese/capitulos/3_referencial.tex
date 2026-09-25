@@ -1,110 +1,562 @@
 \chapter{Fundamentação Teórica}
 \label{cap:fundamentacao-teorica}
 
-Este capítulo apresenta o embasamento teórico necessário à compreensão dos conceitos explorados neste trabalho. Inicialmente, abordam-se os aspectos clínicos e histopatológicos do câncer de próstata, com foco no sistema de graduação de Gleason. Em seguida, descreve-se a evolução da Inteligência Artificial (IA) e do \textit{Deep Learning} no contexto da Patologia Digital, destacando como essas tecnologias transformaram a análise de lâminas histológicas. Adicionalmente, detalha-se a arquitetura \textit{EfficientNet}, selecionada por sua eficácia no equilíbrio entre profundidade, largura e resolução na classificação de imagens médicas. Por fim, apresenta-se o conceito de Regressão Ordinal, uma abordagem estatística e computacional fundamental para problemas de classificação em que as categorias possuem uma ordem intrínseca de gravidade, como é o caso dos graus histopatológicos do câncer de próstata.
+Este capítulo apresenta o embasamento teórico necessário à compreensão dos conceitos explorados neste trabalho. Foram priorizados os conceitos clínicos, pouco familiares ao público de computação, e os elementos que diferenciam o método (as funções de perda e a estratégia de combinação de modelos), em lugar de fundamentos de aprendizado de máquina já consolidados. Inicialmente, abordam-se os aspectos clínicos e histopatológicos do câncer de próstata, com foco nos sistemas de graduação de Gleason e ISUP. Em seguida, apresenta-se a organização das imagens em patologia digital, com a distinção entre lâminas inteiras e recortes. Na sequência, discutem-se as funções de perda empregadas em cenários de desbalanceamento e de estrutura ordinal, seguidas da arquitetura \textit{EfficientNet}, selecionada por seu equilíbrio entre profundidade, largura e resolução. Por fim, apresentam-se os fundamentos de \textit{ensemble learning} e as métricas de desempenho adotadas.
 
-\section{Câncer de Próstata e Sistema de Graduação de Gleason}
+\section{Câncer de Próstata}
 
-O câncer de próstata configura-se como uma das neoplasias malignas de maior incidência entre homens em escala global, representando um relevante problema de saúde pública devido à morbidade e mortalidade associadas~\cite{ref-siegel2024}. Nesse contexto, a graduação tumoral desempenha papel essencial na definição de estratégias terapêuticas e na estimativa prognóstica. Tradicionalmente baseado na soma dos dois padrões histológicos predominantes, o escore de Gleason evoluiu para o sistema de grupos prognósticos da ISUP (0-5), que proporciona uma melhor estratificação clínica e é amplamente adotado na prática médica contemporânea~\cite{ref-epstein2016}.
-
-O sistema de graduação de Gleason foi originalmente desenvolvido com base em um estudo prospectivo envolvendo mais de 2.900 pacientes, conduzido pela \textit{Veterans Administration} nos Estados Unidos. Proposto pelo Dr. Donald Gleason nas décadas de 1960 e 1970, o método estabeleceu padrões arquiteturais de crescimento do adenocarcinoma prostático e investigou sua relação com o estágio clínico e com desfechos prognósticos. Esses achados fundamentaram a criação do sistema que posteriormente foi incorporado às classificações oficiais da Organização Mundial da Saúde~\cite{chen2016}.
-
-O modelo clássico descreve cinco padrões histológicos arquiteturais distintos. O padrão 1 corresponde a tumores bem diferenciados e geralmente associados a melhor prognóstico, enquanto o padrão 5 representa neoplasias pouco diferenciadas e de comportamento mais agressivo. Considerando que tumores prostáticos frequentemente apresentam heterogeneidade morfológica, introduziu-se o escore de Gleason, obtido pela soma dos padrões predominante e secundário (por exemplo, 3+4=7), demonstrando maior correlação com o comportamento biológico tumoral do que a avaliação isolada de cada padrão~\cite{chen2016}.
-
-Na descrição original, o padrão 1 era caracterizado por glândulas uniformes e bem delimitadas; entretanto, evidências posteriores indicaram que essa morfologia é rara ou inexistente em carcinomas verdadeiros. O padrão 3, mais frequentemente observado, apresenta glândulas neoplásicas individualizadas infiltrando o estroma. Já o padrão 4 é definido pela fusão glandular, presença de estruturas cribriformes ou glândulas malformadas, enquanto o padrão 5 engloba crescimento sólido, necrose ou células isoladas sem formação glandular~\cite{chen2016}.
-
-Com a evolução das técnicas diagnósticas e do entendimento da biologia tumoral, revisões substanciais foram implementadas, especialmente após o consenso da ISUP em 2005. Essas atualizações resultaram na virtual eliminação do padrão 1, na restrição do padrão 2, na reclassificação de determinadas arquiteturas cribriformes como padrão 4 e no estabelecimento de critérios mais rigorosos para a identificação de necrose do tipo comedo no padrão 5. Tais modificações contribuíram para maior reprodutibilidade diagnóstica e para o aprimoramento da correlação prognóstica~\cite{chen2016}.
-
-A adoção dessas revisões impactou significativamente a prática clínica, refletindo-se no aumento da frequência de tumores classificados com escores mais elevados, maior concordância entre achados de biópsia e de espécimes cirúrgicos e maior capacidade preditiva de recorrência bioquímica após prostateAinda assim, a variabilidade intra- e interobservador permanece um desafio diagnóstico relevante, embora reduzida pela padronização dos critérios histopatológicos. dos critérios histopatológicos.
-
-Posteriormente, em 2014, um novo consenso internacional introduziu um sistema prognóstico complementar baseado em grupos de grau (textit{Grade Groups}), que foi incorporado à classificação da OMS. Esse sistema reorganiza os escores de Gleason em cinco categorias prognósticas, facilitando a comunicação clínica e aprimorando a estratificação de risco, sem abandonar os fundamentos morfológicos originais~\cite{chen2016}:
-
-\begin{itemize}
-\item Grupo 1: escore $\leq 6$
-\item Grupo 2: escore 3+4=7
-\item Grupo 3: escore 4+3=7
-\item Grupo 4: escore 8
-\item Grupo 5: escores $\geq 9$
-\end{itemize}
-
-A relação entre os padrões arquiteturais do sistema de Gleason e sua correspondência aos grupos prognósticos pode ser observada na Figura~\ref{fig:gleason_patterns}. A ilustração sintetiza as principais características morfológicas utilizadas no diagnóstico histopatológico e evidencia sua integração à classificação prognóstica contemporânea. Percebe-se que, quanto menor a uniformidade das glândulas, maior a gravidade do tumor.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.9\textwidth]{figuras/gleason_pattern_and_grade_group.png}
-\caption{
-    Representação esquemática dos padrões arquiteturais do sistema de Gleason e sua correspondência aos grupos prognósticos (Grade Groups). \\ 
-    Fonte: \cite{hossain2025}.
-}
-\label{fig:gleason_patterns}
-\end{figure}
-
-\section{Inteligência Artificial e Aprendizagem Profunda em Patologia Digital}
-
-A avaliação histopatológica tradicional de imagens de lâmina inteira baseia-se na análise manual realizada por patologistas, sendo um processo suscetível à variabilidade inter e intraobservador~\cite{ref-bulten2020}, além de demandar tempo e depender da disponibilidade de especialistas. Essas limitações têm impulsionado o desenvolvimento de abordagens automatizadas fundamentadas em técnicas de aprendizado profundo (\textit{Deep Learning}), visando aumentar a reprodutibilidade e eficiência diagnóstica.
-
-Nesse contexto, as Redes Neurais Convolucionais (CNNs) têm demonstrado desempenho expressivo na análise de imagens médicas~\cite{ref-campanella2019}, incluindo tarefas como a detecção e graduação automatizada de padrões de Gleason e de grupos ISUP~\cite{ref-nagpal2019,ref-bulten2020}. A aplicação dessas técnicas na classificação do câncer de próstata tem sido amplamente investigada, com avanços relevantes, especialmente no processamento de WSIs por meio de estratégias baseadas na divisão em \textit{patches} e na integração de informações em múltiplas escalas.
-
-Entre as abordagens existentes, os métodos baseados em segmentação têm apresentado resultados promissores na identificação de estruturas histológicas e na classificação de graus ISUP. Arquiteturas como a U-Net exploram esquemas encoder-decoder capazes de capturar informações contextuais e espaciais, permitindo segmentação semântica detalhada dos tecidos~\cite{ref-bulten2020,ref-singhal2022}.
-
-Paralelamente, estratégias baseadas na extração de \textit{patches} evoluíram significativamente, possibilitando o processamento eficiente de WSIs de alta resolução por meio da análise de regiões menores, seguida da agregação das predições locais. Trabalhos como os de \cite{ref-nagpal2019} e \cite{ref-kott2019} utilizaram CNNs para analisar milhões de \textit{patches}, alcançando desempenho comparável ou superior ao de patologistas especialistas, evidenciando o potencial dessas abordagens no suporte à decisão clínica.
-
-De forma geral, a integração de modelos de aprendizado profundo na patologia digital representa um avanço significativo na automação da análise histopatológica, contribuindo para maior padronização diagnóstica e abrindo caminho para sistemas de apoio baseados em inteligência artificial em ambientes clínicos.
-
-
-\section{Redes Neurais Convolucionais e EfficientNet}
-
-As Redes Neurais Convolucionais (CNNs) representam um dos pilares fundamentais do aprendizado profundo. Inspiradas na organização do córtex visual, essas arquiteturas são projetadas para extrair representações hierárquicas diretamente a partir de dados brutos. A sua evolução, desde os modelos precursores até as arquiteturas modernas, permitiu o aprendizado de padrões visuais complexos, superando a necessidade da engenharia manual de atributos \cite{recentcnn}.
-
-De forma geral, uma CNN é composta por três tipos principais de camadas: Convolucionais, Pooling e totalmente conectadas. As camadas convolucionais aplicam filtros compartilhados espacialmente para gerar mapas de características, reduzindo o número de parâmetros e capturando padrões locais relevantes. Funções de ativação não lineares permitem modelar relações complexas, enquanto camadas de pooling reduzem a dimensionalidade espacial e introduzem invariância a pequenas transformações. Por fim, camadas densas realizam a inferência de alto nível necessária para tarefas de classificação ou de regressão \cite{recentcnn}. 
+A próstata é um órgão do sistema reprodutor masculino, localizado inferiormente à bexiga e circundando a uretra proximal, conforme ilustrado na Figura \ref{fig:prostategland}. Anatomicamente, encontra-se próxima às vesículas seminais e aos ductos ejaculatórios. Sua principal função biológica consiste na produção e secreção de fluidos que compõem o sêmen, contribuindo para a nutrição, a proteção e a viabilidade dos espermatozoides \cite{rebello2021prostate}. Alterações genéticas nas células epiteliais prostáticas podem levar à perda do controle do ciclo celular, resultando em proliferação celular desordenada e no desenvolvimento do câncer de próstata \cite{rebello2021prostate}.	
 
 \begin{figure}
-    \centering
-    \includegraphics[width=\linewidth]{figuras/removebg_arquitetura_cnn_basica_1.png}
-    \caption{Arquitetura ilustrativa de uma Rede Neural Convolucional para classificação de imagens.}
-    \label{fig:cnn_arch}
+	\centering
+	\includegraphics[width=1\linewidth]{figuras/prostate_gland}
+	\caption[Glândula Prostática]{
+		Localização da Glândula Prostática \\
+		Fonte: Adaptado de \cite{nci2024prostate}
+	}
+	\label{fig:prostategland}
+\end{figure}
+
+Globalmente, o câncer de próstata permanece como a segunda neoplasia maligna mais diagnosticada entre homens e a quinta principal causa de morte por câncer no mundo, apresentando uma incidência que varia substancialmente entre diferentes regiões geográficas \cite{rawla2019epidemiology}. Essa variabilidade reflete uma complexa interação entre predisposição genética, fatores ambientais, estilo de vida e condições socioeconômicas \cite{bergengren2023update}.
+
+Diversos fatores de risco têm sido associados ao desenvolvimento do câncer de próstata. Entre os mais bem estabelecidos, destacam-se a idade avançada, o histórico familiar positivo e os fatores genéticos. Além desses, outros fatores relacionados ao estilo de vida, como obesidade, padrões alimentares e níveis reduzidos de atividade física, também têm sido investigados como potenciais contribuintes para o desenvolvimento e progressão da doença \cite{bergengren2023update,perdana2016}. 
+
+A Tabela \ref{tab:risk_factors_prostate} apresenta um resumo dos principais fatores de risco associados ao câncer de próstata descritos na literatura, incluindo fatores demográficos, genéticos, comportamentais e ambientais.
+
+\begin{table}[h]
+	\centering
+	\caption{Principais fatores de risco associados ao câncer de próstata}
+	\label{tab:risk_factors_prostate}
+	\begin{tabular}{lp{10cm}}
+		\hline
+		\textbf{Fator de risco} & \textbf{Descrição} \\
+		\hline
+		
+		Idade & O risco aumenta após os 50 anos, sendo mais comum em homens acima de 65 anos. \\
+		
+		\hline
+		
+		Histórico familiar & Homens com parentes de primeiro grau com câncer de próstata apresentam maior risco de desenvolver a doença. \\
+		
+		\hline
+		
+		Fatores genéticos & Mutações em genes como \textit{BRCA1}, \textit{BRCA2} e \textit{HOXB13} estão associadas ao aumento do risco. \\
+		
+		\hline
+		
+		Etnia & Homens afrodescendentes apresentam maior incidência e mortalidade pela doença. \\
+		
+		\hline
+		
+		Obesidade & Associada a formas mais agressivas do câncer de próstata e a pior prognóstico clínico. \\
+		
+		\hline
+		
+		Dieta & Dietas ricas em gordura animal e pobres em frutas, vegetais e fibras podem aumentar o risco. \\
+		
+		\hline
+		
+		Sedentarismo & A baixa prática de atividade física pode contribuir para alterações metabólicas associadas ao desenvolvimento da doença. \\
+		
+		\hline
+		
+		Exposição ocupacional & Exposição a pesticidas ou outras substâncias químicas podem aumentar o risco em determinadas populações. \\
+		
+		\hline
+		
+	\end{tabular}
+\end{table}
+
+%Entre os fatores de risco não modificáveis mais bem estabelecidos destacam-se a idade avançada (especialmente acima de 65 anos), a ancestralidade africana e o histórico familiar positivo.
+
+Do ponto de vista anatômico e clínico, a localização tumoral na próstata constitui um importante fator prognóstico. Aproximadamente 70-80\% dos carcinomas prostáticos originam-se na zona periférica, região que pode ser acessada por meio do exame de toque retal, permitindo a identificação de alterações suspeitas durante a avaliação clínica. Em contraste, tumores originados na zona de transição ou na zona central são menos frequentes \cite{hammerich_anatomy}. O adenocarcinoma acinar, principal subtipo histológico da doença, caracteriza-se por evolução lenta e frequentemente assintomática em estágios iniciais. Com a progressão tumoral e eventual comprometimento da uretra prostática ou do colo vesical, podem surgir sintomas urinários obstrutivos ou irritativos, que frequentemente se sobrepõem às manifestações clínicas da hiperplasia prostática benigna (HPB), dificultando a distinção clínica entre essas condições \cite{crawford2003epidemiology, rawla2019epidemiology}.
+
+O diagnóstico do câncer de próstata baseia-se tradicionalmente na combinação entre a dosagem sérica do \textit{Prostate Specific Antigen} (PSA), o exame de toque retal e a confirmação histopatológica por biópsia prostática. 
+
+\subsection{Biópsia da Próstata}
+
+A biópsia prostática é o exame padrão para confirmar o câncer de próstata, pois permite a análise histopatológica do tecido suspeito. O procedimento é geralmente realizado com auxílio da ultrassonografia transretal (\textit{Transrectal Ultrasound}, TRUS), que permite a visualização da próstata em tempo real e o direcionamento preciso da agulha de coleta \cite{matlaga2003prostate}. Na Figura \ref{fig:ultrasom} pode-se visualizar uma ilustração do procedimento.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.9\textwidth]{figuras/ultrasom.jpg}
+	\caption{
+		Ilustração de biópsia com auxílio de TRUS. \\ 
+		Fonte: \cite{neumaier2023biopsia}.
+	}
+	\label{fig:ultrasom}
+\end{figure}
+
+A indicação da biópsia baseia-se principalmente em níveis elevados de PSA e em alterações detectadas no exame de toque retal. Embora valores de PSA acima de 4,0 ng/ml sejam tradicionalmente utilizados como referência para investigação, níveis entre 2,5 e 4,0 ng/ml também podem justificar a realização do procedimento em determinados pacientes \cite{matlaga2003prostate}.
+
+Durante o procedimento, são coletados pequenos fragmentos de tecido prostático, denominados \textit{cores}. Inicialmente, utilizava-se o protocolo de sextante, que coletava seis fragmentos da glândula. Entretanto, devido à possibilidade de resultados falso-negativos, protocolos estendidos passaram a ser adotados, com a coleta sistemática de 10 a 12 fragmentos distribuídos nas regiões base, média e ápice da próstata \cite{matlaga2003prostate}. Esses fragmentos são posteriormente analisados por patologistas para identificar a presença de carcinoma.
+
+
+\section{Sistema de Graduação Gleason}
+A avaliação histopatológica tem papel central no manejo clínico do câncer de próstata, uma vez que o grau de diferenciação tumoral está associado ao prognóstico da doença e à escolha da estratégia terapêutica. O sistema de graduação de Gleason é um dos métodos mais amplamente utilizados para caracterizar a agressividade do adenocarcinoma prostático \cite{ref-epstein2016}.
+
+O sistema de Gleason foi originalmente desenvolvido nas décadas de 1960 e 1970 pelo patologista Dr. Donald Gleason, com base em um estudo prospectivo conduzido pela \textit{Veterans Administration} nos Estados Unidos, envolvendo mais de 2.900 pacientes. O objetivo do estudo era investigar a relação entre os padrões arquiteturais de crescimento do adenocarcinoma prostático, o estágio clínico da doença e os desfechos prognósticos observados nos pacientes. Os resultados desse trabalho fundamentaram a criação do sistema de classificação que posteriormente foi incorporado às classificações oficiais da Organização Mundial da Saúde (OMS) \cite{chen2016}.
+
+O modelo clássico descreve cinco padrões histológicos arquiteturais distintos, numerados de 1 a 5, que correspondem a diferentes níveis de diferenciação tumoral. O padrão 1 corresponde a tumores altamente diferenciados, geralmente associados a melhor prognóstico, enquanto o padrão 5 representa neoplasias pouco diferenciadas e de comportamento biológico mais agressivo. Como tumores prostáticos frequentemente apresentam heterogeneidade morfológica, foi introduzido o escore de Gleason, obtido pela soma dos dois padrões histológicos mais prevalentes observados na amostra tumoral (por exemplo, 3+4=7). Essa abordagem demonstrou maior correlação com o comportamento biológico do tumor e com os desfechos clínicos quando comparada à avaliação isolada de um único padrão histológico \cite{chen2016}.
+
+Na descrição original, o padrão 1 era caracterizado por glândulas pequenas, uniformes e bem delimitadas pelo estroma adjacente. Entretanto, estudos posteriores indicaram que tal morfologia é raramente observada em carcinomas prostáticos verdadeiros. O padrão 3, atualmente o mais frequentemente identificado em biópsias prostáticas, caracteriza-se por glândulas neoplásicas individualizadas infiltrando o estroma. Já o padrão 4 é definido pela presença de fusão glandular, estruturas cribriformes ou glândulas malformadas, enquanto o padrão 5 corresponde a tumores com crescimento sólido, necrose ou células isoladas, sem formação glandular definida \cite{chen2016}.
+
+Com o avanço do conhecimento em biologia tumoral e das técnicas diagnósticas, o sistema de Gleason passou por revisões, em especial após o consenso da ISUP em 2005. As principais foram a virtual eliminação do padrão 1, a restrição do padrão 2 e a reclassificação de determinadas arquiteturas cribriformes como padrão 4. O termo cribriforme descreve estruturas glandulares perfuradas por múltiplos pequenos orifícios, semelhantes a uma peneira. A revisão também estabeleceu critérios mais rigorosos para identificar, no padrão 5, a necrose do tipo comedo. Necrose é a morte descontrolada de células ou tecidos causada por agentes patológicos, como isquemia, infecções, traumas ou toxinas; no tipo comedo, o material necrótico ocupa o centro de estruturas glandulares ou ductais. Essas mudanças aumentaram a reprodutibilidade diagnóstica e a correlação prognóstica do sistema \cite{chen2016}.
+
+Posteriormente, em 2014, um novo consenso internacional introduziu um sistema prognóstico complementar baseado em grupos de grau, que atualmente está incorporado às classificações da Organização Mundial da Saúde. Esse sistema, proposto pela ISUP, reorganiza os escores de Gleason em cinco categorias prognósticas, permitindo uma comunicação clínica mais clara e uma estratificação de risco mais precisa \cite{ref-epstein2016}:
+
+\begin{itemize}
+	\item Grupo 1: escore $\leq 6$ (isto é, $3+3$)
+	\item Grupo 2: escore 3+4=7
+	\item Grupo 3: escore 4+3=7
+	\item Grupo 4: escore 8
+	\item Grupo 5: escores $\geq 9$
+\end{itemize}
+
+A relação entre os dois sistemas é o ponto de partida da formulação computacional adotada nesta tese e segue três etapas. Primeiro, o patologista examina a amostra e atribui um padrão de 1 a 5 a cada área tumoral identificada, segundo a arquitetura glandular observada; essa pontuação é feita por lesão, e não por lâmina. Segundo, o escore de Gleason da amostra é obtido pela soma dos dois padrões mais frequentes na biópsia, registrada na forma $a+b$, em que $a$ é o padrão predominante e $b$ o segundo mais extenso (por exemplo, $3+4=7$); na prática contemporânea os padrões 1 e 2 foram virtualmente eliminados, de modo que a soma varia entre 6 e 10 e padrões inferiores a 3 não são considerados na graduação. Terceiro, o grupo ISUP é derivado desse escore conforme a correspondência listada acima.
+
+Dessa construção decorrem duas consequências relevantes para a interpretação dos resultados. A primeira é que o grupo ISUP~1, correspondente ao escore $3+3=6$, já representa uma neoplasia maligna de baixo risco, e não tecido sadio. A segunda é que os grupos 2 e 3 têm a mesma soma (7) e se distinguem apenas pelo padrão predominante, o que torna a fronteira entre eles uma das mais difíceis para o patologista e para modelos automatizados. Como a ausência de neoplasia não recebe grupo no sistema ISUP original, os conjuntos de dados de patologia digital, inclusive o utilizado neste trabalho, acrescentam um grau 0 para as lâminas sem evidência de câncer, o que resulta em seis classes ordenadas de 0 a 5.
+
+A Figura~\ref{fig:gleason_patterns} apresenta uma representação esquemática da correspondência entre os padrões arquiteturais do sistema de Gleason e os respectivos grupos prognósticos. Observa-se um gradiente progressivo de desorganização tecidual à medida que o grau tumoral aumenta. Nos padrões de menor grau, as glândulas apresentam morfologia relativamente preservada e limites bem definidos em relação ao estroma adjacente. À medida que o padrão evolui, verifica-se uma crescente desorganização estrutural, caracterizada por margens infiltrativas, fusão glandular e formação de estruturas irregulares. No padrão 5, associado ao maior risco de progressão tumoral e de metástase, ocorre perda quase completa da arquitetura glandular original, o que reflete um carcinoma altamente agressivo e de rápida evolução.
+
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=1\textwidth]{figuras/gleason_pattern_and_grade_group.png}
+	\caption{
+		Representação esquemática dos padrões arquiteturais do sistema de Gleason e sua correspondência aos grupos prognósticos (Grade Groups). \\ 
+		Adaptado de \cite{hossain2025}.
+	}
+	\label{fig:gleason_patterns}
 \end{figure}
 
 
-O treinamento de redes neurais convolucionais consiste na estimação de um conjunto ótimo de parâmetros por meio da minimização de uma função de perda definida em termos de pares entrada-saída. Formalmente, dado um conjunto de amostras rotuladas, o problema é tratado como uma tarefa de otimização global, na qual os parâmetros da rede são ajustados para reduzir o erro entre as predições e os alvos, sendo o método de gradiente estocástico uma abordagem amplamente empregada para essa finalidade \cite{recentcnn}. Essa formulação estabelece a base do aprendizado supervisionado em CNNs e permite a adaptação do modelo a diferentes tarefas por meio da escolha adequada da função de perda.
+\section{Patologia Digital: Lâminas Inteiras e \textit{Patches}}
+\label{sec:wsi-patch}
 
-O avanço significativo dessas arquiteturas nas últimas décadas está diretamente associado à disponibilidade crescente de grandes conjuntos de dados anotados, bem como ao desenvolvimento de hardware especializado, particularmente de unidades de processamento gráfico, que viabilizaram o treinamento de modelos mais profundos e expressivos. Além disso, técnicas complementares, como o aumento de dados, a inicialização adequada dos pesos e estratégias de regularização, contribuíram para mitigar problemas de sobreajuste e instabilidade durante o treinamento, possibilitando melhor generalização \cite{recentcnn}.
+A digitalização de lâminas histológicas por escâneres de alta resolução deu origem à patologia digital, na qual a análise antes realizada ao microscópio passa a ser conduzida sobre imagens armazenadas em arquivo. O produto dessa digitalização é a imagem de lâmina inteira (\textit{Whole-Slide Image}, WSI), um arquivo piramidal que armazena o mesmo tecido em múltiplos níveis de ampliação e cujas dimensões, na maior ampliação, podem ultrapassar dezenas de milhares de \textit{pixels} em cada eixo. Uma única WSI pode, assim, ocupar alguns gigabytes.
 
-Diversas melhorias estruturais foram introduzidas para ampliar a capacidade representacional das CNNs. No âmbito das camadas convolucionais, extensões como convoluções transpostas e dilatadas permitem ampliar o campo receptivo e reconstruir estruturas espaciais complexas, enquanto variantes que modificam o compartilhamento de pesos buscam capturar invariâncias adicionais. No processamento de pooling, foram propostas abordagens alternativas para preservar informação espacial relevante, e avanços em funções de ativação, regularização e estratégias de otimização contribuíram para aprimorar a estabilidade e a eficiência do treinamento. De maneira geral, essas evoluções consolidaram as CNNs como uma estrutura flexível e adaptável a múltiplos domínios de aplicação \cite{recentcnn}.
+Essa escala impede que a imagem seja fornecida diretamente a uma rede neural, pois a memória de vídeo não comporta o tensor correspondente e as arquiteturas usuais de classificação não foram projetadas para entradas dessa magnitude. A prática usual é particionar a WSI em recortes retangulares de tamanho fixo, chamados \textit{patches}, tipicamente de $256\times256$ a $512\times512$ \textit{pixels}, que passam a ser as unidades manipuladas pelo modelo. Como o tecido ocupa apenas uma fração da área da lâmina, o restante sendo fundo, a extração é usualmente acompanhada de um critério de seleção que descarta os recortes sem conteúdo tecidual relevante.
 
-Como consequência dessa evolução metodológica, CNNs passaram a ser empregadas em um amplo espectro de tarefas, incluindo a classificação de imagens, a detecção e o rastreamento de objetos, o reconhecimento de texto em cenários naturais, o processamento de fala e a modelagem de linguagem. Tal diversidade evidencia a capacidade dessas redes de aprender representações hierárquicas e transferíveis, reforçando seu papel central no avanço da visão computacional e de áreas correlatas \cite{recentcnn}.
-
-Entre as arquiteturas contemporâneas que exploram essas contribuições, a família \textit{EfficientNet} destaca-se por oferecer uma relação particularmente favorável entre desempenho preditivo e eficiência computacional. Proposta por \cite{ref-tan2019}, essa abordagem observa que o escalonamento convencional de redes profundas costuma ser realizado de forma independente da profundidade, da largura ou da resolução, o que pode resultar em uso ineficiente de recursos. Como alternativa, o método de \textit{compound scaling} ajusta simultaneamente essas dimensões por meio de coeficientes compartilhados, permitindo um balanceamento sistemático entre capacidade representacional e custo computacional.
-
-Além do escalonamento composto, a EfficientNet fundamenta-se em uma arquitetura base obtida por \textit{Neural Architecture Search}, denominada EfficientNet-B0, projetada para equilibrar precisão e complexidade em termos de FLOPs. Essa rede utiliza blocos MBConv combinados com mecanismos de \textit{squeeze-and-excitation}, promovendo a recalibração adaptativa dos canais e a melhor modelagem das dependências entre as características. A partir desse modelo inicial, variantes progressivamente maiores (B1–B7) são derivadas por escalonamento composto, ampliando a expressividade da rede enquanto preservam consistência estrutural \cite{ref-tan2019}.
-
-\section{Funções de Perda}
-
-\section{Aprendizagem em Conjunto}
-
-Para maximizar o desempenho preditivo, adota-se o uso de \textit{ensembles} (conjuntos de modelos). A literatura apoia essa abordagem devido à sua maior robustez e capacidade de generalização em comparação com o uso de modelos individuais~\cite{mian2024ensemble}. Diferentes estratégias podem ser utilizadas para combinar as predições:
+Essa decomposição estabelece duas granularidades de análise:
 
 \begin{itemize}
-    \item \textbf{Média Simples}: As probabilidades preditas de cada modelo são combinadas usando uma média aritmética, assumindo que todos os modelos contribuem igualmente para a decisão final.
-    \item \textbf{Média Ponderada}: Segue o mesmo princípio, mas atribui pesos diferentes a cada modelo, geralmente definidos com base no desempenho individual em um conjunto de validação.
-    \item \textbf{Máximo}: A decisão final é obtida selecionando, para cada classe, a maior probabilidade predita entre os modelos do \textit{ensemble}.
-    \item \textbf{Votação Majoritária}: Cada modelo produz uma predição discreta, e a classe mais frequentemente predita é selecionada como a saída final.
+	\item Nível de WSI: o modelo produz um único rótulo para a lâmina inteira. Essa granularidade corresponde ao desfecho clínico, pois o grau ISUP é atribuído à biópsia e não a uma região isolada, e exige apenas o rótulo global, disponível no laudo. Em contrapartida, a supervisão é fraca: um único rótulo precisa explicar milhares de recortes, o que demanda algum mecanismo de agregação da informação distribuída na lâmina.
+
+	\item Nível de \textit{patch}: cada recorte recebe seu próprio rótulo e é tratado como uma amostra independente. O volume de dados de treinamento cresce em ordens de magnitude e o desbalanceamento tende a se atenuar, mas a rotulagem depende de anotações regionais (máscaras de segmentação produzidas por especialistas), cuja obtenção é onerosa. Além disso, classificar recortes isoladamente não resolve o problema clínico: obter o grau da lâmina exige uma etapa adicional de agregação, nem sempre presente nos trabalhos que adotam essa granularidade.
 \end{itemize}
 
-\section{Métricas de Avaliação}
+Neste trabalho, os \textit{patches} são utilizados como mecanismo de compressão da lâmina, não como unidade de rotulagem. Os recortes mais informativos de cada WSI são reorganizados em uma única imagem composta, à qual se associa o rótulo global da lâmina. A avaliação, portanto, ocorre integralmente em nível de WSI, conforme detalhado no Capítulo~\ref{cap:materiais-metodo}.
 
-Para avaliação, utilizam-se métricas como a acurácia e o Kappa Quadrático Ponderado de Cohen.
+\section{Aprendizagem Profunda}
+	A Aprendizagem Profunda (\textit{Deep Learning}) é um subcampo da aprendizagem de máquina que utiliza modelos computacionais compostos por múltiplas camadas de processamento para aprender representações hierárquicas dos dados, capturando diferentes níveis de abstração. Esses modelos, geralmente baseados em redes neurais artificiais profundas, têm apresentado bom desempenho em diversas aplicações, como reconhecimento de fala, reconhecimento de objetos em imagens, processamento de linguagem natural e detecção de padrões complexos em grandes volumes de dados \cite{lecun2015deep}.
+	
+	Diferentemente das abordagens tradicionais de aprendizagem de máquina, que dependem da projeção manual de descritores por especialistas do domínio (\textit{feature engineering}), a aprendizagem profunda permite que as representações sejam aprendidas diretamente a partir dos dados brutos. Essa característica é relevante em histopatologia, domínio no qual os padrões discriminantes, como arranjos glandulares, grau de fusão e perda de arquitetura, são difíceis de formalizar em descritores explícitos.
 
-A acurácia é definida como:
-\[
-A = \frac{TP + TN}{TP + TN + FP + FN},
-\]
-onde $TP$ (verdadeiros positivos) corresponde aos casos em que o modelo identifica corretamente uma classe, e $TN$ (verdadeiros negativos) representa instâncias corretamente reconhecidas como não pertencentes a essa classe.
+	\subsection{Funções de Perda}
+	
+	A função de perda (\textit{loss function}) quantifica a discrepância entre as previsões do modelo e os rótulos reais. Essa medida de erro orienta o processo de otimização, permitindo ajustar os pesos da rede por meio do algoritmo de \textit{backpropagation} para minimizar o custo global empírico. Embora a entropia cruzada (\textit{cross-entropy}) seja a métrica padrão para classificação multiclasse, muitos problemas apresentam distribuições de dados fortemente desequilibradas ou categorias com ordem intrínseca, o que exige funções de perda especializadas para evitar um ajuste subótimo das fronteiras de decisão.
+	
+	\subsubsection{\textit{Focal Loss}}	
+	A \textit{Focal Loss} foi projetada para mitigar o viés decorrente do desequilíbrio extremo entre as classes, um desafio recorrente na classificação de dados raros e de anomalias \cite{focal_loss_iot}. Sua formulação matemática, para um problema de classificação binária, é definida como:
+	
+	\begin{equation}
+		\mathcal{L}_{\text{focal}} = - \alpha_t (1 - p_t)^\gamma \log(p_t)
+	\end{equation}
+	
+	onde $p_t$ representa a probabilidade predita para a classe verdadeira, $\alpha_t \in [0,1]$ é um fator de balanceamento entre classes, e $\gamma \geq 0$ é o parâmetro de focalização que controla a atenuação das amostras fáceis. Para $\gamma = 0$, a função se reduz à entropia cruzada tradicional. À medida que $\gamma$ aumenta, o termo $(1 - p_t)^\gamma$ reduz progressivamente a contribuição de exemplos bem classificados ($p_t \to 1$), concentrando o aprendizado em amostras difíceis e em classes minoritárias \cite{focal_loss_liver}. Dessa forma, a \textit{Focal Loss} evita que o gradiente seja dominado por classes predominantes, favorecendo uma melhor generalização em cenários com distribuições desbalanceadas.
+	
+	
+\subsubsection{\textit{Ordinal Loss}}
+\label{subsub:ordinal-loss}	
+Em muitos problemas de diagnóstico e análise, as classes não são mutuamente independentes, mas representam uma escala contínua de progressão (como estágios de uma anomalia ou graus de uma patologia), caracterizando um problema de regressão ordinal \cite{imbalanced_ordinal_nn}. Nesses casos, tratar os rótulos como categorias nominais descarta a informação de ordem, e um erro entre graus distantes na escala tem impacto maior do que um erro entre classes adjacentes. Para incorporar essa estrutura ordinal no processo de otimização, pode-se definir explicitamente uma função de perda sensível à distância entre classes.
 
-O Kappa Quadrático Ponderado de Cohen ($\kappa$)~\cite{ref-cohen1968} é dado por:
-\[
-\kappa = 1 - \frac{\sum_{i,j} w_{ij} O_{ij}}{\sum_{i,j} w_{ij} E_{ij}},
-\qquad
-w_{ij} = \frac{(i-j)^2}{(k-1)^2}.
-\]
-Aqui, $O_{ij}$ e $E_{ij}$ denotam as matrizes de confusão observada e esperada, respectivamente, e $k$ é o número de classes. Essa métrica é adequada à natureza ordinal dos graus de Gleason, pois atribui penalidades maiores ($w_{ij} \propto (i-j)^2$) a erros entre classes mais distantes.
+Uma formulação prática da \textit{Ordinal Loss} baseia-se na comparação entre a classe esperada predita pelo modelo e a classe alvo real. Seja $\mathbf{p} = (p_1, p_2, \dots, p_K)$ o vetor de probabilidades preditas após a função de ativação, e $\mathbf{y} = (y_1, y_2, \dots, y_K)$ a codificação ordinal do rótulo verdadeiro. A classe esperada predita pode ser definida como:
+
+\begin{equation}
+	\hat{c} = \sum_{k=1}^{K} p_k
+\end{equation}
+
+De forma análoga, a classe alvo é dada por:
+
+\begin{equation}
+	c = \sum_{k=1}^{K} y_k
+\end{equation}
+
+A \textit{Ordinal Loss} é então definida como o desvio quadrático entre essas duas quantidades, normalizado pelo quadrado do número de limiares, de modo que seu valor permaneça restrito ao intervalo $[0,1]$ e, portanto, na mesma escala do termo de classificação com o qual será combinada:
+
+\begin{equation}
+	\mathcal{L}_{ordinal} = \frac{\left( \hat{c} - c \right)^2}{K^2}
+\end{equation}
+
+Para um conjunto de $N$ amostras, a função de perda média é dada por:
+
+\begin{equation}
+	\mathcal{L}_{ord} = \frac{1}{N} \sum_{i=1}^{N} \frac{\left( \hat{c}_i - c_i \right)^2}{K^2}
+	\label{eq:ordinal-loss}
+\end{equation}
+
+Essa formulação penaliza a distância entre a classe prevista e a classe real, de modo que erros mais distantes na escala ordinal recebem penalizações maiores. Como a penalização é quadrática, ela cresce com o quadrado da distância, a mesma ponderação empregada pelo coeficiente kappa quadrático usado na avaliação. A normalização por $K^2$ tem uma função prática: sem ela, o termo ordinal cresceria com o número de classes e dominaria o termo de classificação na soma, exigindo uma recalibração dos pesos a cada mudança de escala do problema. Abordagens como a \textit{Ordinal Focal Loss} estendem essa ideia ao incorporar mecanismos de reponderação dinâmica inspirados na \textit{Focal Loss}, permitindo lidar simultaneamente com a estrutura ordinal e o desbalanceamento de classes \cite{focal_loss_iot,ma2025ordinal}.
+	
+\subsection{Redes Neurais Convolucionais}
+
+As Redes Neurais Convolucionais (\textit{Convolutional Neural Networks}, CNNs) constituem a classe de modelos de aprendizado profundo voltada ao processamento de dados com estrutura espacial regular, como imagens digitais. A propriedade mais relevante para este trabalho é a composição hierárquica das camadas convolucionais: as camadas iniciais respondem a características de baixo nível, como bordas e texturas, e as mais profundas codificam estruturas progressivamente mais complexas \cite{lecun1998, goodfellow2016deep}. Essa hierarquia permite representar padrões morfológicos sutis, como a fusão glandular que distingue o padrão de Gleason 4 do 3, sem descrevê-los manualmente.
+
+No domínio médico, as CNNs consolidaram-se como ferramentas de apoio ao diagnóstico assistido por computador, com estudos comparativos demonstrando desempenho equivalente ou superior ao de especialistas humanos em tarefas específicas de reconhecimento visual, como na classificação de lesões dermatológicas \cite{esteva2017dermatologist}. Quatro das cinco famílias de \textit{backbones} avaliadas nesta tese pertencem a essa classe: ResNet, DenseNet, EfficientNet e ConvNeXt. Elas são descritas nas subseções seguintes em ordem cronológica, pois cada uma responde a uma limitação identificada na anterior. A quinta família, o \textit{Swin Transformer}, pertence a um paradigma distinto e é tratada na Seção~\ref{sec:transformers}.
+
+\subsubsection{ResNet e as Conexões Residuais}
+\label{subsub:resnet}
+
+Até meados da década de 2010, o aprofundamento das redes convolucionais esbarrava em um obstáculo que não se explicava por sobreajuste: a partir de certa profundidade, o erro de \textit{treinamento}, além do erro de teste, passava a crescer com o acréscimo de camadas. Trata-se de um problema de otimização, e não de capacidade, uma vez que uma rede mais profunda pode, em princípio, reproduzir qualquer função representável por uma rede mais rasa bastando que as camadas excedentes aprendam a identidade. A dificuldade está em aprendê-la: uma pilha de transformações não lineares tem dificuldade em convergir para o mapeamento identidade, e o gradiente propagado ao longo de muitas camadas tende a se degradar.
+
+A \textit{ResNet}, proposta por \citeonline{he2016deep}, resolve esse problema reformulando o alvo do aprendizado. Em vez de exigir que um bloco de camadas aprenda o mapeamento desejado $\mathcal{H}(x)$ diretamente, o bloco aprende o resíduo $\mathcal{F}(x) = \mathcal{H}(x) - x$, e a saída é reconstituída por uma conexão de atalho (\textit{skip connection}) que soma a entrada original:
+
+\begin{equation}
+	y = \mathcal{F}(x, \{W_i\}) + x
+	\label{eq:residual}
+\end{equation}
+
+onde $\{W_i\}$ são os pesos das camadas do bloco. Assim, para reproduzir a identidade, basta que $\mathcal{F}$ convirja para zero, o que é mais fácil do que ajustar uma pilha de camadas para o mapeamento identidade. Do ponto de vista da retropropagação, a soma em~\eqref{eq:residual} cria um caminho aditivo pelo qual o gradiente flui sem atenuação multiplicativa até as camadas iniciais, mitigando o desvanecimento do gradiente.
+
+Essa formulação viabilizou o treinamento estável de redes com dezenas a centenas de camadas. As variantes canônicas (ResNet-18, ResNet-34, ResNet-50, ResNet-101 e ResNet-152) diferem no número e no tipo de bloco empregado: as duas primeiras utilizam blocos básicos com duas convoluções $3 \times 3$, enquanto as demais adotam blocos \textit{bottleneck}, nos quais uma convolução $3 \times 3$ é precedida e seguida por convoluções $1 \times 1$ que reduzem e restauram a dimensionalidade dos canais, reduzindo o custo computacional sem sacrificar a profundidade. A ResNet permanece a referência de comparação mais utilizada em visão computacional, razão pela qual foi incluída entre as famílias avaliadas nesta tese.
+
+\subsubsection{DenseNet e a Conectividade Densa}
+\label{subsub:densenet}
+
+A \textit{DenseNet}, proposta por \citeonline{huang2017densely}, parte da mesma motivação da ResNet, a necessidade de preservar o fluxo de informação e de gradiente ao longo da profundidade, e a leva ao limite. Em vez de conectar cada camada apenas à seguinte e à sua entrada imediata, cada camada recebe como entrada a concatenação dos mapas de características de todas as camadas anteriores dentro de um mesmo bloco denso:
+
+\begin{equation}
+	x_\ell = H_\ell\!\left(\left[x_0, x_1, \dots, x_{\ell-1}\right]\right)
+	\label{eq:densenet}
+\end{equation}
+
+onde $[\cdot]$ denota concatenação ao longo da dimensão de canais e $H_\ell$ é a composição de normalização em lote, ativação e convolução. A ResNet \textit{soma} as representações, o que pode obscurecer a informação transmitida; a DenseNet as \textit{concatena}, preservando as características de cada nível de profundidade e permitindo que camadas posteriores acessem diretamente representações de baixo nível.
+
+Duas propriedades decorrem dessa formulação e justificam sua inclusão neste trabalho. A primeira é a eficiência paramétrica: como cada camada tem acesso ao conhecimento coletivo do bloco, ela precisa contribuir com poucos mapas de características novos, quantidade chamada de taxa de crescimento (\textit{growth rate}), o que resulta em redes com número de parâmetros consideravelmente menor que o de ResNets de acurácia comparável. A segunda é a reutilização de características de baixo nível, potencialmente vantajosa em histopatologia, domínio no qual textura e padrão cromático local carregam informação diagnóstica que não deve ser descartada nas camadas profundas. As variantes canônicas (DenseNet-121, DenseNet-161, DenseNet-169 e DenseNet-201) diferem no número de camadas por bloco denso e na taxa de crescimento adotada.
+
+\subsubsection{EfficientNet e o Escalonamento Composto}
+
+O \textit{EfficientNet}, proposto por \cite{ref-tan2019}, introduz uma abordagem sistemática para o escalonamento de Redes Neurais Convolucionais profundas. Diferentemente de métodos tradicionais, que ampliam apenas uma dimensão da rede, como a profundidade ou a largura, o EfficientNet propõe um método de escalonamento composto (\textit{compound scaling}), no qual múltiplas dimensões da arquitetura são ampliadas de forma conjunta e balanceada.
+
+Especificamente, o método considera três dimensões principais da rede: profundidade ($d$), largura ($w$) e resolução da imagem de entrada ($r$). O escalonamento é controlado por um coeficiente composto $\phi$, que determina o nível global de ampliação do modelo. A partir desse coeficiente, as três dimensões são escaladas segundo as seguintes relações:
+
+\begin{equation}
+	\begin{aligned}
+		\text{profundidade: } & d = \alpha^\phi \\
+		\text{largura: } & w = \beta^\phi \\
+		\text{resolução: } & r = \gamma^\phi
+	\end{aligned}
+\end{equation}
+
+onde $\alpha$, $\beta$ e $\gamma$ são constantes positivas determinadas empiricamente por meio de uma busca em um pequeno espaço de arquiteturas, sujeitas à restrição $\alpha \cdot \beta^2 \cdot \gamma^2 \approx 2$, garantindo que o custo computacional aumente de forma controlada a cada incremento de $\phi$.
+
+Como ilustrado na Figura \ref{fig:efficientnet_scaling}, esse mecanismo de escalonamento composto ajusta a largura (número de canais), a profundidade (número de camadas) e a resolução (dimensão da entrada) de forma proporcional. Em comparação com o escalonamento de uma única dimensão, essa abordagem obtém melhor desempenho preditivo com menos parâmetros e menor custo computacional.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=1\textwidth]{figuras/compound_scale.png}
+	\caption{Comparação entre diferentes métodos de escalonamento. \\
+	Adaptado de \cite{ref-tan2019}.}
+	\label{fig:efficientnet_scaling}
+\end{figure}
+
+A arquitetura base, denominada EfficientNet-B0, foi obtida por meio de \textit{Neural Architecture Search} (NAS). A partir dessa arquitetura inicial, modelos maiores, EfficientNet-B1 até EfficientNet-B7, são gerados aplicando-se progressivamente o coeficiente de escalonamento $\phi$, resultando em redes com diferentes compromissos entre precisão e custo computacional. A Tabela \ref{tab:efficientnet_full} reproduz os resultados reportados por \citeonline{ref-tan2019} no conjunto ImageNet, comparando as variantes da EfficientNet a arquiteturas clássicas. Esses dados não foram medidos neste trabalho e são apresentados para caracterizar o compromisso entre acurácia e custo que motivou a inclusão desta família. A EfficientNet-B0 supera a ResNet-50 em acurácia com cerca de cinco vezes menos parâmetros e uma ordem de magnitude menos operações de ponto flutuante, o que é conveniente quando as imagens de entrada são de alta resolução e o orçamento computacional é limitado. Esses números, porém, referem-se ao ImageNet, e sua transferência para a graduação ISUP em histopatologia é avaliada pela comparação entre famílias descrita na Seção~\ref{sec:familias}.
+	
+\begin{table*}[htbp]
+	\centering
+	\begin{tabular}{lcccc}
+		\toprule
+		\textbf{Modelo} & \textbf{Top-1 (\%)} & \textbf{Top-5 (\%)} & \textbf{\#Params (M)} & \textbf{FLOPs (B)} \\
+		\midrule
+		
+		\textbf{EfficientNet-B0} & \textbf{77.1} & \textbf{93.3} & \textbf{5.3} & \textbf{0.39} \\
+		ResNet-50                & 76.0 & 93.0 & 26  & 4.1 \\
+		DenseNet-169             & 76.2 & 93.2 & 14  & 3.5 \\
+		
+		\midrule
+		\textbf{EfficientNet-B1} & \textbf{79.1} & \textbf{94.4} & \textbf{7.8} & \textbf{0.70} \\
+		ResNet-152               & 77.8 & 93.8 & 60  & 11.0 \\
+		DenseNet-264             & 77.9 & 93.9 & 34  & 6.0 \\
+		Inception-v3             & 78.8 & 94.4 & 24  & 5.7 \\
+		Xception                 & 79.0 & 94.5 & 23  & 8.4 \\
+		
+		\midrule
+		\textbf{EfficientNet-B2} & \textbf{80.1} & \textbf{94.9} & \textbf{9.2} & \textbf{1.0} \\
+		Inception-v4             & 80.0 & 95.0 & 48  & 13 \\
+		Inception-ResNet-v2      & 80.1 & 95.1 & 56  & 13 \\
+		
+		\midrule
+		\textbf{EfficientNet-B3} & \textbf{81.6} & \textbf{95.7} & \textbf{12} & \textbf{1.8} \\
+		ResNeXt-101              & 80.9 & 95.6 & 84  & 32 \\
+		PolyNet                  & 81.3 & 95.8 & 92  & 35 \\
+		
+		\midrule
+		\textbf{EfficientNet-B4} & \textbf{82.9} & \textbf{96.4} & \textbf{19} & \textbf{4.2} \\
+		SENet                    & 82.7 & 96.2 & 146 & 42 \\
+		NASNet-A                 & 82.7 & 96.2 & 89  & 24 \\
+		AmoebaNet-A              & 82.8 & 96.1 & 87  & 23 \\
+		PNASNet                  & 82.9 & 96.2 & 86  & 23 \\
+		
+		\midrule
+		\textbf{EfficientNet-B5} & \textbf{83.6} & \textbf{96.7} & \textbf{30} & \textbf{9.9} \\
+		AmoebaNet-C              & 83.5 & 96.5 & 155 & 41 \\
+		
+		\midrule
+		\textbf{EfficientNet-B6} & \textbf{84.0} & \textbf{96.8} & \textbf{43} & \textbf{19} \\
+		
+		\midrule
+		\textbf{EfficientNet-B7} & \textbf{84.3} & \textbf{97.0} & \textbf{66} & \textbf{37} \\
+		GPipe                    & 84.3 & 97.0 & 557 & - \\
+		
+		\bottomrule
+	\end{tabular}
+	\caption{Resultados de desempenho do EfficientNet no ImageNet. Todos os modelos EfficientNet são derivados do EfficientNet-B0 utilizando escalonamento composto. \\
+	Adaptado de \cite{ref-tan2019}.}
+	\label{tab:efficientnet_full}
+\end{table*}
+
+\subsubsection{ConvNeXt e a Modernização das Redes Convolucionais}
+\label{subsub:convnext}
+
+A ascensão dos transformadores de visão a partir de 2020 deslocou o estado da arte em classificação de imagens e sugeriu que a vantagem observada decorreria do mecanismo de autoatenção. A \textit{ConvNeXt}, proposta por \citeonline{liu2022convnet}, testa essa interpretação. Partindo de uma ResNet-50 convencional, os autores aplicam progressivamente ao seu projeto as escolhas arquiteturais e o receituário de treinamento que caracterizam os transformadores hierárquicos, medindo o ganho de cada modificação isoladamente e sem introduzir nenhum mecanismo de atenção.
+
+As modificações incidem sobre cinco eixos. O primeiro é a proporção de estágios, ajustada da distribuição $(3,4,6,3)$ da ResNet-50 para $(3,3,9,3)$, replicando a alocação de blocos dos transformadores hierárquicos. O segundo é a substituição da haste convolucional inicial por uma camada de \textit{patchify}, isto é, uma convolução $4 \times 4$ com passo 4 que particiona a imagem em blocos não sobrepostos, análoga à tokenização dos transformadores. O terceiro é a adoção de convoluções separáveis por profundidade (\textit{depthwise}) com núcleos maiores, de $7 \times 7$, ampliando o campo receptivo de cada camada em direção ao alcance da atenção por janelas. O quarto é a reorganização do bloco em um formato de gargalo invertido, no qual a dimensão interna é expandida em vez de comprimida. O quinto compreende substituições pontuais: normalização em lote por normalização por camada, ReLU por GELU, e a redução do número de camadas de normalização e de ativação por bloco.
+
+O resultado é uma rede puramente convolucional que iguala ou supera transformadores hierárquicos de custo equivalente, o que indica que boa parte do ganho atribuído à atenção provinha de decisões de projeto e de protocolo de treinamento transferíveis a arquiteturas convolucionais. Na comparação entre famílias desta tese, a ConvNeXt, convolucional em sua mecânica e moderna em seu projeto, permite separar o efeito do paradigma (convolução \textit{versus} atenção) do efeito do receituário arquitetural. As variantes avaliadas são ConvNeXt-Tiny, Small, Base e Large, que diferem na largura dos canais e no número de blocos por estágio.
+
+\section{Transformadores de Visão}
+\label{sec:transformers}
+
+O mecanismo de autoatenção, originalmente proposto para processamento de linguagem natural \cite{vaswani2017attention}, foi transposto para visão computacional pelo \textit{Vision Transformer} (ViT) \cite{dosovitskiy2021image}. A ideia central consiste em particionar a imagem em blocos de tamanho fixo, projetá-los linearmente em vetores de \textit{tokens}, somar a esses vetores uma codificação posicional e processá-los por uma pilha de blocos de atenção multi-cabeça (\textit{Multi-head Self-Attention}, MSA). Diferentemente da convolução, cuja conectividade é local por construção, a autoatenção relaciona todos os pares de \textit{tokens} desde a primeira camada, oferecendo um campo receptivo global imediato.
+
+Essa propriedade tem um custo: a complexidade da autoatenção cresce quadraticamente com o número de \textit{tokens}, isto é, com o quadrado do número de \textit{pixels} da imagem. Para as resoluções envolvidas em patologia digital, essa característica é proibitiva. Soma-se a isso a ausência dos vieses indutivos de localidade e de invariância à translação que as convoluções incorporam por construção, o que torna o ViT dependente de conjuntos de pré-treinamento de escala muito superior à necessária para redes convolucionais.
+
+\subsection{Swin Transformer}
+\label{sub:swin}
+
+O \textit{Swin Transformer} (\textit{Shifted Window Transformer}), proposto por \citeonline{liu2021swin}, trata ambas as limitações por meio de duas construções.
+
+A primeira é o cômputo da atenção restrito a janelas locais não sobrepostas (\textit{Window Multi-head Self-Attention}, W-MSA). Em vez de relacionar todos os \textit{tokens} da imagem, a atenção é calculada apenas entre os \textit{tokens} contidos em cada janela de tamanho fixo $M \times M$. Como o número de janelas cresce linearmente com o número de \textit{tokens} e o custo interno de cada janela é constante, a complexidade total torna-se linear na resolução da imagem.
+
+A segunda construção corrige um efeito colateral da primeira. Janelas fixas e não sobrepostas impedem qualquer troca de informação entre regiões vizinhas que estejam em janelas distintas, o que reintroduz uma localidade estrita. A solução consiste em alternar, entre blocos consecutivos, a partição em janelas com uma partição deslocada de $\lfloor M/2 \rfloor$ \textit{pixels} em ambas as direções (\textit{Shifted Window Multi-head Self-Attention}, SW-MSA). Um \textit{token} situado na fronteira de uma janela no bloco $\ell$ encontra-se no interior de outra janela no bloco $\ell+1$, de modo que a informação se propaga entre janelas ao longo da profundidade sem que a atenção global precise ser calculada em nenhum momento. Dois blocos consecutivos são, assim, definidos como:
+
+\begin{equation}
+	\begin{aligned}
+		\hat{z}^{\ell}   &= \text{W-MSA}\!\left(\text{LN}\!\left(z^{\ell-1}\right)\right) + z^{\ell-1}, \\
+		z^{\ell}         &= \text{MLP}\!\left(\text{LN}\!\left(\hat{z}^{\ell}\right)\right) + \hat{z}^{\ell}, \\
+		\hat{z}^{\ell+1} &= \text{SW-MSA}\!\left(\text{LN}\!\left(z^{\ell}\right)\right) + z^{\ell}, \\
+		z^{\ell+1}       &= \text{MLP}\!\left(\text{LN}\!\left(\hat{z}^{\ell+1}\right)\right) + \hat{z}^{\ell+1},
+	\end{aligned}
+	\label{eq:swin-blocks}
+\end{equation}
+
+onde $\text{LN}$ denota normalização por camada e $\text{MLP}$ o perceptron de múltiplas camadas do bloco.
+
+O Swin adota ainda uma organização hierárquica em quatro estágios: entre estágios consecutivos, camadas de fusão de blocos (\textit{patch merging}) concatenam grupos de quatro \textit{tokens} vizinhos e reduzem a resolução espacial pela metade, dobrando a dimensão dos canais. O resultado é uma pirâmide de representações multiescala análoga à das redes convolucionais, o que torna a arquitetura adequada tanto à classificação quanto a tarefas densas. As variantes avaliadas nesta tese (Swin-Tiny, Swin-Small e Swin-Base) diferem na dimensão de canais do primeiro estágio e no número de blocos por estágio.
+
+O Swin foi incluído na comparação entre famílias por sua adequação ao problema: o custo linear em relação à resolução viabiliza sua aplicação a imagens compostas de alta resolução, e a atenção por janelas oferece um mecanismo de agregação de contexto entre recortes distantes da lâmina que as convoluções só alcançam por acúmulo de profundidade.
+
+\section{Otimização de Hiperparâmetros}
+\label{sec:hpo}
+
+Hiperparâmetros são as variáveis de configuração que governam o processo de treinamento e a capacidade do modelo, mas que não são ajustadas pelo próprio treinamento: taxa de aprendizado, decaimento de pesos, taxa de \textit{dropout}, tamanho do lote, extensão do ajuste fino e os coeficientes da função de perda, entre outros. Sua escolha tem efeito comparável ao da escolha da arquitetura, e o desempenho reportado para um modelo é, a rigor, o desempenho de um par (arquitetura, configuração) \cite{yu2020hyper}.
+
+Isso tem consequência para o desenho experimental desta tese. Quando arquiteturas distintas são treinadas com uma configuração comum, herdada de um ajuste feito para apenas uma delas, a comparação resultante é enviesada: mede-se a capacidade representacional de cada rede confundida com a adequação acidental daquela configuração a cada uma. Uma comparação entre famílias só é legítima se cada arquitetura receber a oportunidade de ser configurada em seus próprios termos, sob orçamento de busca equivalente.
+
+\subsection{Estratégias de Busca}
+
+A busca em grade (\textit{grid search}) enumera exaustivamente o produto cartesiano de um conjunto discreto de valores por hiperparâmetro. É simples e paralelizável, mas seu custo cresce exponencialmente com o número de variáveis, e ela desperdiça avaliações em dimensões pouco influentes: se apenas dois de seis hiperparâmetros afetam substancialmente o resultado, a grade avalia repetidamente as mesmas configurações relevantes variando apenas as irrelevantes.
+
+A busca aleatória (\textit{random search}) amostra configurações independentemente de distribuições definidas sobre cada hiperparâmetro. \citeonline{bergstra2012random} demonstraram que, sob o pressuposto realista de que poucos hiperparâmetros dominam o desempenho, a busca aleatória encontra boas configurações com menos avaliações que a busca em grade, pois cada amostra explora um valor distinto em cada dimensão. Ambas as estratégias, contudo, são \textit{sem memória}: nenhuma informação das avaliações já realizadas orienta as seguintes.
+
+A otimização bayesiana corrige essa deficiência \cite{shahriari2015taking}. Ela constrói um modelo substituto (\textit{surrogate}) probabilístico da função objetivo, no caso o desempenho de validação em função da configuração, e utiliza esse modelo para decidir qual configuração avaliar em seguida, equilibrando a exploração de regiões pouco amostradas com o aproveitamento de regiões já identificadas como promissoras. Como cada avaliação envolve um treinamento completo e, portanto, é custosa, aproveitar a informação acumulada é importante sob orçamento limitado.
+
+\subsection{\textit{Tree-structured Parzen Estimator}}
+\label{sub:tpe}
+
+O \textit{Tree-structured Parzen Estimator} (TPE), proposto por \citeonline{bergstra2011algorithms}, é o algoritmo de otimização bayesiana adotado neste trabalho. Diferentemente das abordagens que modelam diretamente $p(y \mid x)$ por meio de um processo gaussiano, o TPE modela a distribuição inversa $p(x \mid y)$, dividindo as configurações já avaliadas em dois grupos segundo um limiar $y^{*}$ do valor objetivo, e ajustando a cada grupo uma densidade estimada por janelas de Parzen:
+
+\begin{equation}
+	p(x \mid y) =
+	\begin{cases}
+		\ell(x), & \text{se } y < y^{*} \\
+		g(x),    & \text{se } y \geq y^{*}
+	\end{cases}
+	\label{eq:tpe}
+\end{equation}
+
+onde $\ell(x)$ é a densidade das configurações que produziram os melhores resultados e $g(x)$ a das demais. A configuração seguinte é escolhida de modo a maximizar a razão $\ell(x)/g(x)$, isto é, privilegiando regiões do espaço de busca prováveis sob o grupo de bom desempenho e improváveis sob o grupo restante, critério que corresponde à maximização da melhoria esperada.
+
+Duas propriedades do TPE são relevantes para esta tese. A primeira é o tratamento nativo de espaços de busca mistos, que combinam variáveis contínuas (como a taxa de aprendizado, amostrada em escala logarítmica), inteiras e categóricas. A segunda é o suporte a espaços condicionais, indicado pelo termo \textit{tree-structured} em seu nome: um hiperparâmetro pode existir apenas quando outro assume determinado valor, e a estrutura em árvore do espaço de busca é representada explicitamente pelo algoritmo. Essa propriedade é explorada no método proposto, no qual o peso do termo ordinal da função de perda só é amostrado quando a variável categórica que decide pela ativação desse termo assume valor verdadeiro, conforme detalhado na Seção~\ref{sec:hpo-metodo}.
+
+\subsection{O \textit{Framework} Optuna}
+
+O Optuna \cite{akiba2019optuna} é o arcabouço de otimização de hiperparâmetros utilizado nesta tese. Sua principal característica é a definição do espaço de busca por execução (\textit{define-by-run}): em vez de declarar previamente uma estrutura estática de parâmetros, o espaço é construído dinamicamente durante a execução de cada tentativa (\textit{trial}), à medida que as chamadas de amostragem são encontradas no código. Essa formulação permite expressar espaços condicionais de maneira natural, com o mesmo fluxo de controle da linguagem hospedeira, e é o mecanismo que viabiliza a busca conjunta entre a decisão sobre a formulação da perda e os parâmetros específicos de cada formulação.
+
+O Optuna organiza a busca em \textit{estudos} (\textit{studies}), compostos por tentativas, e adota o TPE como amostrador padrão. Oferece também mecanismos de interrupção precoce de tentativas pouco promissoras (\textit{pruning}) e de persistência dos resultados, o que permite retomar buscas interrompidas em campanhas experimentais longas conduzidas em hardware de disponibilidade limitada.
+
+\section{Espaços de Cores em Histopatologia Digital}
+\label{sec:espacos-cores}
+
+A informação diagnóstica em uma lâmina corada por hematoxilina e eosina (H\&E) não é uma propriedade da imagem RGB em si, mas da absorção diferencial de dois corantes: a hematoxilina, que se liga a estruturas ácidas e cora os núcleos em tons de azul-arroxeado, e a eosina, que cora o citoplasma e o estroma em tons de rosa. O RGB é a codificação produzida pelo sensor do escâner, que não é necessariamente a representação em que essa informação é mais separável. Além disso, a intensidade e o matiz do RGB variam entre laboratórios em função do protocolo de coloração, da espessura do corte e do equipamento de digitalização, variabilidade presente no conjunto PANDA \cite{tellez2019quantifying,macenko2009method}. Reparametrizar a imagem em outro espaço de cores é, portanto, uma intervenção fundamentada no domínio.
+
+\subsection{Espaços Avaliados}
+
+O espaço XYZ, definido pela \textit{Commission Internationale de l'Éclairage} em 1931, é uma transformação linear do RGB para um sistema de primárias imaginárias no qual o canal $Y$ corresponde exatamente à luminância percebida, enquanto $X$ e $Z$ carregam a informação cromática. Por ser independente de dispositivo, funciona como espaço intermediário canônico para as demais conversões colorimétricas.
+
+O espaço HED decorre da deconvolução de coloração proposta por \citeonline{ruifrok2001quantification} e é o único entre os avaliados específico do domínio. Partindo da lei de Beer--Lambert, que relaciona a densidade óptica à concentração do corante, a transformação decompõe cada \textit{pixel} nas contribuições de três vetores de coloração: hematoxilina, eosina e diaminobenzidina (DAB). Aplicada a lâminas de H\&E, ela produz canais que aproximam a concentração de cada corante, separando a informação nuclear da informação estromal em canais distintos.
+
+O espaço HSV decompõe a cor em matiz (\textit{hue}), saturação e valor, separando a informação cromática, concentrada no matiz, da informação de intensidade, isolada no canal de valor. Como boa parte da variabilidade entre laboratórios aparece como diferença de intensidade e de saturação, mais do que de matiz, essa decomposição confina parte da variação de aquisição a canais específicos.
+
+O espaço LUV, ou CIE 1976 $L^{*}u^{*}v^{*}$, é uma transformação não linear do XYZ projetada para perceptibilidade aproximadamente uniforme: distâncias euclidianas nesse espaço correspondem, de forma aproximada, a diferenças de cor percebidas por um observador humano. O canal $L^{*}$ representa a luminância, enquanto $u^{*}$ e $v^{*}$ codificam a cromaticidade.
+
+\subsection{Realce Adaptativo de Contraste}
+
+A última configuração avaliada combina o espaço LUV com a equalização adaptativa de histograma com limitação de contraste (\textit{Contrast Limited Adaptive Histogram Equalization}, CLAHE), aplicada exclusivamente ao canal de luminância $L^{*}$ \cite{pizer1987adaptive,zuiderveld1994contrast}.
+
+A equalização de histograma convencional redistribui globalmente os níveis de intensidade da imagem, o que, em lâminas nas quais o tecido ocupa apenas parte do campo, é dominado pela vasta área de fundo e produz pouco efeito sobre as regiões de interesse. A equalização adaptativa contorna esse problema operando sobre vizinhanças locais (\textit{tiles}), equalizando o histograma de cada região independentemente e interpolando os resultados nas fronteiras. Essa operação local, porém, amplifica o ruído em regiões de baixo contraste, uma vez que pequenas flutuações passam a ocupar toda a faixa dinâmica. A limitação de contraste corrige esse efeito: antes da equalização, o histograma local é truncado em um valor máximo (\textit{clip limit}) e a massa excedente é redistribuída uniformemente, o que restringe a inclinação da função de transformação e, com ela, o fator de amplificação do ruído.
+
+O CLAHE é aplicado apenas ao canal $L^{*}$ para que o realce incida sobre o contraste estrutural, isto é, a nitidez das fronteiras glandulares e dos limites nucleares, sem alterar a cromaticidade e a relação entre os canais que codifica a absorção dos corantes. Diferentemente das demais transformações, o CLAHE é uma normalização de contraste, e não uma mudança de representação. Por isso, é aplicado de forma determinística no treinamento e na inferência, e não como aumento estocástico de dados.
+
+\section{\textit{Ensemble Learning}}
+
+\textit{Ensemble learning} combina as saídas de múltiplos classificadores para produzir uma decisão conjunta. Seu desempenho depende tanto da qualidade dos modelos individuais quanto da diversidade de seus erros: quando os classificadores capturam padrões complementares, a combinação pode melhorar a generalização. Essa melhora, porém, não é garantida para qualquer conjunto de modelos ou regra de decisão \cite{dietterich2000ensemble,kuncheva2004combining}.
+
+Uma forma de construir o conjunto é especializar seus membros por classe. Nos \textit{Ensembles of One-Class Classifiers} (EOCC), classificadores de uma classe são treinados apenas com exemplos da classe que representam. Na inferência, cada especialista atribui à amostra um escore de adequação à sua classe. Como escores produzidos por modelos distintos não são necessariamente comparáveis, a decisão entre classes pode exigir normalização ou calibração. Dependendo da aplicação, também é possível rejeitar amostras que não atinjam um limiar de aceitação \cite{novotny2025eocc}.
+
+Outra forma de construir o conjunto é treinar classificadores com diferentes arquiteturas, amostras de treinamento, representações dos dados ou inicializações. Suas saídas podem ser combinadas por votação majoritária, média ou soma ponderada de escores, entre outras regras. No \textit{stacking}, um meta-aprendiz estima a regra de combinação a partir das predições dos modelos-base \cite{kuncheva2004combining,wolpert1992stacked}.
+
+A Figura~\ref{fig:ensemble} compara esses dois fluxos. No primeiro, a diversidade decorre da especialização dos classificadores por classe; no segundo, decorre das diferenças entre modelos treinados para o mesmo problema de classificação. Em ambos os casos, a regra de combinação transforma as respostas individuais em uma decisão final. A escolha dessa regra e a avaliação do conjunto devem ser feitas com dados separados daqueles usados para ajustar os modelos-base, evitando estimativas excessivamente otimistas de desempenho.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=\textwidth]{figuras/figura_ensemble.png}
+	\caption{Fluxos de decisão em conjuntos de classificadores: (A) especialistas de uma classe, com comparação dos escores; e (B) modelos com diferentes estratégias de treinamento, seguidos por uma regra de combinação.}
+	\label{fig:ensemble}
+\end{figure}
+
+
+\section{Métricas de Desempenho}
+\label{sec:metricas}
+
+A avaliação de um classificador ordinal com classes desbalanceadas não é adequadamente resumida por uma única métrica. Uma medida de concordância global pode ocultar o colapso do modelo sobre as classes minoritárias; uma medida por classe pode ocultar a gravidade dos erros cometidos; e uma medida sensível à distância entre classes nada informa sobre o equilíbrio entre elas. Por essa razão, adotou-se um conjunto de seis métricas complementares. Esta seção define cada uma e o que ela acrescenta às demais.
+
+Ao longo da seção, considera-se um problema com $N$ classes ordenadas (aqui, $N = 6$, correspondentes aos graus ISUP 0 a 5), um conjunto de avaliação com $M$ amostras, e denota-se por $y_i$ o rótulo verdadeiro e por $\hat{y}_i$ a predição da $i$-ésima amostra.
+
+\subsection{Acurácia}
+
+A acurácia mede a proporção de instâncias classificadas corretamente em relação ao total avaliado \cite{baratloo2015part}. Em sua formulação binária, é expressa em função dos \textit{verdadeiros positivos} (\textit{True Positives}, TP), \textit{verdadeiros negativos} (\textit{True Negatives}, TN), \textit{falsos positivos} (\textit{False Positives}, FP) e \textit{falsos negativos} (\textit{False Negatives}, FN):
+
+\begin{equation}
+	\text{Acurácia} = \frac{TP + TN}{TP + TN + FP + FN}
+	\label{eq:acuracia}
+\end{equation}
+
+Na formulação multiclasse adotada neste trabalho, corresponde à proporção de predições exatamente coincidentes com o rótulo:
+
+\begin{equation}
+	\text{Acc} = \frac{1}{M} \sum_{i=1}^{M} \mathbf{1}\!\left[\hat{y}_i = y_i\right]
+	\label{eq:acuracia-multiclasse}
+\end{equation}
+
+A acurácia tem duas limitações neste contexto, que motivam as demais métricas. Primeiro, ela ignora a ordinalidade: confundir ISUP 0 com ISUP 1 e confundir ISUP 0 com ISUP 5 são contabilizados como o mesmo evento, embora tenham consequências clínicas muito diferentes. Segundo, ela é dominada pelas classes majoritárias: em um conjunto concentrado nos graus baixos, um modelo que ignore inteiramente os graus altos ainda pode exibir acurácia elevada.
+
+\subsection{Acurácia Adjacente}
+
+A acurácia adjacente, também referida como acurácia com tolerância de $\pm 1$, contabiliza como acerto tanto a predição exata quanto a predição que difere do rótulo verdadeiro em um único grau:
+
+\begin{equation}
+	\text{Acc}_{\pm 1} = \frac{1}{M} \sum_{i=1}^{M} \mathbf{1}\!\left[\left|\hat{y}_i - y_i\right| \leq 1\right]
+	\label{eq:acuracia-adjacente}
+\end{equation}
+
+A justificativa para essa métrica é clínica. A discordância entre patologistas na graduação ISUP concentra-se entre graus vizinhos, e estudos de variabilidade interobservador relatam concordância exata modesta e concordância adjacente bem mais alta \cite{Ozkan2016Gleason,cinar2025assessment}. Um erro de um grau está, portanto, dentro da variação esperada entre observadores humanos, enquanto um erro de dois ou mais graus indica falha de reconhecimento do padrão morfológico e pode alterar a conduta terapêutica, por exemplo, deslocando um paciente da vigilância ativa para o tratamento imediato, ou o contrário.
+
+O complemento dessa métrica, $1 - \text{Acc}_{\pm 1}$, corresponde à proporção de erros não adjacentes, isto é, de predições que diferem do rótulo verdadeiro em dois ou mais graus. Esse complemento mede o critério (ii) do objetivo geral formulado no Capítulo~\ref{cap:introducao}. A leitura conjunta de $\text{Acc}$ e $\text{Acc}_{\pm 1}$ separa o desempenho em duas parcelas: quanto o modelo acerta exatamente e quanto ele erra de forma clinicamente tolerável.
+
+\subsection{Kappa Quadrático Ponderado}
+
+O coeficiente Kappa Quadrático Ponderado mede o grau de concordância entre as classes preditas e as reais, descontada a concordância esperada ao acaso \cite{ref-cohen1968}. Essa métrica é expressa como:
+
+\begin{equation}
+	\kappa = 1 - \frac{\sum_{i=1}^{N}\sum_{j=1}^{N} w_{ij} O_{ij}}
+	{\sum_{i=1}^{N}\sum_{j=1}^{N} w_{ij} E_{ij}}
+	\label{eq:kappa}
+\end{equation}
+
+Onde \(O_{ij}\) representa a matriz de confusão observada, \(E_{ij}\) corresponde à matriz de concordância esperada ao acaso, \(N\) é o número de categorias e \(w_{ij}\) é o peso atribuído à discordância entre as classes \(i\) e \(j\). No caso do Kappa Quadrático Ponderado, os pesos são definidos como:
+
+\begin{equation}
+	w_{ij} = \frac{(i - j)^2}{(N - 1)^2}
+	\label{eq:pesos-kappa}
+\end{equation}
+
+Essa ponderação penaliza mais os erros entre classes distantes: confundir ISUP 0 com ISUP 5 recebe peso vinte e cinco vezes maior do que confundi-lo com ISUP 1. Por essa propriedade, a métrica é adequada a problemas de classificação ordinal e foi adotada como métrica principal deste trabalho, tanto na avaliação final quanto como objetivo da busca de hiperparâmetros.
+
+Por ser uma medida agregada sobre toda a matriz de confusão, o kappa quadrático pondera implicitamente cada classe por sua frequência. Um modelo que acerte as classes majoritárias e falhe nas minoritárias pode exibir kappa elevado, desde que os erros nas classes raras não sejam muito distantes. As métricas macro, descritas a seguir, cobrem essa lacuna.
+
+\subsection{Precisão, Revocação e F1 com Média Macro}
+
+A precisão e a revocação (\textit{recall}) caracterizam o desempenho do modelo sobre uma classe específica, sob perspectivas complementares. Para uma classe $c$, definem-se:
+
+\begin{equation}
+	\text{Precisão}_c = \frac{TP_c}{TP_c + FP_c}, \qquad
+	\text{Revocação}_c = \frac{TP_c}{TP_c + FN_c}
+	\label{eq:precisao-revocacao}
+\end{equation}
+
+onde $TP_c$ é o número de amostras da classe $c$ corretamente identificadas, $FP_c$ o número de amostras de outras classes atribuídas incorretamente a $c$, e $FN_c$ o número de amostras de $c$ atribuídas a outras classes. A precisão responde à pergunta ``dentre as lâminas que o modelo classificou como grau $c$, quantas de fato o eram?''; a revocação responde a ``dentre as lâminas que de fato eram de grau $c$, quantas o modelo identificou?''. As duas quantidades estão em tensão: um modelo pode elevar a revocação de uma classe atribuindo-a liberalmente, ao custo de precisão, e vice-versa.
+
+O escore F1 resolve essa tensão pela média harmônica das duas:
+
+\begin{equation}
+	\text{F1}_c = 2 \cdot \frac{\text{Precisão}_c \cdot \text{Revocação}_c}{\text{Precisão}_c + \text{Revocação}_c}
+	\label{eq:f1}
+\end{equation}
+
+A média harmônica penaliza o desequilíbrio entre os dois termos: um modelo com precisão $1{,}0$ e revocação $0{,}1$ obtém F1 de aproximadamente $0{,}18$, enquanto a média aritmética seria $0{,}55$.
+
+A agregação das medidas por classe em um valor único admite formas distintas. Na média micro, as contagens de TP, FP e FN são somadas sobre todas as classes antes do cálculo, o que faz a métrica convergir para a acurácia e reintroduzir a dominância das classes majoritárias. Na média ponderada, cada classe contribui proporcionalmente à sua frequência, com o mesmo efeito. Adotou-se, portanto, a média macro, na qual a métrica é calculada independentemente para cada classe e as $N$ resultantes são promediadas com peso idêntico:
+
+\begin{equation}
+	\text{Macro-F1} = \frac{1}{N} \sum_{c=1}^{N} \text{F1}_c, \qquad
+	\text{Macro-P} = \frac{1}{N} \sum_{c=1}^{N} \text{Precisão}_c, \qquad
+	\text{Macro-R} = \frac{1}{N} \sum_{c=1}^{N} \text{Revocação}_c
+	\label{eq:macro}
+\end{equation}
+
+Com isso, a classe ISUP 5, minoritária no conjunto PANDA, pesa tanto quanto a classe ISUP 0 na métrica final. Um modelo que falhe nas classes de alto grau, as de maior relevância clínica, sofre queda acentuada nas métricas macro, ainda que sua acurácia e seu kappa permaneçam elevados. Por essa razão, as três métricas macro medem o critério (iii) do objetivo geral, referente ao acerto nas classes minoritárias de alto grau.
+
+Reportar a macro-precisão e a macro-revocação, além do macro-F1, permite identificar a direção do viés do modelo. Macro-revocação bem inferior à macro-precisão indica um modelo conservador, que subnotifica as classes minoritárias; o padrão inverso indica um modelo que as atribui em excesso. Essa distinção é clinicamente assimétrica, pois subestimar o grau de um tumor agressivo é mais grave do que superestimar o de uma lesão indolente, e ficaria oculta se apenas o F1 fosse reportado.
+
+\subsection{Síntese e Complementaridade}
+
+A Tabela~\ref{tab:metricas-resumo} resume o conjunto adotado, com a pergunta a que cada métrica responde e sua limitação quando usada isoladamente.
+
+\begin{table}[htb]
+	\centering
+	\caption{Métricas de avaliação adotadas, questão respondida por cada uma e respectiva limitação.}
+	\label{tab:metricas-resumo}
+	\resizebox{\linewidth}{!}{%
+		\begin{tabular}{lp{5.6cm}p{5.6cm}}
+			\toprule
+			\textbf{Métrica} & \textbf{Pergunta que responde} & \textbf{Limitação isolada} \\
+			\midrule
+			Acurácia & Com que frequência o grau predito é exatamente o correto? & Cega à distância entre graus e dominada pelas classes majoritárias. \\
+			Acurácia adjacente ($\pm 1$) & Com que frequência o erro permanece dentro da faixa de variação esperada entre patologistas? & Não distingue o acerto exato do erro de um grau; trata como equivalentes erros de dois e de cinco graus. \\
+			Kappa quadrático & O quanto a concordância supera o acaso, ponderada pela gravidade de cada erro? & Agregada; pode permanecer alta com desempenho fraco nas classes raras. \\
+			Macro-precisão & Quando o modelo atribui um grau, com que confiabilidade o faz, em média entre as classes? & Ignora as amostras da classe que o modelo deixou de identificar. \\
+			Macro-revocação & Que fração de cada grau o modelo consegue identificar, em média entre as classes? & Pode ser inflada por atribuição liberal da classe. \\
+			Macro-F1 & Qual o equilíbrio entre precisão e revocação, com peso igual entre as classes? & Não revela a direção do desequilíbrio entre os dois termos. \\
+			\bottomrule
+		\end{tabular}%
+	}
+\end{table}
+
+As conclusões deste trabalho se apoiam na leitura conjunta dessas métricas. Dois padrões aparecem na análise dos resultados. O primeiro é a queda de acurácia acompanhada de elevação do kappa, que indica um modelo que passou a errar de forma menos grave, o que se confirma quando a acurácia adjacente também sobe. O segundo é o kappa elevado acompanhado de métricas macro baixas, que indica um modelo cujo bom desempenho agregado repousa sobre as classes frequentes, enquanto as classes de alto grau permanecem mal resolvidas.
+
+\subsection{Estimativa de Incerteza por \textit{Bootstrap}}
+
+A variabilidade de todas as métricas descritas e os respectivos intervalos de confiança foram estimados por meio de \textit{bootstrap} não paramétrico \cite{efron1979bootstrap}. Com base nas predições do conjunto de teste, foram geradas 1.000 reamostragens com reposição, preservando-se o tamanho do conjunto original. Em cada reamostragem, todos os indicadores de desempenho foram recalculados, o que permitiu estimar a distribuição empírica de cada métrica. A média, o desvio padrão e o intervalo de confiança de 95\% foram obtidos pelo método dos percentis, utilizando os quantis de 2,5\% e 97,5\%. Essa abordagem permite quantificar a incerteza das estimativas sem assumir pressupostos paramétricos sobre a distribuição dos dados.
+
+Esse procedimento é necessário porque esta tese compara 24 arquiteturas entre si, além das variantes de espaço de cores, de composição da entrada e de \textit{ensemble}, e com muitas comparações diferenças pontuais entre médias podem ser apenas flutuação amostral. Os intervalos de confiança permitem distinguir as diferenças que persistem sob a incerteza de amostragem.

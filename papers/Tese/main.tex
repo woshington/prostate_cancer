@@ -2,17 +2,17 @@
 \RequirePackage{setspace}
 
 \documentclass[
-	12pt,				% tamanho da fonte
-	% openright,		% capítulos começam em pág ímpar (insere página vazia caso preciso)
-	oneside,			% para impressão somente no verso 
-	a4paper,			% tamanho do papel. 
-	english,			% idioma adicional para hifenização
-	french,				% idioma adicional para hifenização
-	spanish,			% idioma adicional para hifenização
-	brazil				% o último idioma é o principal do documento
-	]{abntex2}
-	
-	
+12pt,				% tamanho da fonte
+% openright,		% capítulos começam em pág ímpar (insere página vazia caso preciso)
+oneside,			% para impressão somente no verso 
+a4paper,			% tamanho do papel. 
+english,			% idioma adicional para hifenização
+french,				% idioma adicional para hifenização
+spanish,			% idioma adicional para hifenização
+brazil				% o último idioma é o principal do documento
+]{abntex2}
+
+
 \usepackage{lmodern}				% Usa a fonte Latin Modern			
 \usepackage[T1]{fontenc}			% Selecao de codigos de fonte.
 \usepackage[utf8]{inputenc}			% Codificacao do documento (conversão automática dos acentos)
@@ -33,6 +33,19 @@ tracking=true, kerning=true, spacing=true, final]{microtype}
 \usepackage{amsmath}
 \usepackage{algorithm}
 \usepackage[noend]{algpseudocode}
+% --- Algoritmos em portugues -------------------------------------------------
+\floatname{algorithm}{Algoritmo}
+\renewcommand{\algorithmicrequire}{\textbf{Entrada:}}
+\renewcommand{\algorithmicensure}{\textbf{Saída:}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicforall{\textbf{para todo}}
+\algrenewcommand\algorithmicdo{\textbf{faça}}
+\algrenewcommand\algorithmicif{\textbf{se}}
+\algrenewcommand\algorithmicthen{\textbf{então}}
+\algrenewcommand\algorithmicelse{\textbf{senão}}
+\algrenewcommand\algorithmicwhile{\textbf{enquanto}}
+\algrenewcommand\algorithmicreturn{\textbf{retorne}}
+% -----------------------------------------------------------------------------
 \usepackage{array}
 \usepackage{float}
 \usepackage{amsfonts}
@@ -44,6 +57,7 @@ tracking=true, kerning=true, spacing=true, final]{microtype}
 
 % Add code support for many programming languages
 \usepackage{caption} %change listings caption
+\usepackage{subcaption}
 \usepackage{listings}
 \usepackage{listingsutf8}
 \usepackage{booktabs}     % better tables
@@ -59,18 +73,19 @@ tracking=true, kerning=true, spacing=true, final]{microtype}
 % ---
 \usepackage[alf, abnt-etal-list=0, bibjustif, abnt-emphasize=bf]{abntex2cite}	% Citações padrão ABNT
 %\usepackage[alf,bibjustif,abnt-emphasize=bf]{abntex2cite}
-%\usepackage{cite}
+\usepackage{cite}
 \usepackage{lipsum}				% para geração de dummy text
 \usepackage[brazilian,hyperpageref]{backref}	 % Paginas com as citações na bibl
+\usepackage{hyperref}
 \renewcommand{\backrefpagesname}{Citado na(s) página(s):~}
 \renewcommand{\backref}{}
 \renewcommand*{\backrefalt}[4]{
 	\ifcase #1 %
-		Nenhuma citação no texto.%
+	Nenhuma citação no texto.%
 	\or
-		Citado na página #2.%
+	Citado na página #2.%
 	\else
-		Citado #1 vezes nas páginas #2.%
+	Citado #1 vezes nas páginas #2.%
 	\fi}%
 %---- Parenteses nas citacoes
 %\renewcommand\citeleft{(}
@@ -102,21 +117,21 @@ tracking=true, kerning=true, spacing=true, final]{microtype}
 % Informações de dados para CAPA e FOLHA DE ROSTO
 % ---
 
-\titulo{Titulo da Tese}
+\titulo{Classificação Automática do Grau ISUP em Histopatologia da Próstata por Aprendizado Profundo Ordinal}
 
 \autor{Woshington Valdeci de Sousa Rodrigues}
 \local{Picos - PI}
 
 %% Ajustar a data
-\dia{20}
-\mes{Outubro}
-\ano{2022}
+\dia{10}
+\mes{Abril}
+\ano{2026}
 
-\data{\mes, \ano}
+\data{Janeiro, 2026}
 
 \orientador{Prof. Dr. Antonio Oseas de Carvalho Filho}
 
-\coorientador{Prof. Dr. Co-Orientador} %se houver
+%\coorientador{Prof. Dr. Co-Orientador} %se houver
 
 \instituicao{ \universidades}
 
@@ -135,7 +150,7 @@ tracking=true, kerning=true, spacing=true, final]{microtype}
 %\preambulo{Proposta de Tese apresentada como requisito parcial para obtenção do título de Doutor em Ciência da Computação, ao Doutorado em Ciência da Computação, Associação UFMA/UFPI.}
 
 % Tese
-\preambulo{Tese apresentada como requisito parcial para obtenção do título de Doutor em Ciência da Computação, ao Doutorado em Ciência da Computação, Associação UFMA/UFPI.}
+\preambulo{Proposta de tese ao Programa de Pós-Graduação em Ciência da Computação - Associação UFMA/UFPI como parte dos requisitos necessários para a obtenção do grau de Doutor em Ciência da Computação.}
 
 \newcommand{\txtaprovada}{Aprovada pela banca examinadora:}
 
@@ -145,19 +160,25 @@ tracking=true, kerning=true, spacing=true, final]{microtype}
 % informações do PDF
 \makeatletter
 \hypersetup{
-     	%pagebackref=true,
-		pdftitle={\@title}, 
-		pdfauthor={\@author},
-    	pdfsubject={\imprimirpreambulo},
-	    pdfcreator={LaTeX with abnTeX2},
-		pdfkeywords={Doutorado}{Ciência da Computação}{DCCMAPI}{UFMA}{UFPI}, 
-		colorlinks=true,       		% false: boxed links; true: colored links
-    	linkcolor=blue,          	% color of internal links
-    	citecolor=blue,        		% color of links to bibliography
-    	filecolor=magenta,      		% color of file links
-		urlcolor=blue,
-		bookmarksdepth=4
+	%pagebackref=true,
+	pdftitle={\@title}, 
+	pdfauthor={\@author},
+	pdfsubject={\imprimirpreambulo},
+	pdfcreator={LaTeX with abnTeX2},
+	pdfkeywords={Doutorado}{Ciência da Computação}{DCCMAPI}{UFMA}{UFPI}, 
+	colorlinks=true,       		% false: boxed links; true: colored links
+	linkcolor=blue,          	% color of internal links
+	citecolor=blue,        		% color of links to bibliography
+	filecolor=magenta,      		% color of file links
+	urlcolor=blue,
+	bookmarksdepth=4
 }
+
+% ---
+% Marcador de conteúdo pendente (resultados ainda não consolidados).
+% Para gerar a versão final, basta redefinir para \newcommand{\pendente}[1]{}
+% ---
+\newcommand{\pendente}[1]{\textcolor{red}{\textbf{[A PREENCHER: #1]}}}
 
 % O tamanho do parágrafo é dado por:
 \setlength{\parindent}{1,3cm}
@@ -168,376 +189,383 @@ tracking=true, kerning=true, spacing=true, final]{microtype}
 \makeindex
 
 \begin{document}
-
-\selectlanguage{brazil}
-
-\frenchspacing 
-
-%----
-% Capa, Folha de Rosto, Folha de Aprovação
-
-%\hyphenpenalty=10000
-
-% ---
-% Capa
-% ---
-\renewcommand{\imprimircapa}{%
-\begin{capa}%
-  \center
-  \renewcommand{\baselinestretch}{1.3}%
-
-  \includegraphics[scale=0.25]{figuras/DuasLogos.png} 
-  
-\vspace{0,5cm}
-\alinhadodir{\Large  \textbf{UNIVERSIDADE FEDERAL DO MARANHÃO} \\
-                     \textbf{UNIVERSIDADE FEDERAL DO PIAUÍ} \\ 
-                     \textbf{Doutorado em Ciência da Computação Associação UFMA/UFPI}
-             
-%\alinhadodir{\Large  \textbf{Doutorado em Ciência da Computação Associação UFMA/UFPI}
-\normalsize}
-\vspace{\stretch{0.4}}%
-
-
-\alinhadodir{ \Large  \textbf{\imprimirautor} \normalsize }
-
-\vspace{3cm}
-\alinhadodir{ \Large  \textbf{\imprimirtitulo\relax} \normalsize }
-
-\vspace{2cm}
-\alinhadodir{ \bfseries\Large Orientador: \imprimirorientador \\
-                             Co-orientador: \imprimircoorientador
-                             \relax}
-
-\vfill
-\alinhadodir{ \Large  \textbf{\imprimirlocal\relax} \normalsize } \\
-\vspace{0,1cm}
-\alinhadodir{ \Large  \textbf{\mymonth, \myyear \relax} \normalsize }
-\vspace{1cm}
-
-
-\end{capa}
-}	
-
-% ---
-% Folha de Rosto
-% ---
-
-\renewcommand{\imprimirfolhaderosto}{%
- \begin{folhaderosto}
-   \renewcommand{\baselinestretch}{1.2}%
-   \alinhadodir{\Large  \imprimirautor \normalsize}
-   \vspace*{\stretch{0.5}}%
-   
-   % \alinhadodir{ \Large  \textbf{\imprimirtitulo\relax} \normalsize }
-   \alinhadodir{ \bfseries\Large\imprimirtitulo}
-   \vspace*{\stretch{0.5}}%
-   
-   
-   \alinhadodir{  \textbf{TESE DE DOUTORADO} }
-   \vspace{1,5cm}
-   
-   
-   \hspace{.40\textwidth}
-    \begin{minipage}{.5\textwidth}
-        \imprimirpreambulo
-    \end{minipage}%
-    \vspace*{\fill}
-   \vspace{1cm}
-  
-  
-   \alinhadodir{ \large  Orientador: \imprimirorientador \\
-                             Co-orientador: \imprimircoorientador
-                             \relax \normalsize}
-   \vfill
-   \alinhadodir{ \large  {\imprimirlocal\relax} \normalsize} \\
-   \alinhadodir{ \large  {\mymonth, \myyear \relax} \normalsize}
-   \vspace{1cm}
-
- \end{folhaderosto}
-}	
-
-
-
-%----
-%  Na tese gerar o pdf da capa conforme instruções.
-%\includepdf[pages={1}]{imagens/CapaGrafica.pdf}
-
-
-% Capa e Folha de rosto
-\imprimircapa
-
-\imprimirfolhaderosto
-
-%---
-% Na tese incluir a Ficha Catalográfica 
-% A ficha catalográfica  é emitida pelo SIGAA no módulo Portal do Discente, na aba Biblioteca - Serviços ao Usuário. 
-% Após o preenchimento do formulário, pelo próprio autor, será gerada automaticamente a ficha catalográfica para ser  salva como pdf.
-% Arquivo deve ser incluido conforme abaixo
-%--- 
-\includepdf[pages={1}]{ficha_catalografica.pdf}
-
-
-%---
-% Folha de Aprovação 
-%---
-
-%---
-% Na tese não incluir a Folha de Aprovação assinada
-%---
-%\includepdf[pages={1}]{assinaturas.pdf}
-
-%\begin{folhadeaprovacao}
-
-%\alinhadodir{ \large\imprimirautor}
-
-%\vspace*{\fill}
-%\vspace*{\fill}
-%\alinhadodir{ \bfseries\Large\imprimirtitulo}
-%\vspace*{\fill}
-
-%\hspace{.35\textwidth}
-
-%\begin{minipage}{.55\textwidth}
-%   \imprimirpreambulo
-%\end{minipage} 
-%\vspace*{\fill}
-
-%\alinhadodir{ \txtaprovada }
-
- 
-%\vspace*{\fill} 
-%\alinhadodir{ \textbf{\imprimirorientador} \\ Orientador\\ Universidade Federal do Maranhão %}
- 
-%\vspace*{\fill} 
-
-%\alinhadodir{ \textbf{Prof. Dr. João Dallyson Sousa de Almeida} \\ Co-orientador\\ Universidade Federal do Maranhão }
-
-%\vspace*{\fill}    
-
-%\alinhadodir{\textbf{Prof. Dr. Profa. Dra. Aura Conci} \\ Examinadora Externa\\ Universidade Federal Fluminense}
-
-%\vspace*{\fill} 
-
-%\alinhadodir{\textbf{Prof. Dr. Leandro Augusto Frata Fernandes} \\ Examinador Externo \\ Universidade Federal Fluminense}
-
-%\vspace*{\fill} 
-
-%\alinhadodir{\textbf{Prof. Dr. Kelson Rômulo Teixeira Aires} \\ Examinador Interno \\ Universidade Federal do Piauí}
-
-%\vspace*{\fill} 
-      
-%\alinhadodir{\imprimirlocal, \myday\,de \mymonth\,de \myyear}
-      
-%\end{folhadeaprovacao}
-
-
-% ---
-% Folha Aprovação Verso DCCMAPI 2022 
-% ---
-\begin{folhadeaprovacao}
-
-\alinhadodir{ \large\imprimirautor}
-
-\vspace*{\fill}
-\alinhadodir{ \bfseries\Large\imprimirtitulo}
-\vspace*{\fill}
-
-\hspace{.15\textwidth}
-\begin{minipage}{.75\textwidth}
-   A presente Tese de Doutorado foi avaliada e aprovada por banca examinadora composta pelos seguintes membros: 
-\end{minipage} 
- 
- \vspace{0.01\textwidth} 
-
-\alinhadodir{ \textbf{\imprimirorientador} \\ Orientador\\ Universidade Federal do Maranhão }
- 
-\vspace{0.01\textwidth} 
-
-\alinhadodir{ \textbf{Prof. Dr. Co-orientador} \\ Co-orientador\\ Universidade Federal do Maranhão }
-
-\vspace{0.01\textwidth} 
-\alinhadodir{\textbf{Prof. Dr. Profa. Examinadora 1} \\ Examinadora Externa\\ Universidade Federal Fluminense}
-
-\vspace{0.01\textwidth} 
-\alinhadodir{\textbf{Prof. Dr. EXaminador 2} \\ Examinador Externo \\ Universidade Federal Fluminense}
-
-\vspace{0.01\textwidth} 
-\alinhadodir{\textbf{Prof. Dr. EXaminador 3} \\ Examinador Interno \\ Universidade Federal do Piauí}
-
-\vspace{0.03\textwidth} 
-
-\hspace{.15\textwidth}
-\begin{minipage}{.75\textwidth}
-   Certificamos que esta é a versão original e final da Tese de Doutorado  que foi julgada adequada para obtenção do título de Doutora em Ciência da Computação.
-\end{minipage} 
-
-\vspace*{\fill} 
-
-\alinhadodir{ \textbf{\imprimirorientador} \\ Orientador }
-\vspace*{\fill} 
-
-\alinhadodir{\textbf{Prof. Dr. Anselmo Cardoso de Paiva} \\ Coordenador }
-
-\vspace*{\fill} 
-
-\alinhadodir{\imprimirlocal, \myday\,de \mymonth\,de \myyear}
-      
-\end{folhadeaprovacao}
-
-
-% ---
-% Dedicatória
-% ---
-
-\begin{dedicatoria}
-  \vspace*{\fill}
-  \begin{flushright}
-        \textit{Ao minha dedicatórias.}
-  \end{flushright}
-  \vspace{2,5cm}
-\end{dedicatoria}%
-
-% ---
-
-% ---
-% Agradecimentos
-% ---
-
-\begin{agradecimentos}
-Em primeiro lugar, agradeco a agradecimento 1.
-
-Aos meus agradecimentos 2.
-
-Ao meu orientador professor orientador 
-
-
-Aos meus agradecimentos 3
-
-À Coordenação de Aperfeiçoamento de Pessoal de Nível Superior - Brasil (CAPES) - Código de Financiamento 001,  apoio financeiro.
-
-Agradeço a todos que de alguma forma contribuíram para minha formação acadêmica.
-
-
-\end{agradecimentos}
-% ---
-
-% ---
-% Epígrafe
-% ---
-\newpage
-\begin{epigrafe}
-   \vspace*{\fill}
-	\begin{flushright}
-		\textit{“texto da epigrafe.”}
-
-    Autor da epigrafe.
-	\end{flushright}
-	\vspace{2,5cm}
-\end{epigrafe}
-% ---
-
-
-%----
-% Resumo em português
-%----
-
-\setlength{\absparsep}{18pt} % ajusta o espaçamento dos parágrafos do resumo
-
-\begin{resumo}
-
-O câncer renal é um problema de saúde pública que afeta milhares de pessoas em todo o mundo. A segmentação precisa dos rins e dos tumores renais pode ajudar os especialistas a diagnosticar doenças e melhorar o planejamento do tratamento, o que é importante na prática clínica. No entanto, devido à heterogeneidade dos rins e dos tumores renais, a segmentação manual é um processo demorado e sujeito a variabilidade entre os especialistas. Devido a esse trabalho árduo, técnicas computacionais, como redes neurais convolucionais (\textit{Convolutional Neural Networks} - CNNs), tornaram-se populares em tarefas de segmentação automática de rins e tumores renais. As redes tridimensionais (3D) apresentam bom desempenho em tarefas de segmentação, mas são complexas e apresentam altos custos computacionais. .
-
-\textbf{Palavras-chave}: Câncer de rim, Segmentação de rim, Segmentação de tumores renais, Redes neurais convolucionais, Aprendizado profundo, Tomografia computadorizada, Imagens médicas
-\end{resumo}
-
-%----
-% Resumo em Inglês
-%----
-
-\begin{resumo}[Abstract]
-\begin{otherlanguage*}{english}
-
-Kidney cancer is a public health problem that affects thousands of people worldwide. The precise segmentation of kidneys and kidney tumors can help medical specialists to diagnose diseases and improve treatment planning, which is highly required in clinical practice. However, because of the heterogeneity of kidneys and kidney tumors, manually segmenting is a time-consuming process and subject to variability among specialists. Because of this hard work, computational techniques, such as convolutional neural networks (CNNs), have become popular in automatic medical image segmentation tasks. Three-dimensional (3D) networks have a high segmentation capacity, but they are complex and have high computational costs. 
- 
-\textbf{Keywords}: Kidney cancer, Kidney segmentation, Kidney tumor segmentation, Convolutional neural networks, Deep learning, Computed tomography, Medical images.
-\end{otherlanguage*}
-\end{resumo}
-
-\cleardoublepage
-
-%----
-% inserir lista de ilustrações
-%----
-
-\pdfbookmark[0]{\listfigurename}{lof}
-\listoffigures*
-\cleardoublepage
-
-%----
-% inserir lista de tabelas
-%----
-\pdfbookmark[0]{\listtablename}{lot}
-\listoftables*
-\cleardoublepage
-
-%----
-% inserir lista de abreviaturas e siglas
-%----
-\begin{siglas}
-
-    \item[3D-MS-RFCNN] \textit{Multi-Scale Residual Fully Convolutional Neural Network}
-    \item[Acc] Acurácia
-    \item[ASPP] \textit{Atrous Spatial Pyramid Pooling}
-    \item[CAD] \textit{Computer Aided Diagnosis}
-    \item[CADx] \textit{Computer Aided Detection}
-    \item[CNN] \textit{Convolutional Neural Network}
-    \item[DenseNet] \textit{Densely Convolutional Network}
-    \item[DNA] \textit{Deoxyribonucleic Acid}
-    \item[DPN] \textit{Dual Path Network}
-    \item[DRLSE] \textit{Distance Regularized Level-Sets Evolution}
-    \item[Esp] Especificidade
-    \item[FCN] \textit{Fully Convolutional Network}
-    \item[FN] Falso Negativo
-    \item[FP] Falso Positivo
-    \item[FSGAN] \textit{Feature Sharing Generative Adversarial Network}
-    \item[GPU] \textit{Graphics Processing Unit}
-    \item[HU] \textit{Hounsfield Units}
-    \item[IA] Inteligência Artificial
-    \item[IoU] \textit{Intersection over Union}
-    \item[Jacc] Jaccard
-    \item[MB-FSGAN] \textit{Multi-Branch Feature Sharing Generative Adversarial Network}
-    \item[MLP] \textit{Multilayer Perceptron}
-    \item[MSFE] \textit{Multi-Scale Feature Extractor}
-    
-
-\end{siglas}
-
-%----
-%  Sumário
-%----
-
-\pdfbookmark[0]{\contentsname}{toc}
-\tableofcontents*
-\cleardoublepage
-
-\textual
-
-%----
-% Início do Texto
-%----
-
-\input{capitulos/1_introducao.tex}
-\input{capitulos/2_relacionados.tex}
-\input{capitulos/3_referencial.tex}
-\input{capitulos/4_metodologia.tex}
-\input{capitulos/5_resultados.tex}
-\input{capitulos/7_conclusao.tex}
-%\input{extra.tex}
-
-\phantompart
-
-\postextual
-
-\bibliography{bibliography}
-
-\end{document}z
+	
+	\selectlanguage{brazil}
+	
+	\frenchspacing 
+	
+	%----
+	% Capa, Folha de Rosto, Folha de Aprovação
+	
+	%\hyphenpenalty=10000
+	
+	% ---
+	% Capa
+	% ---
+	\renewcommand{\imprimircapa}{%
+		\begin{capa}%
+			\center
+			\renewcommand{\baselinestretch}{1.3}%
+			
+			\includegraphics[scale=0.25]{figuras/DuasLogos.png} 
+			
+			\vspace{0,5cm}
+			\alinhadodir{\Large  \textbf{UNIVERSIDADE FEDERAL DO MARANHÃO} \\
+				\textbf{UNIVERSIDADE FEDERAL DO PIAUÍ} \\ 
+				\textbf{Doutorado em Ciência da Computação Associação UFMA/UFPI}
+				
+				%\alinhadodir{\Large  \textbf{Doutorado em Ciência da Computação Associação UFMA/UFPI}
+					\normalsize}
+				\vspace{\stretch{0.4}}%
+				
+				
+				\alinhadodir{ \Large  \textbf{\imprimirautor} \normalsize }
+				
+				\vspace{3cm}
+				\alinhadodir{ \Large  \textbf{\imprimirtitulo\relax} \normalsize }
+				
+				\vspace{2cm}
+				\alinhadodir{ \bfseries\Large Orientador: \imprimirorientador \\
+					%Co-orientador: \imprimircoorientador
+					\relax}
+				
+				\vfill
+				\alinhadodir{ \Large  \textbf{\imprimirlocal\relax} \normalsize } \\
+				\vspace{0,1cm}
+				\alinhadodir{ \Large  \textbf{\mymonth, \myyear \relax} \normalsize }
+				\vspace{1cm}
+				
+				
+			\end{capa}
+		}	
+		
+		% ---
+		% Folha de Rosto
+		% ---
+		
+		\renewcommand{\imprimirfolhaderosto}{%
+			\begin{folhaderosto}
+				\renewcommand{\baselinestretch}{1.2}%
+				\alinhadodir{\Large  \imprimirautor \normalsize}
+				\vspace*{\stretch{0.5}}%
+				
+				% \alinhadodir{ \Large  \textbf{\imprimirtitulo\relax} \normalsize }
+				\alinhadodir{ \bfseries\Large\imprimirtitulo}
+				\vspace*{\stretch{0.5}}%
+				
+				
+				\alinhadodir{  \textbf{PROPOSTA DE TESE DE DOUTORADO} }
+				\vspace{1,5cm}
+				
+				
+				\hspace{.40\textwidth}
+				\begin{minipage}{.5\textwidth}
+					\imprimirpreambulo
+				\end{minipage}%
+				\vspace*{\fill}
+				\vspace{1cm}
+				
+				
+				\alinhadodir{ \large  Orientador: \imprimirorientador \\
+					Co-orientador: \imprimircoorientador
+					\relax \normalsize}
+				\vfill
+				\alinhadodir{ \large  {\imprimirlocal\relax} \normalsize} \\
+				\alinhadodir{ \large  {\mymonth, \myyear \relax} \normalsize}
+				\vspace{1cm}
+				
+			\end{folhaderosto}
+		}	
+		
+		
+		
+		%----
+		%  Na tese gerar o pdf da capa conforme instruções.
+		%\includepdf[pages={1}]{imagens/CapaGrafica.pdf}
+		
+		
+		% Capa e Folha de rosto
+		\imprimircapa
+		
+		\imprimirfolhaderosto
+		
+		%---
+		% Na tese incluir a Ficha Catalográfica 
+		% A ficha catalográfica  é emitida pelo SIGAA no módulo Portal do Discente, na aba Biblioteca - Serviços ao Usuário. 
+		% Após o preenchimento do formulário, pelo próprio autor, será gerada automaticamente a ficha catalográfica para ser  salva como pdf.
+		% Arquivo deve ser incluido conforme abaixo
+		%--- 
+		%\includepdf[pages={1}]{ficha_catalografica.pdf}
+		
+		
+		%---
+		% Folha de Aprovação 
+		%---
+		
+		%---
+		% Na tese não incluir a Folha de Aprovação assinada
+		%---
+		%\includepdf[pages={1}]{assinaturas.pdf}
+		
+		%\begin{folhadeaprovacao}
+		
+		%\alinhadodir{ \large\imprimirautor}
+		
+		%\vspace*{\fill}
+		%\vspace*{\fill}
+		%\alinhadodir{ \bfseries\Large\imprimirtitulo}
+		%\vspace*{\fill}
+		
+		%\hspace{.35\textwidth}
+		
+		%\begin{minipage}{.55\textwidth}
+		%   \imprimirpreambulo
+		%\end{minipage} 
+		%\vspace*{\fill}
+		
+		%\alinhadodir{ \txtaprovada }
+		
+		
+		%\vspace*{\fill} 
+		%\alinhadodir{ \textbf{\imprimirorientador} \\ Orientador\\ Universidade Federal do Maranhão %}
+		
+		%\vspace*{\fill} 
+		
+		%\alinhadodir{ \textbf{Prof. Dr. João Dallyson Sousa de Almeida} \\ Co-orientador\\ Universidade Federal do Maranhão }
+		
+		%\vspace*{\fill}    
+		
+		%\alinhadodir{\textbf{Prof. Dr. Profa. Dra. Aura Conci} \\ Examinadora Externa\\ Universidade Federal Fluminense}
+		
+		%\vspace*{\fill} 
+		
+		%\alinhadodir{\textbf{Prof. Dr. Leandro Augusto Frata Fernandes} \\ Examinador Externo \\ Universidade Federal Fluminense}
+		
+		%\vspace*{\fill} 
+		
+		%\alinhadodir{\textbf{Prof. Dr. Kelson Rômulo Teixeira Aires} \\ Examinador Interno \\ Universidade Federal do Piauí}
+		
+		%\vspace*{\fill} 
+		
+		%\alinhadodir{\imprimirlocal, \myday\,de \mymonth\,de \myyear}
+		
+		%\end{folhadeaprovacao}
+		
+		
+		% ---
+		% Folha Aprovação Verso DCCMAPI 2022 
+		% ---
+		\begin{folhadeaprovacao}
+			
+			\alinhadodir{ \large\imprimirautor}
+			
+			\vspace*{\fill}
+			\alinhadodir{ \bfseries\Large\imprimirtitulo}
+			\vspace*{\fill}
+			
+			\hspace{.15\textwidth}
+			\begin{minipage}{.75\textwidth}
+				A presente Proposta de Tese de Doutorado foi avaliada e aprovada por banca examinadora composta pelos seguintes membros: 
+			\end{minipage} 
+			
+			\vspace{0.01\textwidth} 
+			
+			\alinhadodir{ \textbf{\imprimirorientador} \\ Orientador\\ Universidade Federal do Piaui }
+			
+			\vspace{0.01\textwidth} 
+			\alinhadodir{\textbf{Prof. Dra. Regina Célia Coelho} \\ Examinador Externo\\ Universidade Federal de São Paulo}
+			
+			\vspace{0.01\textwidth} 
+			\alinhadodir{\textbf{Prof. Dr. Otilio Paulo da Silva Neto} \\ Examinador Externo\\ Instituto Federal do Piauí}
+			
+			\vspace{0.01\textwidth} 
+			\alinhadodir{\textbf{Prof. Dr. João Otávio Bandeira Diniz} \\ Examinador Externo \\ Instituto Federal do Maranhão}
+			
+			\vspace{0.01\textwidth} 
+			\alinhadodir{\textbf{Prof. Dr. Flávio Henrique Duarte Araújo} \\ Examinador Interno \\ Universidade Federal do Piauí}
+			
+			\vspace{0.03\textwidth} 
+			
+			\hspace{.15\textwidth}
+			\begin{minipage}{.75\textwidth}
+				Certificamos que este documento corresponde à versão original e final da Proposta de Tese de Doutorado, a qual foi julgada adequada como parte dos requisitos para obtenção do titulo de Doutor em Ciência da Computação.
+				
+			\end{minipage} 
+			
+			\vspace*{\fill} 
+			
+			\alinhadodir{ \textbf{\imprimirorientador} \\ Orientador }
+			\vspace*{\fill} 
+			
+			\alinhadodir{\textbf{Prof. Dr. Anselmo Cardoso de Paiva} \\ Coordenador }
+			
+			\vspace*{\fill} 
+			
+			\alinhadodir{\imprimirlocal, \myday\,de \mymonth\,de \myyear}
+			
+		\end{folhadeaprovacao}
+		
+		
+		% ---
+		% Dedicatória
+		% ---
+		\begin{dedicatoria}
+			\vspace*{\fill}
+			\begin{flushright}
+				\textit{À minha filha e à minha esposa, aos meus amigos e familiares, que acreditaram em mim e me apoiaram ao longo desta jornada.}
+			\end{flushright}
+			\vspace{2,5cm}
+		\end{dedicatoria}%
+		
+		% ---
+		
+		% ---
+		% Agradecimentos
+		% ---
+		
+		\begin{agradecimentos}
+			Agradeço, primeiramente, a Deus, pela vida, pela força e por me guiar ao longo de toda esta jornada.
+			
+			Ao meu orientador, Prof. Dr. Antonio Oseas de Carvalho Filho, pela orientação, dedicação, paciência e valiosas contribuições para o desenvolvimento deste trabalho.
+			
+			À minha filha e à minha esposa, pelo amor, apoio incondicional e compreensão nos momentos de ausência.
+			
+			Aos meus familiares e amigos, pelo incentivo, confiança e por sempre acreditarem em mim.
+			
+			Por fim, agradeço a todos que, de alguma forma, contribuíram para a realização deste trabalho e para a minha formação acadêmica.
+		\end{agradecimentos}
+		% ---
+		
+		% ---
+		% Epígrafe
+		% ---
+		
+		\newpage
+		\begin{epigrafe}
+			\vspace*{\fill}
+			\begin{flushright}
+				\textit{"A persistência é o caminho do êxito."} \\
+				Charles Chaplin				
+			\end{flushright}
+			\vspace{2,5cm}
+		\end{epigrafe}
+		% ---
+		
+		
+		%----
+		% Resumo em português
+		%----
+		
+		\setlength{\absparsep}{18pt} % ajusta o espaçamento dos parágrafos do resumo
+		
+		\begin{resumo}
+			
+			O câncer de próstata é uma das neoplasias malignas mais comuns em homens e representa um desafio significativo para a saúde pública. A avaliação histopatológica de imagens de lâmina inteira (\textit{Whole-Slide Images} -- WSIs) depende da análise manual realizada por patologistas, sendo um processo sujeito à variabilidade inter e intraobservador, além de demandar tempo e elevada especialização. Neste trabalho, propõe-se e avalia-se um método para a classificação automatizada dos graus ISUP em imagens histopatológicas de biópsias de próstata, utilizando o conjunto de dados PANDA. O método articula quatro eixos complementares. O primeiro é a filtragem de amostras de alta incerteza do conjunto de treinamento, estimada pela entropia de Shannon sobre as predições de um comitê de modelos, sem recorrer a anotações em nível de \textit{pixel}. O segundo é uma função de perda híbrida, denominada \textit{Ordinal Focal Loss}, que combina, por meio de uma combinação convexa, um termo focal sobre os limiares ordinais cumulativos e um termo de penalização da distância entre a classe esperada e a classe verdadeira, tratando simultaneamente o desbalanceamento entre classes e a hierarquia entre os graus tumorais. O terceiro é uma campanha sistemática de otimização de hiperparâmetros conduzida com o \textit{framework} Optuna, aplicada de forma independente a cada arquitetura de cinco famílias distintas — EfficientNet, ConvNeXt, Swin Transformer, ResNet e DenseNet —, na qual são buscados conjuntamente a taxa de aprendizado, a taxa de \textit{dropout}, os parâmetros $\alpha$ e $\gamma$ da \textit{Focal Loss}, o número de blocos descongelados, o decaimento de pesos, o tamanho do lote, a ativação ou não do termo ordinal e o peso atribuído a esse termo. O quarto eixo compreende dois estudos de representação da entrada aplicados aos melhores modelos: a substituição do espaço de cores RGB pelos espaços XYZ, HED, HSV, LUV e LUV com equalização adaptativa de histograma no canal de luminância; e a alteração da composição da imagem de entrada, por meio da sobreposição entre recortes vizinhos e do redimensionamento dos recortes com aumento do número de posições da grade. Por fim, as predições dos melhores modelos são combinadas por \textit{ensemble}, avaliando-se oito estratégias de agregação: três que operam sobre as probabilidades ordinais (média simples, média ponderada pelo desempenho de validação e máximo), três que operam sobre as predições discretas (voto majoritário com desempate pela mediana, voto ponderado e mediana) e duas que aprendem a regra de combinação por \textit{stacking} sobre o conjunto de validação (\textit{Gradient Boosting} e regressão logística). A avaliação emprega um conjunto de seis métricas complementares --- coeficiente kappa quadrático ponderado ($\kappa$), acurácia, acurácia adjacente ($\pm 1$), macro-precisão, macro-revocação e macro-F1 ---, com intervalos de confiança estimados por \textit{bootstrap} não paramétrico. O kappa quadrático é sensível à distância entre os graus preditos e reais; a acurácia adjacente quantifica a proporção de erros que permanecem dentro da faixa de variação esperada entre patologistas; e as métricas macro atribuem peso idêntico a cada grau, expondo o desempenho nas classes minoritárias de alto grau que as métricas agregadas podem ocultar.
+
+			\textbf{Palavras-chave:} Câncer de próstata. Graduação ISUP. Regressão ordinal. Histopatologia digital. Aprendizado profundo. Otimização de hiperparâmetros. Espaços de cores. \textit{Ensemble}.
+		\end{resumo}
+		
+		%----
+		% Resumo em Inglês
+		%----
+		
+		\begin{resumo}[Abstract]
+			\begin{otherlanguage*}{english}
+				
+				Prostate cancer is one of the most common malignant neoplasms in men and represents a significant public health challenge. Histopathological evaluation of whole-slide images (WSIs) relies on manual analysis by pathologists, a process that is subject to inter- and intra-observer variability and requires considerable time and high levels of expertise. This work proposes and evaluates a method for the automated classification of ISUP grades in histopathological images of prostate biopsies using the PANDA dataset. The method is organised along four complementary axes. The first is the filtering of high-uncertainty training samples, estimated through the Shannon entropy of the predictions of a committee of models, without resorting to pixel-level annotations. The second is a hybrid loss function, the Ordinal Focal Loss, which combines, through a convex combination, a focal term over the cumulative ordinal thresholds and a term penalising the distance between the expected and the true class, thereby addressing class imbalance and the hierarchy among tumour grades simultaneously. The third is a systematic hyperparameter optimisation campaign carried out with the Optuna framework and applied independently to every architecture of five distinct families --- EfficientNet, ConvNeXt, Swin Transformer, ResNet, and DenseNet --- in which the learning rate, the dropout rate, the $\alpha$ and $\gamma$ parameters of the Focal Loss, the number of unfrozen blocks, the weight decay, the batch size, whether the ordinal term is enabled, and the weight assigned to that term are searched jointly. The fourth axis comprises two input-representation studies applied to the best models: replacing the RGB color space with the XYZ, HED, HSV, LUV, and LUV-with-adaptive-histogram-equalisation-on-the-luminance-channel spaces; and altering the composition of the input image through overlap between neighbouring tiles and through tile downsampling with an increased number of grid positions. Finally, the predictions of the best models are combined by ensembling, with eight aggregation strategies under evaluation: three operating on the ordinal probabilities (simple mean, mean weighted by validation performance, and maximum), three operating on the decoded discrete predictions (majority vote with median tie-breaking, weighted vote, and median), and two that learn the combination rule by stacking over the validation set (Gradient Boosting and logistic regression). Evaluation relies on a set of six complementary metrics --- quadratic weighted kappa ($\kappa$), accuracy, adjacent accuracy ($\pm 1$), macro-precision, macro-recall, and macro-F1 --- with confidence intervals estimated by non-parametric bootstrap. Quadratic kappa is sensitive to the distance between predicted and true grades; adjacent accuracy quantifies the proportion of errors that remain within the range of variation expected among pathologists; and the macro metrics weight every grade equally, exposing performance on the minority high-grade classes that aggregate metrics may conceal.
+
+				\textbf{Keywords}: Prostate cancer. ISUP grading. Ordinal regression. Digital histopathology. Deep learning. Hyperparameter optimisation. Color spaces. Ensemble learning.
+			\end{otherlanguage*}
+		\end{resumo}
+		
+		\cleardoublepage
+		
+		%----
+		% inserir lista de ilustrações
+		%----
+		
+		\pdfbookmark[0]{\listfigurename}{lof}
+		\listoffigures*
+		\cleardoublepage
+		
+		%----
+		% inserir lista de tabelas
+		%----
+		\pdfbookmark[0]{\listtablename}{lot}
+		\listoftables*
+		\cleardoublepage
+		
+		%----
+		% inserir lista de abreviaturas e siglas
+		%----
+		\begin{siglas}
+			\item[AMP] \textit{Automatic Mixed Precision}
+			\item[AUC-ROC] \textit{Area Under the Receiver Operating Characteristic Curve}
+			\item[BCE] \textit{Binary Cross-Entropy}
+			\item[CLAHE] \textit{Contrast Limited Adaptive Histogram Equalization}
+			\item[CNN] \textit{Convolutional Neural Network}
+			\item[EOCC] \textit{Ensembles of One-Class Classifiers}
+			\item[FN] \textit{False Negatives}
+			\item[FP] \textit{False Positives}
+			\item[GCN] \textit{Graph Convolutional Network}
+			\item[H\&E] Hematoxilina e Eosina
+			\item[HED] \textit{Hematoxylin--Eosin--DAB}
+			\item[HPB] Hiperplasia Prostática Benigna
+			\item[HPO] \textit{Hyperparameter Optimization}
+			\item[HSV] \textit{Hue--Saturation--Value}
+			\item[IA] Inteligência Artificial
+			\item[IARC] \textit{International Agency for Research on Cancer}
+			\item[ISUP] \textit{International Society of Urological Pathology}
+			\item[LUV] \textit{CIE 1976 $L^{*}u^{*}v^{*}$}
+			\item[MIL] \textit{Multiple Instance Learning}
+			\item[MSA] \textit{Multi-head Self-Attention}
+			\item[NAS] \textit{Neural Architecture Search}
+			\item[OMS] Organização Mundial de Saúde
+			\item[PANDA] \textit{Prostate Cancer Grade Assessment}
+			\item[PSA] \textit{Prostate Specific Antigen}
+			\item[QWK] \textit{Quadratic Weighted Kappa}
+			\item[RF] \textit{Random Forest}
+			\item[RGB] \textit{Red--Green--Blue}
+			\item[Self-ONN] \textit{Self-Organizing Operational Neural Networks}
+			\item[SW-MSA] \textit{Shifted Window Multi-head Self-Attention}
+			\item[TN] \textit{True Negatives}
+			\item[TP] \textit{True Positives} 
+			\item[TPE] \textit{Tree-structured Parzen Estimator}
+			\item[TRUS] \textit{Transrectal Ultrasound}
+			\item[TSOR] \textit{Task-Specific Ordinal Regression}
+			\item[ViT] \textit{Vision Transformers}
+			\item[W-MSA] \textit{Window Multi-head Self-Attention}
+			\item[WSI] \textit{Whole-Slide Image}
+			\item[XAI] \textit{Explainable Artificial Intelligence}
+			\item[XYZ] \textit{CIE 1931 XYZ}
+		\end{siglas}
+		
+		%----
+		%  Sumário
+		%----
+		
+		\pdfbookmark[0]{\contentsname}{toc}
+		\tableofcontents*
+		\cleardoublepage
+		
+		\textual
+		
+		%----
+		% Início do Texto
+		%----
+		
+		\input{capitulos/1_introducao.tex}
+		\input{capitulos/2_relacionados.tex}
+		\input{capitulos/3_referencial.tex}
+		\input{capitulos/4_metodologia.tex}
+		\input{capitulos/5_resultados.tex}
+		\input{capitulos/7_conclusao.tex}
+		%\input{extra.tex}
+		
+		\phantompart
+		
+		\postextual
+		
+		\bibliography{bibliography}
+		
+	\end{document}

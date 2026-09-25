@@ -1,4 +1,28 @@
 \babel@toc {brazil}{}\relax 
 \babel@toc {brazil}{}\relax 
-\contentsline {table}{\numberline {1}{\ignorespaces Produções científicas em relação ao método proposto para segmentação de rins e tumores renais.}}{28}{table.caption.14}%
-\contentsline {table}{\numberline {2}{\ignorespaces Produções científicas em outras aplicações de processamento de imagens e visão computacional.}}{28}{table.caption.15}%
+\contentsline {table}{\numberline {1}{\ignorespaces Síntese dos trabalhos relacionados: base, técnica e principais limitações.}}{31}{table.caption.14}%
+\contentsline {table}{\numberline {2}{\ignorespaces Principais fatores de risco associados ao câncer de próstata}}{36}{table.caption.16}%
+\contentsline {table}{\numberline {3}{\ignorespaces Resultados de desempenho do EfficientNet no ImageNet. Todos os modelos EfficientNet são derivados do EfficientNet-B0 utilizando escalonamento composto. Adaptado de \cite {ref-tan2019}.}}{47}{table.caption.20}%
+\contentsline {table}{\numberline {4}{\ignorespaces Métricas de avaliação adotadas, questão respondida por cada uma e respectiva limitação.}}{58}{table.caption.22}%
+\contentsline {table}{\numberline {5}{\ignorespaces Famílias de \textit {backbones} e variantes avaliadas. Todas as redes partem de pesos pré-treinados no ImageNet.}}{73}{table.caption.29}%
+\contentsline {table}{\numberline {6}{\ignorespaces Espaço de busca de hiperparâmetros. O mesmo espaço é aplicado às 24 arquiteturas, com exceção do conjunto de candidatos de tamanho de lote, restrito por arquitetura em função da memória disponível.}}{75}{table.caption.30}%
+\contentsline {table}{\numberline {7}{\ignorespaces Estratégias de combinação avaliadas, agrupadas segundo o insumo sobre o qual operam.}}{80}{table.caption.31}%
+\contentsline {table}{\numberline {8}{\ignorespaces Exemplo numérico das estratégias de combinação para uma mesma amostra, sob discordância total entre os três membros. Cada coluna $t_k$ contém a probabilidade estimada de que o grau seja maior ou igual a $k$; a classe final das regras \textit {soft} é o número de limiares com probabilidade superior a 0,5.}}{83}{table.caption.32}%
+\contentsline {table}{\numberline {9}{\ignorespaces Hiperparâmetros avaliados e configuração selecionada para os experimentos.}}{87}{table.caption.33}%
+\contentsline {table}{\numberline {10}{\ignorespaces Impacto incremental das estratégias propostas no desempenho da EfficientNet-B0.}}{91}{table.caption.37}%
+\contentsline {table}{\numberline {11}{\ignorespaces Configurações de hiperparâmetros selecionadas pela busca Optuna para as variantes da família EfficientNet.}}{93}{table.caption.39}%
+\contentsline {table}{\numberline {12}{\ignorespaces Desempenho das variantes da família EfficientNet no conjunto de teste.}}{93}{table.caption.40}%
+\contentsline {table}{\numberline {13}{\ignorespaces Desempenho das variantes da família ConvNeXt no conjunto de teste.}}{93}{table.caption.41}%
+\contentsline {table}{\numberline {14}{\ignorespaces Desempenho das variantes da família Swin Transformer no conjunto de teste.}}{94}{table.caption.42}%
+\contentsline {table}{\numberline {15}{\ignorespaces Desempenho das variantes da família ResNet no conjunto de teste.}}{94}{table.caption.43}%
+\contentsline {table}{\numberline {16}{\ignorespaces Desempenho das variantes da família DenseNet no conjunto de teste.}}{95}{table.caption.44}%
+\contentsline {table}{\numberline {17}{\ignorespaces Frequência de seleção do termo ordinal pela busca de hiperparâmetros, por família de arquiteturas.}}{95}{table.caption.45}%
+\contentsline {table}{\numberline {18}{\ignorespaces Melhor arquitetura de cada família e respectivo desempenho no conjunto de teste, com intervalos de confiança de 95\% estimados por \textit {bootstrap}.}}{97}{table.caption.47}%
+\contentsline {table}{\numberline {19}{\ignorespaces Desempenho no conjunto de teste sob diferentes espaços de cores, para a melhor arquitetura de cada família. A linha RGB corresponde à configuração de referência.}}{98}{table.caption.50}%
+\contentsline {table}{\numberline {20}{\ignorespaces Desempenho no conjunto de teste sob diferentes composições da imagem de entrada.}}{99}{table.caption.53}%
+\contentsline {table}{\numberline {21}{\ignorespaces Matriz de dupla falha entre os melhores modelos de cada família. Cada célula indica a proporção de amostras do conjunto de teste em que ambos os modelos erram simultaneamente.}}{100}{table.caption.56}%
+\contentsline {table}{\numberline {22}{\ignorespaces Membros do \textit {ensemble} e respectivos pesos de ponderação, derivados do kappa quadrático obtido no conjunto de validação.}}{101}{table.caption.57}%
+\contentsline {table}{\numberline {23}{\ignorespaces Desempenho das composições de \textit {ensemble} avaliadas no conjunto de teste, sob a estratégia de média das probabilidades.}}{101}{table.caption.58}%
+\contentsline {table}{\numberline {24}{\ignorespaces Desempenho das oito estratégias de combinação no conjunto de teste, com intervalos de confiança de 95\% estimados por \textit {bootstrap}.}}{101}{table.caption.59}%
+\contentsline {table}{\numberline {25}{\ignorespaces Intervalos de confiança de 95\% do kappa quadrático e da acurácia para as estratégias de combinação.}}{102}{table.caption.60}%
+\contentsline {table}{\numberline {26}{\ignorespaces Comparação do método proposto com trabalhos recentes.}}{104}{table.caption.63}%

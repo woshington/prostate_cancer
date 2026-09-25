@@ -1,68 +1,79 @@
 \chapter{Conclusão}
 \label{cap:conclusao}
-%\phantom{2}
 
-As altas taxas de incidência do câncer de rim em todo o mundo mostram a importância do desenvolvimento de pesquisas que forneçam suporte ao diagnóstico precoce da doença. Essa é uma etapa fundamental para viabilizar o tratamento adequado aos pacientes. Nesse contexto, este trabalho apresentou um método automático para a tarefa de segmentação de rins e tumores renais baseado em aprendizado profundo e técnicas de processamento de imagens para reduzir os falsos positivos.
+Este trabalho apresentou uma metodologia para a classificação automática dos graus ISUP em imagens histopatológicas de próstata, tratando o desbalanceamento entre classes, o ruído nos rótulos decorrente da variabilidade interobservador e a natureza ordinal da progressão tumoral.
 
+O método tem quatro eixos. O primeiro é a remoção, do conjunto de treinamento, de amostras com alta incerteza preditiva, estimada pela entropia de Shannon sobre as predições de um comitê de modelos, sem uso de anotações em nível de \textit{pixel}. O segundo é a \textit{Ordinal Focal Loss}, que combina, por uma combinação convexa controlada por um único parâmetro, um termo focal sobre os limiares ordinais cumulativos e um termo que penaliza a distância entre a classe esperada e a verdadeira. O terceiro é a otimização bayesiana de hiperparâmetros, aplicada de forma independente e com orçamento idêntico a cada uma das 24 arquiteturas de cinco famílias (EfficientNet, ConvNeXt, Swin Transformer, ResNet e DenseNet), com o uso do termo ordinal incluído no espaço de busca. O quarto são dois estudos de representação da entrada, sobre o espaço de cores e sobre a composição geométrica da imagem composta. As predições dos melhores modelos são combinadas por \textit{ensemble}.
 
+Nos quatro eixos, as decisões de projeto foram tratadas como variáveis a medir. A arquitetura, a configuração de treinamento, o termo ordinal na função de perda, a codificação de cor e a geometria da imagem de entrada foram avaliados empiricamente sob o mesmo protocolo. Isso permite comparações que um estudo com uma única arquitetura e hiperparâmetros herdados não permitiria.
+
+\pendente{síntese quantitativa dos resultados finais. Reportar: o melhor modelo individual e seu kappa quadrático com intervalo de confiança; a estratégia de \textit{ensemble} selecionada e seu desempenho; o ganho absoluto sobre o \textit{baseline} de classificação convencional nas seis métricas adotadas (kappa quadrático, acurácia, acurácia adjacente, macro-precisão, macro-revocação e macro-F1); a proporção de erros não adjacentes do método final frente à do \textit{baseline}; e a resposta objetiva a cada uma das quatro questões de pesquisa formuladas no Capítulo~\ref{cap:introducao}.}
 
 \section{Contribuições}
 \label{sec:contribuições}
 
-Finalmente, as principais contribuições do método proposto desenvolvido nesta tese são descritas a seguir:
+As contribuições desta tese são:
 
 \begin{enumerate}
-    \item Desenvolvimento de um método automático para agrupar casos (exames) e distribuí-los proporcionalmente no conjunto de treinamento e validação para garantir que os modelos fossem equilibrados e obtivessem melhor desempenho;
-    
-    \item Adaptação da arquitetura DeepLabv3+, com o uso da DPN-31 como codificador para a segmentação de tumores renais, fornecendo resultados precisos;
-    
-   
+	\item A \textit{Ordinal Focal Loss}, uma função de perda híbrida na qual o termo focal sobre os limiares ordinais e o termo de penalização da distância ordinal são combinados de forma convexa com um único parâmetro. Em comparação com uma soma com pesos arbitrários, essa formulação evita a redundância de escala entre os dois termos, mantém os valores de perda comparáveis entre configurações e inclui a \textit{Focal Loss} pura como caso particular. Assim, a presença do termo ordinal pode ser testada como hipótese;
+
+	\item Um método de filtragem de amostras ruidosas baseado na entropia de Shannon, estimada por um comitê de modelos, que identifica instâncias com rotulagem incerta sem anotações em nível de \textit{pixel}. Os experimentos mostram que a relação entre a intensidade da filtragem e o desempenho não é monotônica, o que indica que o subconjunto de alta incerteza é heterogêneo;
+
+	\item A avaliação de 24 arquiteturas de cinco famílias (EfficientNet, ConvNeXt, Swin Transformer, ResNet e DenseNet) na graduação ISUP em nível de lâmina, com uma busca bayesiana de hiperparâmetros própria para cada arquitetura e orçamento idêntico. Esse protocolo separa a capacidade representacional de uma arquitetura da adequação de uma configuração herdada, confusão comum na literatura;
+
+	\item A avaliação do efeito da codificação de cor da entrada sobre a graduação ISUP, comparando o RGB com os espaços XYZ, HED, HSV, LUV e LUV com realce adaptativo de contraste na luminância. O estudo foi aplicado aos melhores modelos de cada família, o que permite verificar se o efeito se mantém entre arquiteturas diferentes;
+
+	\item A avaliação do efeito da composição geométrica da imagem de entrada, isolando a contribuição da sobreposição entre recortes vizinhos, que suaviza descontinuidades sem correspondência biológica, e a do compromisso entre número de recortes e resolução de cada recorte;
+
+	\item A análise de estratégias de combinação por \textit{ensemble}. A diversidade entre modelos foi medida pela taxa de dupla falha, composições intrafamília e interfamílias foram comparadas e oito regras de agregação foram avaliadas: três sobre probabilidades (média simples, média ponderada pelo desempenho de validação e máximo), três sobre predições discretas (voto majoritário com desempate pela mediana, voto ponderado e mediana) e dois meta-aprendizes por \textit{stacking} (\textit{Gradient Boosting} e regressão logística) treinados apenas no conjunto de validação. A análise também identifica os casos em que cada regra degenera, como o voto ponderado, que se reduz à decisão do membro mais competente quando todos discordam;
+
+	\item Um fluxo de trabalho completo e reprodutível para a graduação ISUP em nível de lâmina, executável em uma única GPU de uso geral, com análise do compromisso entre desempenho e custo computacional e estudos de caso sobre os modos de falha do método.
 \end{enumerate}
+
+\section{Limitações}
+\label{sec:limitacoes}
+
+Os resultados devem ser interpretados considerando as limitações descritas a seguir.
+
+A avaliação usa apenas o conjunto PANDA. Ele é multicêntrico e inclui variabilidade entre instituições, mas, sem validação em base externa, não é possível afirmar que o desempenho se mantém em lâminas produzidas com protocolos diferentes dos dois centros de origem.
+
+O orçamento da busca de hiperparâmetros é pequeno. Seis tentativas em um espaço de nove dimensões são uma amostragem esparsa, e não há garantia de que a configuração selecionada para cada arquitetura esteja próxima do ótimo. O orçamento é idêntico entre arquiteturas, o que mantém a comparação equilibrada, mas pode favorecer as arquiteturas menos sensíveis à configuração. Além disso, o treinamento reduzido de 15 épocas usado no lugar do treinamento completo de 40 pode subestimar configurações que convergem devagar.
+
+Os estudos de espaço de cores e de composição da entrada reutilizam os hiperparâmetros selecionados na configuração RGB de referência. Essa escolha isola a variável de interesse, mas não permite separar o efeito da representação do efeito de uma configuração talvez inadequada a ela. Uma codificação alternativa poderia exigir, por exemplo, outra taxa de aprendizado ou outra extensão de ajuste fino.
+
+Os pesos pré-treinados foram obtidos em imagens naturais em RGB. Se uma codificação alternativa tiver desempenho inferior, isso pode indicar que ela é menos informativa ou que é menos compatível com o pré-treinamento, e o desenho experimental não distingue essas duas causas.
+
+Em lâminas com menos regiões de tecido do que as posições da grade, as posições restantes são preenchidas com recortes brancos. Isso cria na imagem composta transições abruptas sem correspondência biológica, efeito que a variante com sobreposição reduz apenas em parte.
+
+A ordenação dos recortes por densidade de tecido supõe que as regiões com menos tecido são as menos informativas. Essa suposição vale para o fundo da lâmina, mas não distingue tecido benigno de tumoral. O primeiro estudo de caso da Seção~\ref{sec:estudos-caso} mostra esse efeito: focos tumorais de alto grau em meio a tecido predominantemente benigno recebem peso insuficiente.
+
+Os dois meta-aprendizes por \textit{stacking} avaliados, \textit{Gradient Boosting} e regressão logística, são classificadores nominais. Eles descartam a estrutura ordinal dos graus na etapa em que a decisão final é tomada. Também são ajustados em um conjunto de validação de tamanho limitado, o que os torna sujeitos a sobreajuste nas amostras difíceis, justamente onde a regra aprendida mais difere das regras fixas.
+
+O custo de inferência do \textit{ensemble} cresce com o número de modelos combinados. O treinamento cabe em uma GPU de uso geral, mas o uso do \textit{ensemble} em contexto clínico exigiria avaliar esse custo.
+
+Os experimentos de sobreposição e de redimensionamento foram feitos com uma única família de arquiteturas, o que não permite saber se o efeito observado se generaliza para as demais.
 
 \section{Trabalhos Futuros}
 \label{sec:trabalhos-futuros}
 
-Apesar dos bons resultados obtidos para a segmentação de rins e tumores renais em imagens de TCs, melhorias ainda podem ser feitas no método proposto visando incrementar a sua eficiência. A seguir são destacadas algumas sugestões:
+Com base nessas limitações, propõem-se os seguintes trabalhos futuros:
 
-\begin{enumerate}
-    \item Considerando a diversidade de aquisições da base de imagens, padronizar as entradas da rede usando uma rede \textit{autoencoder} como um pré-processamento poderia aumentar a eficiência dos modelos de segmentação;
-    
-    \item Assim como na abordagem 2.5D usada no método proposto as fatias são visualizadas sequencialmente. Acredita-se que o uso de recursos recorrentes da rede neural pode melhorar o desempenho, pois essas redes podem “lembrar” informações de fatias anteriores, adicionando recursos ao modelo;
-    
-  
-\end{enumerate}
+\begin{itemize}
+	\item Validar o método em conjuntos independentes, como o SICAPv2, para verificar se o desempenho se mantém com protocolos de aquisição e anotação diferentes dos do PANDA;
 
-\section{Produções Científicas}
-\label{sec:producoes-cientificas}
+	\item Repetir a otimização com mais tentativas e com interrupção precoce de tentativas pouco promissoras, incluindo no espaço de busca a proporção de remoção da filtragem por entropia, hoje fixa;
 
-A Tabela~\ref{tab:artigos-autoria} apresenta os artigos diretamente relacionados ao método proposto ....... Além disso, a Tabela~\ref{tab:artigos-coautoria} lista os artigos científicos publicados e submetidos em outras aplicações de processamento de imagens e visão computacional desde o início do doutorado.
+	\item Fazer buscas de hiperparâmetros independentes para cada espaço de cores e cada composição de entrada, separando o efeito da representação do efeito da configuração de treinamento;
 
-\begin{table}[ht!]
-\centering
-\onehalfspacing
-\caption{Produções científicas em relação ao método proposto para segmentação de rins e tumores renais.}
-\label{tab:artigos-autoria}
-\resizebox{\columnwidth}{!}{
-\begin{tabular}{p{10cm}lccc}
-\hline
-\textbf{Artigo}                                                                                                                         & \centering \textbf{Tipo} & \textbf{Qualis} & \textbf{Status} \\ \hline
-Titulo do artigo Em: Nome do periodico Ano: 2020.        & Periódico     & A1              & Publicado       \\ \hline
-Titulo do artigo Em: Nome do periodico Ano: 2020.      & Periódico     & A1              & Publicado      \\ \hline
-\end{tabular}
-}
-\end{table}
+	\item Avaliar codificações alternativas com \textit{backbones} pré-treinados na própria codificação, ou com adaptação da primeira camada convolucional, para distinguir a informatividade da codificação de sua compatibilidade com o pré-treinamento;
 
-\begin{table}[ht!]
-\centering
-\onehalfspacing
-\caption{Produções científicas em outras aplicações de processamento de imagens e visão computacional.}
-\label{tab:artigos-coautoria}
-\resizebox{\columnwidth}{!}{
-\begin{tabular}{p{11cm}lccc}
-\hline
-\textbf{Artigo}                                                                                                                                                                            & \textbf{Tipo} & \textbf{Qualis} & \textbf{Status} \\ \hline
-Titulo do artigo Em: Nome do periodico Ano: 2020.      . & Periódico     & A1              & Publicado       \\ \hline
-Titulo do artigo Em: Nome do periodico Ano: 2020.                          & Simpósio      & B3              & Publicado       \\ \hline
-\end{tabular}
-}
-\end{table}
+	\item Substituir a ordenação por densidade de tecido por um critério que considere a presença de tecido tumoral, por exemplo com aprendizado por múltiplas instâncias e \textit{pooling} por atenção, para tratar o modo de falha observado no primeiro estudo de caso;
+
+	\item Investigar agregação guiada por incerteza e substituir os meta-aprendizes nominais por meta-modelos que preservem a estrutura ordinal na combinação, como uma regressão ordinal sobre as probabilidades concatenadas dos membros no lugar da regressão logística multiclasse;
+
+	\item Investigar modelos especializados na distinção entre graus adjacentes mais confundidos, em particular ISUP 2 e ISUP 3, cuja diferença depende da predominância entre os padrões de Gleason 3 e 4;
+
+	\item Aprofundar a análise dos modos de falha com mapas de ativação comparados sistematicamente às máscaras de anotação disponíveis, ampliando os estudos de caso;
+
+	\item Medir tempo de treinamento, tempo de inferência e consumo de memória por arquitetura, para fundamentar a análise do compromisso entre desempenho e custo.
+\end{itemize}

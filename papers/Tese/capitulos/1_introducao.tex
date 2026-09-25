@@ -1,42 +1,96 @@
 \chapter{Introdução}
 \label{cap:introducao}
 
-O câncer de próstata é uma das neoplasias malignas mais comuns em homens, representando um desafio significativo para a saúde pública \cite{ref_siegel2024}. Estatísticas coletadas pela \textit{International Agency for Research on Cancer} (IARC) indicam que, em 2022, essa neoplasia foi a quarta mais comum no mundo, correspondendo a 7,3\% de todos os casos de câncer \cite{JournalStatistic2024}. A graduação tumoral desempenha papel central na definição do manejo clínico e do prognóstico. O sistema de \textit{Gleason}, baseado na soma dos dois padrões histológicos predominantes, evoluiu para o sistema de graduação da ISUP (0–5), que fornece uma estratificação prognóstica aprimorada e é amplamente utilizado na prática clínica \cite{ref-epstein2016}.
+O câncer de próstata é uma das neoplasias malignas mais comuns em homens \cite{ref_siegel2024}. Segundo a \textit{International Agency for Research on Cancer} (IARC), em 2022 essa neoplasia foi a quarta mais comum no mundo, com 7,3\% de todos os casos de câncer \cite{JournalStatistic2024}. A graduação tumoral define o manejo clínico e o prognóstico, pois estratifica o risco do paciente e orienta a escolha entre vigilância ativa e tratamento imediato.
 
-A avaliação histopatológica tradicional de imagens de lâminas inteiras (\textit{Whole-Slide Images} – WSIs) depende da análise manual realizada por patologistas, sendo um processo sujeito à variabilidade inter e intraobservador~\cite{ref-bulten2020}, além de demandar tempo e elevada especialização. Essas limitações têm impulsionado o desenvolvimento de métodos automatizados baseados em inteligência artificial, particularmente em aprendizado profundo, para apoiar a análise diagnóstica.
+Essa graduação é realizada sobre o tecido obtido por biópsia e apoia-se em dois sistemas complementares. No sistema de Gleason, o patologista atribui a cada área tumoral da amostra um padrão arquitetural, numerado de 1 a 5, conforme o grau de desorganização das glândulas: quanto maior o padrão, menor a diferenciação e mais agressivo o tumor. O escore de Gleason da amostra é obtido pela soma dos dois padrões mais frequentes observados na biópsia (por exemplo, $3+4=7$), variando na prática atual de 6 a 10, uma vez que revisões do sistema restringiram os padrões 1 e 2 a situações excepcionais \cite{ref-epstein2016}. A partir dessa soma, o sistema de graduação da \textit{International Society of Urological Pathology} (ISUP) reorganiza os casos em cinco grupos prognósticos: grupo 1 ($3+3=6$), grupo 2 ($3+4=7$), grupo 3 ($4+3=7$), grupo 4 (escore 8) e grupo 5 (escores 9 e 10). Os grupos 2 e 3 têm o mesmo escore final, mas são separados pelo padrão predominante, que define a gravidade. Em conjuntos de dados de patologia digital, como o utilizado neste trabalho, acrescenta-se o grau 0 para as lâminas em que não há neoplasia, o que resulta em seis classes (0 a 5) ordenadas por severidade crescente.
 
-Em \cite{expert2022review}, os autores realizaram uma revisão sistemática da literatura, que demonstrou um crescimento expressivo no uso de inteligência artificial na análise do câncer de próstata, evidenciando que as imagens médicas constituem a principal fonte de dados explorada, presente em mais da metade dos estudos investigados. Entre as abordagens predominantes, destacam-se técnicas de aprendizado profundo, de aprendizado de máquina e de redes neurais convolucionais, aplicadas principalmente a tarefas de diagnóstico e classificação, com menor exploração em aplicações terapêuticas. De forma geral, os resultados indicam que sistemas baseados em Inteligência Artificial (IA) contribuem para reduzir a subjetividade diagnóstica, lidar com grandes volumes de dados e auxiliar especialistas na interpretação de exames clínicos e histopatológicos, reforçando o potencial dessas técnicas como ferramentas de apoio à decisão clínica.
+A avaliação histopatológica tradicional depende da análise manual das lâminas por patologistas. Esse processo é demorado, exige alta especialização e está sujeito à variabilidade inter e intraobservador~\cite{ref-bulten2020}. Com a digitalização, a análise passou a ser feita sobre imagens de lâmina inteira (\textit{Whole-Slide Images}, WSIs), arquivos que podem ultrapassar dezenas de milhares de \textit{pixels} em cada dimensão. Como essa resolução impede o processamento direto por redes neurais, a WSI costuma ser dividida em recortes menores de tamanho fixo, denominados \textit{patches}. Essas duas granularidades definem problemas diferentes. Uma abordagem em nível de WSI produz um único rótulo para a lâmina inteira, que é o desfecho de interesse clínico. Uma abordagem em nível de \textit{patch} classifica cada recorte isoladamente e precisa de uma etapa adicional de agregação para obter o rótulo da lâmina. Métodos avaliados apenas em nível de \textit{patch} resolvem um problema mais simples, e seus resultados não são diretamente comparáveis aos de métodos avaliados em nível de lâmina.
 
-Nesse contexto, redes neurais convolucionais (CNNs) têm apresentado desempenho destacado na análise de imagens médicas \cite{ref-campanella2019}, incluindo a graduação automatizada de padrões de Gleason e de graus ISUP \cite{ref-nagpal2019,ref-bulten2020}. Entre as arquiteturas modernas, a família EfficientNet \cite{ref-tan2019} oferece um equilíbrio favorável entre acurácia e custo computacional por meio da estratégia de \textit{compound scaling} e do uso de blocos MBConv com mecanismos de \textit{squeeze-and-excitation} \cite{ref-hu2018}. Tais características tornam essas arquiteturas particularmente adequadas para tarefas envolvendo imagens histopatológicas de alta resolução.
+Essas limitações motivaram o desenvolvimento de métodos automatizados baseados em Inteligência Artificial (IA), em especial aprendizado profundo, para apoiar a análise diagnóstica. A revisão sistemática de \citeonline{expert2022review} mostrou crescimento no uso de IA na análise do câncer de próstata, com imagens médicas como principal fonte de dados em mais da metade dos estudos. As abordagens predominantes são o aprendizado profundo e as redes neurais convolucionais (\textit{Convolutional Neural Networks}, CNNs), aplicadas principalmente a diagnóstico e classificação e menos a aplicações terapêuticas. Segundo a revisão, esses sistemas ajudam a reduzir a subjetividade diagnóstica, a processar grandes volumes de dados e a apoiar especialistas na interpretação de exames clínicos e histopatológicos.
 
-Neste trabalho, investigamos a classificação automatizada dos graus ISUP por meio da avaliação de variantes da EfficientNet (B0, B3 e B7) no conjunto de dados PANDA \cite{ref-panda2020}. São empregadas técnicas de \textit{transfer learning}, estratégias de \textit{fine-tuning}, técnicas avançadas de treinamento e métodos de \textit{ensemble} para aumentar a robustez, a estabilidade e o desempenho dos modelos propostos.
+As CNNs têm obtido bons resultados na análise de imagens médicas \cite{ref-campanella2019}, incluindo a graduação automatizada de padrões de Gleason e de graus ISUP \cite{ref-nagpal2019,ref-bulten2020}. A maior parte desses trabalhos, porém, trata a graduação como classificação nominal, na qual todos os erros recebem a mesma penalização. Essa formulação ignora que os graus ISUP são ordenados: confundir um grau 0 com um grau 5 tem consequências clínicas muito mais graves do que confundi-lo com o grau 1. Além disso, as bases disponíveis são fortemente desbalanceadas, com concentração nos graus mais baixos, e contêm ruído de rotulagem decorrente da variabilidade interobservador. Este trabalho estuda a interação entre ordinalidade, desbalanceamento e ruído.
+
+
+Há também um problema metodológico pouco discutido na literatura. Muitos trabalhos de graduação automatizada adotam uma única arquitetura, escolhida \textit{a priori}, treinada com hiperparâmetros herdados de outros domínios ou ajustados por busca em grade sobre poucas variáveis. Isso tem duas consequências. Primeiro, a comparação entre arquiteturas fica comprometida: se duas redes são treinadas com a mesma configuração fixa, a diferença entre elas reflete tanto a capacidade representacional quanto o quanto aquela configuração é adequada a cada uma. Segundo, a formulação da perda é fixada como decisão de projeto em vez de ser avaliada. Assume-se que o termo ordinal ajuda, sem testar a alternativa de dispensá-lo. Nesta tese, cada arquitetura recebe sua própria busca de hiperparâmetros, com orçamento idêntico, e o uso ou não do termo ordinal faz parte do espaço de busca.
+
+Outro aspecto é a representação da entrada. Como a WSI precisa ser reduzida a uma imagem de dimensões tratáveis, as escolhas envolvidas nessa redução (quais recortes são mantidos, se eles se sobrepõem, em que resolução são apresentados e em que espaço de cores são codificados) têm efeito mensurável sobre o resultado. Na coloração por hematoxilina e eosina, a informação diagnóstica está concentrada na absorção diferencial de dois corantes. O espaço RGB é, portanto, uma entre várias parametrizações possíveis e não necessariamente a mais informativa \cite{ruifrok2001quantification,tellez2019quantifying}. Esta tese avalia espaços de cores alternativos e composições distintas da imagem de entrada sobre os modelos de melhor desempenho.
+
+\section{Questões de Pesquisa}
+\label{sec:questoes-pesquisa}
+
+Esta tese é orientada pelas seguintes questões de pesquisa:
+
+\begin{itemize}
+	\item QP1: A identificação e o tratamento de amostras de treinamento com elevada incerteza preditiva melhoram a generalização de modelos de graduação ISUP em nível de lâmina?
+
+	\item QP2: A incorporação da estrutura ordinal da graduação ISUP, por meio da modelagem e da função de perda, reduz os erros entre classes distantes em relação à classificação convencional?
+
+	\item QP3: Como a arquitetura de \textit{backbone}, o espaço de cores e a composição da imagem de entrada influenciam o desempenho preditivo e o custo computacional da graduação ISUP em nível de lâmina?
+
+	\item QP4: A combinação das decisões de múltiplos modelos torna a graduação ISUP mais estável, e como as estratégias de agregação podem aproveitar a estrutura ordinal das classes?
+	
+	
+\end{itemize}
+
 
 \section{Objetivo Geral}
 \label{sec:objetivo-geral}
-
-Investigar e avaliar métodos de aprendizado profundo para a classificação automatizada dos graus ISUP em câncer de próstata, utilizando variantes da arquitetura EfficientNet, com foco no aprimoramento da robustez, da estabilidade e do desempenho dos modelos.
+Desenvolver e avaliar um método de aprendizado profundo para a graduação automatizada dos níveis ISUP (0 a 5) em WSIs de biópsias de próstata do conjunto de dados PANDA, baseado na modelagem ordinal da tarefa e na comparação de diferentes famílias de arquiteturas sob orçamento equivalente de otimização de hiperparâmetros, medindo o efeito dessas escolhas sobre o desempenho e o custo computacional da graduação em nível de lâmina.
 
 \section{Objetivos Específicos}
 \label{sec:objetivos-especificos}
 
-Para alcançar o objetivo geral deste trabalho, faz-se necessário atingir os seguintes objetivos específicos:
+Para alcançar o objetivo geral deste trabalho, estabelecem-se os seguintes objetivos específicos:
 
 \begin{itemize}
-    \item Implementar e avaliar uma função de perda que combine componentes ordinais e focais, visando aprimorar o desempenho em tarefas de classificação ordinal.
-    \item  Comparar diferentes técnicas de treinamento, incluindo estratégias de redução de ruído, \textit{Stochastic Weight Averaging} (SWA)~\cite{ref-izmailov2018} e \textit{focal loss}, analisando seus impactos no desempenho e na estabilidade dos modelos.
-    \item Desenvolver e analisar modelos de ensemble para aumentar a robustez e a estabilidade das predições.
-    \item Realizar uma análise sistemática do desempenho das variantes da EfficientNet na tarefa de classificação dos graus ISUP.
-    \item Avaliar o desempenho dos modelos propostos utilizando principalmente o \textit{Quadratic Weighted Kappa} (QWK)~\cite{ref-cohen1968}, métrica apropriada para problemas de classificação ordinal, em conjunto com a acurácia.
+	\item Caracterizar o estado da arte da graduação automatizada do câncer de próstata em imagens histopatológicas e o conjunto de dados PANDA;
+	
+	\item Avaliar o impacto da remoção de amostras de alta incerteza preditiva sobre a graduação ISUP;
+	
+	\item Desenvolver e avaliar uma abordagem ordinal para a graduação ISUP, comparando-a à classificação convencional;
+	
+	\item Comparar diferentes famílias de arquiteturas sob orçamento equivalente de otimização de hiperparâmetros, considerando desempenho preditivo e custo computacional;
+	
+	\item Avaliar estratégias de combinação de modelos e sua contribuição para o desempenho e a robustez da graduação ISUP.
+	
+	
 \end{itemize}
+
+
+\section{Contribuições}
+\label{sec:contribuicoes-intro}
+
+As contribuições deste trabalho são:
+
+\begin{enumerate}
+	\item Uma formulação ordinal para a graduação ISUP baseada na combinação entre focalização e modelagem ordinal, denominada \textit{Ordinal Focal Loss}, com avaliação de sua contribuição para a redução de erros de maior distância ordinal;
+	
+	\item A aplicação de uma estratégia de filtragem baseada na entropia de Shannon para identificação e remoção de amostras de elevada incerteza preditiva no treinamento da graduação ISUP;
+	
+	\item Um estudo comparativo de diferentes famílias de arquiteturas para graduação ISUP em nível de WSI, conduzido sob protocolo uniforme e orçamento equivalente de otimização de hiperparâmetros;
+	
+	\item Uma avaliação de diferentes estratégias de \textit{ensemble} para combinação de modelos na graduação ordinal, comparando-as ao melhor modelo individual;
+	
+	\item Um protocolo reprodutível para graduação ISUP em nível de WSI que reúne tratamento da incerteza, modelagem ordinal, seleção arquitetural, representação visual e combinação de modelos.
+		
+\end{enumerate}
+
+
 
 \section{Organização do Trabalho}
 \label{sec:organizacao-do-trabalho}
 
-Os demais capítulos deste trabalho foram organizados em:
+Os demais capítulos estão organizados da seguinte forma:
 
 \begin{itemize}
-    \item O Capítulo~\ref{cap:trabalhos-relacionados} apresenta um resumo dos trabalhos relacionados a ??????.
-    \item O Capítulo~\ref{cap:fundamentacao-teorica} aborda os conceitos fundamentais necessários à construção desta pesquisa.
-    \item O Capítulo~\ref{cap:materiais-metodo} descreve todas as etapas do método proposto usado para 
-    \item Finalmente, o Capítulo~\ref{cap:conclusao} apresenta as considerações finais e sugestões de trabalhos futuros.
+	\item O Capítulo \ref{cap:trabalhos-relacionados} apresenta uma revisão dos principais trabalhos relacionados à classificação automatizada do câncer de próstata por meio de técnicas de aprendizagem profunda;
+
+	\item O Capítulo \ref{cap:fundamentacao-teorica} aborda os conceitos teóricos fundamentais que servem de base para o desenvolvimento desta pesquisa;
+
+	\item O Capítulo \ref{cap:materiais-metodo} descreve os materiais utilizados e as etapas do método proposto;
+
+	\item O Capítulo \ref{cap:resultados} apresenta os resultados experimentais obtidos;
+
+	\item Por fim, o Capítulo \ref{cap:conclusao} apresenta as conclusões, as contribuições e os trabalhos futuros.
 \end{itemize}
