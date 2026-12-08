@@ -836,116 +836,39 @@ A acurácia é insuficiente para avaliar a graduação ISUP. Na EfficientNet-B1,
 \section{Estudos de Caso}
 \label{sec:estudos-caso}
 
-Esta seção examina quatro lâminas de teste do Radboud, selecionadas na versão anterior do trabalho para representar modos distintos de acerto e de erro. As predições foram recalculadas com o \textit{ensemble} adotado (Tabela~\ref{tab:casos-predicoes}); duas lâminas mudaram de modo com os modelos finais, e a mudança é registrada em vez de substituir os casos.
+Esta seção examina três lâminas de teste do Radboud, selecionadas para representar modos distintos de acerto e de erro. As predições são as da EfficientNet-B1 treinada individualmente (Tabela~\ref{tab:casos-predicoes}).
 
 \begin{table}[!htb]
 	\centering
-	\caption{Predições dos modelos e das regras de agregação nos quatro estudos de caso.}
+	\caption{Predições da EfficientNet-B1 nos quatro estudos de caso, com as probabilidades $P(\text{ISUP} \geq k)$ estimadas pelo modelo.}
 	\label{tab:casos-predicoes}
 	\resizebox{\textwidth}{!}{%
-		\begin{tabular}{lccccccccl}
+		\begin{tabular}{lcccl}
 			\toprule
-			\textbf{Caso} & \textbf{ISUP} & \textbf{Gleason} & \textbf{B1} & \textbf{B7} & \textbf{B6} & \texttt{mean} & \texttt{max} & \texttt{vote} & $P(\text{ISUP} \geq k)$, $k = 1, \ldots, 5$ \\
+			\textbf{Caso} & \textbf{ISUP} & \textbf{Gleason} & \textbf{B1} & $P(\text{ISUP} \geq k)$, $k = 1, \ldots, 5$ \\
 			\midrule
-			1 (\texttt{e19325eb\ldots}) & 5 & 5+5 & 0 & 0 & 0 & 0 & 0 & 0 & 0.141, 0.021, 0.019, 0.033, 0.022 \\
-			2 (\texttt{c9cdb735\ldots}) & 5 & 4+5 & 5 & 3 & 5 & 5 & 5 & 5 & 0.958, 0.967, 0.970, 0.708, 0.571 \\
-			3 (\texttt{6f093563\ldots}) & 1 & 3+3 & 1 & 1 & 1 & 1 & 1 & 1 & 0.902, 0.184, 0.056, 0.009, 0.003 \\
-			4 (\texttt{a65bd71b\ldots}) & 5 & 4+5 & 4 & 4 & 5 & 4 & 5 & 4 & 0.995, 0.967, 0.973, 0.665, 0.354 \\
+			1 (\texttt{e19325eb\ldots}) & 5 & 5+5 & 0 & 0,177; 0,008; 0,008; 0,007; 0,001 \\
+			2 (\texttt{c9cdb735\ldots}) & 5 & 4+5 & 5 & 0,915; 0,944; 0,967; 0,842; 0,536 \\
+			3 (\texttt{6f093563\ldots}) & 1 & 3+3 & 1 & 0,805; 0,249; 0,124; 0,004; 0,000 \\
+			4 (\texttt{a65bd71b\ldots}) & 5 & 4+5 & 4 & 0,996; 0,996; 0,993; 0,741; 0,452 \\
 			\bottomrule
 		\end{tabular}%
 	}
-	\\ \footnotesize \texttt{vote}: voto majoritário com desempate pela mediana. As probabilidades cumulativas da média não são necessariamente monotônicas, pois cada limiar é estimado de forma independente.
 \end{table}
 
-\pendente{confirmar que as lâminas dos casos 1 e 2 correspondem às máscaras de anotação usadas na versão anterior. Havia 3 candidatas para o caso 1 e 15 para o caso 2 com o mesmo padrão de predições, e o \textit{notebook} de reavaliação escolheu a primeira candidata do Radboud. Reconstruir também o vínculo entre os recortes do mosaico e as máscaras de anotação (Seção~9.5 do \textit{notebook} \texttt{testes-pendentes-xai.ipynb}, que requer o PANDA original).}
 
 \subsection{Protocolo de XAI Aplicado}
 \label{sub:xai-casos}
 
-Seguindo a Seção~\ref{sec:xai-metodo}, calcularam-se mapas Grad-CAM do último bloco de características de cada membro, separadamente para cada limiar ordinal, pois o \textit{logit} $k$ estima $P(\text{ISUP} \geq k)$. Como a média não é diferenciável em relação a uma única rede, a decisão do \textit{ensemble} foi examinada por oclusão: cada recorte com tecido é substituído pela cor média do tecido, e mede-se a variação do grau esperado $E = \sum_{k} P(\text{ISUP} \geq k)$; variação negativa indica que o recorte sustenta graus altos (Tabela~\ref{tab:oclusao}). Os mapas são evidência exploratória, e não validação diagnóstica.
+Seguindo a Seção~\ref{sec:xai-metodo}, calcularam-se mapas Grad-CAM do último bloco de características de cada membro, separadamente para cada limiar ordinal, pois o \textit{logit} $k$ estima $P(\text{ISUP} \geq k)$. Como a média não é diferenciável em relação a uma única rede, a decisão do \textit{ensemble} foi examinada por oclusão: cada recorte com tecido é substituído pela cor média do tecido, e mede-se a variação do grau esperado $E = \sum_{k} P(\text{ISUP} \geq k)$; variação negativa indica que o recorte sustenta graus altos. Os mapas são evidência exploratória, e não validação diagnóstica.
 
-\begin{table}[!htb]
-	\centering
-	\caption{Resultados da oclusão de recortes por caso e modelo.}
-	\label{tab:oclusao}
-	\resizebox{\textwidth}{!}{%
-		\begin{tabular}{llcccccc}
-			\toprule
-			\textbf{Caso} & \textbf{Modelo} & $E$ & \textbf{Grau} & \textbf{Recortes} & \textbf{Mudam o grau} & \textbf{Maior queda de} $E$ & \textbf{Maior alta de} $E$ \\
-			\midrule
-			\multirow{4}{*}{1 (erro grave)} & EfficientNet-B1 & 0.202 & 0 & 36 & 0 & $-0.032$ & $+0.015$ \\
-			 & EfficientNet-B7 & 0.470 & 0 & 36 & 0 & $-0.200$ & $+0.075$ \\
-			 & EfficientNet-B6 & 0.037 & 0 & 36 & 0 & $-0.012$ & $+0.017$ \\
-			 & \textit{Ensemble} (\texttt{mean}) & 0.236 & 0 & 36 & 0 & $-0.081$ & $+0.029$ \\
-			\midrule
-			\multirow{4}{*}{2 (acerto pela agregação)} & EfficientNet-B1 & 4.202 & 5 & 36 & 1 & $-0.100$ & $+0.109$ \\
-			 & EfficientNet-B7 & 3.469 & 3 & 36 & 0 & $-0.234$ & $+0.218$ \\
-			 & EfficientNet-B6 & 4.846 & 5 & 36 & 0 & $-0.162$ & $+0.039$ \\
-			 & \textit{Ensemble} (\texttt{mean}) & 4.172 & 5 & 36 & 0 & $-0.080$ & $+0.099$ \\
-			\midrule
-			\multirow{4}{*}{3 (consenso)} & EfficientNet-B1 & 1.184 & 1 & 36 & 0 & $-0.171$ & $+0.041$ \\
-			 & EfficientNet-B7 & 1.197 & 1 & 36 & 0 & $-0.070$ & $+0.075$ \\
-			 & EfficientNet-B6 & 1.081 & 1 & 36 & 0 & $-0.080$ & $+0.035$ \\
-			 & \textit{Ensemble} (\texttt{mean}) & 1.154 & 1 & 36 & 0 & $-0.099$ & $+0.040$ \\
-			\midrule
-			\multirow{4}{*}{4 (discordância)} & EfficientNet-B1 & 4.177 & 4 & 30 & 0 & $-0.047$ & $+0.058$ \\
-			 & EfficientNet-B7 & 3.391 & 4 & 30 & 3 & $-0.779$ & $+0.078$ \\
-			 & EfficientNet-B6 & 4.294 & 5 & 30 & 8 & $-0.591$ & $+0.113$ \\
-			 & \textit{Ensemble} (\texttt{mean}) & 3.954 & 4 & 30 & 1 & $-0.472$ & $+0.073$ \\
-			\bottomrule
-		\end{tabular}%
-	}
-	\\ \footnotesize O grau decodificado conta os limiares com probabilidade acima de $0{,}5$ e pode diferir do arredondamento de $E$, como na EfficientNet-B7 do caso 4.
-\end{table}
-
-Antes dos casos, verificou-se se os modelos usam os artefatos do mosaico como atalho. Em 180 lâminas de teste (30 por grau), a atribuição do Grad-CAM foi dividida entre fundo, junções entre recortes, \textit{padding} e tecido (Figura~\ref{fig:xai-bordas}). O tecido, com 53,1\% da área, recebe de 74,2\% a 77,0\% da atribuição (razão de $1{,}40$ a $1{,}45$); as junções ficam pouco abaixo da área (razão de $0{,}88$ a $0{,}91$) e o fundo, bem abaixo ($0{,}35$ a $0{,}44$). Não há indício de atalho pelas fronteiras, coerente com a neutralidade da sobreposição (Seção~\ref{sub:res-overlap}). O \textit{padding} não pôde ser avaliado, pois nenhuma lâmina da amostra tinha posições vazias.
+A Figura~\ref{fig:gradcam-b1-casos} ilustra o protocolo com a EfficientNet-B1 individual, em uma análise de Grad-CAM feita com o mosaico $6 \times 6$ de cada lâmina de teste. Para cada grupo (acerto, erro próximo e erro extremo), avaliaram-se seis candidatos sorteados ao acaso, e a lâmina mostrada é a de maior área de foco, isto é, a de maior fração do mapa acima de $0{,}5$ após normalização pelo percentil 99. Essa escolha ilustra o comportamento do método, mas não é amostra representativa; o erro extremo tinha apenas três candidatos no conjunto de teste.
 
 \begin{figure}[!htb]
 	\centering
-	\includegraphics[width=0.8\linewidth]{figuras/xai/bordas-padding.png}
-	\caption{Atribuição Grad-CAM relativa à área das regiões do mosaico.}
-	\label{fig:xai-bordas}
+	\includegraphics[width=\linewidth]{figuras/xai/gradcam-b1-casos.png}
+	\caption[Grad-CAM da EfficientNet-B1 nos três grupos de análise]{Grad-CAM da EfficientNet-B1 nos três grupos de análise.}
+	\label{fig:gradcam-b1-casos}
 \end{figure}
 
-\subsection{Caso 1: Erro Clinicamente Grave}
-
-A lâmina, ISUP 5 (Gleason 5+5), foi classificada como ISUP 0 pelos três membros e por todas as regras. A máscara de anotação mostra tecido majoritariamente benigno, com uma porção menor de padrão 5. No teste, 216 lâminas (13,6\%) não foram acertadas por nenhum membro.
-
-\begin{figure}[!htb]
-	\centering
-	\includegraphics[width=\linewidth]{figuras/xai/caso1_erro_grave.jpg}
-	\caption{Caso 1: mosaico, Grad-CAM dos membros e oclusão do \textit{ensemble}.}
-	\label{fig:xai-caso1}
-\end{figure}
-
-As probabilidades já são baixas no primeiro limiar ($0{,}18$, $0{,}21$ e $0{,}03$ para ISUP $\geq 1$). Nenhum dos 36 recortes muda o grau de algum membro quando ocluído, e a maior alta do grau esperado do \textit{ensemble} é de apenas $0{,}029$: se um foco de padrão 5 estivesse diluído por recortes benignos, ocluir os benignos elevaria o grau. O Grad-CAM destaca poucos focos glandulares, coincidentes entre os membros, sem probabilidade de grau alto. A evidência é mais compatível com focos de alto grau ausentes dos recortes selecionados ou não reconhecidos do que com diluição. Em ambos os casos, a falha está na seleção e na representação dos recortes, e não na agregação, que não recupera um sinal ausente em todos os membros.
-
-\subsection{Caso 2: De Erro Adjacente a Acerto pela Agregação}
-
-Na versão anterior, os três membros classificavam esta lâmina ISUP 5 (Gleason 4+5) como ISUP 4. Com os modelos finais, B1 e B6 acertam, a B7 prediz ISUP 3, e a média produz ISUP 5. A decisão é frágil: a probabilidade média no último limiar é de $0{,}571$, a partir de membros muito diferentes ($0{,}94$, $0{,}53$ e $0{,}23$), e os recortes que mais sustentam o grau não coincidem entre eles. Nenhum recorte isolado muda a decisão do \textit{ensemble}: a predição decorre de evidência distribuída, e a agregação acertou com margem pequena.
-
-\subsection{Caso 3: Concordância Unânime em Lesão Homogênea}
-
-Todos os membros e regras classificaram corretamente a lâmina como ISUP 1 (Gleason 3+3), cuja máscara mostra área tumoral extensa e homogênea de padrão 3. A Figura~\ref{fig:xai-caso3} mostra os limiares ISUP $\geq 1$ (último ativo) e ISUP $\geq 2$ (primeiro inativo).
-
-\begin{figure}[!htb]
-	\centering
-	\includegraphics[width=\linewidth]{figuras/xai/caso3_consenso.jpg}
-	\caption{Caso 3: mosaico, Grad-CAM dos membros e oclusão do \textit{ensemble}.}
-	\label{fig:xai-caso3}
-\end{figure}
-
-Os três membros destacam o mesmo recorte, no canto superior direito, e sua oclusão é a que mais reduz o grau esperado do \textit{ensemble} ($-0{,}099$). A decisão, porém, não depende dele: nenhum recorte muda o grau de algum membro, e as probabilidades ficam longe do ponto de decisão ($0{,}90$ no ISUP $\geq 1$ e $0{,}18$ no ISUP $\geq 2$). Em lesões homogêneas, a evidência está distribuída e a predição é estável e robusta à remoção de regiões isoladas.
-
-\subsection{Caso 4: Discordância entre Modelos}
-
-Nesta lâmina ISUP 5 (Gleason 4+5), B1 e B7 predizem ISUP 4, a B6 acerta, e a média e o voto produzem ISUP 4; apenas o máximo acerta. A biópsia é fragmentada, com predomínio de estroma e epitélio benigno, Gleason 4 em um fragmento e focos esparsos de Gleason 5; apenas 30 das 36 posições do mosaico têm tecido.
-
-\begin{figure}[!htb]
-	\centering
-	\includegraphics[width=\linewidth]{figuras/xai/caso4_discordancia.jpg}
-	\caption{Caso 4: mosaico de entrada, Grad-CAM dos três membros no limiar ISUP $\geq 5$ e oclusão do \textit{ensemble}.}
-	\label{fig:xai-caso4}
-\end{figure}
-
-A discordância não é de localização: nos cinco limiares, os três membros concentram a atribuição no mesmo recorte, no canto superior esquerdo, que também é o que mais sustenta o grau esperado. Os membros diferem na probabilidade do último limiar a partir dessa mesma evidência ($0{,}54$ na B6, $0{,}45$ na B1 e $0{,}07$ na B7). A oclusão desse recorte reduz o grau esperado em $0{,}78$ na B7, $0{,}59$ na B6 e $0{,}47$ no \textit{ensemble}, e é o único que muda a decisão do \textit{ensemble}. Na B1, porém, a oclusão altera o grau esperado em apenas $0{,}047$, apesar de o Grad-CAM destacar o mesmo recorte, o que torna a explicação desse membro instável. O caso aponta para a calibração do limiar ISUP $\geq 5$, e não para a diversidade de arquiteturas, como o fator a tratar.
+No acerto (ISUP 5 previsto como 5, painel da esquerda), a EfficientNet-B1 atribui probabilidades de $0{,}996$ a $0{,}999$ aos quatro primeiros limiares e de $0{,}965$ ao último, e os sete modelos da análise predizem ISUP 5. as regiões de maior ativação recaem sobre áreas de tecido com núcleos densos e arranjos sólidos ou cribriformes, em recortes de diferentes regiões do mosaico. No erro próximo (ISUP 0, Gleason negativo, previsto como 1; painel central), a EfficientNet-B1 atribui $0{,}715$ ao limiar ISUP $\geq 1$, e seis dos sete modelos predizem ISUP 1; a ConvNeXt-Tiny prediz ISUP 0. a ativação concentra-se em estruturas glandulares e em áreas de núcleos agrupados, o que é compatível com a dificuldade de separar padrões benignos de padrões de baixo grau; essa leitura é hipótese, pois não foi validada por patologista. O erro extremo (ISUP 5, Gleason 4+5, previsto como 0; painel da direita) é o caso mais grave: todos os sete modelos predizem ISUP 0, e a probabilidade de ISUP $\geq 1$ é de $0{,}174$, com as demais abaixo de $0{,}005$. A ativação recai sobre bordas do tecido, fragmentos pequenos e pontos de pigmento escuro ou esverdeado, e não sobre áreas de tumor visivelmente predominantes. Isso sugere que a predição de grau 0 pode depender de artefatos de borda e de marcações, e não de morfologia tumoral. Como o estudo cobre três lâminas escolhidas por critério de foco, os achados indicam hipóteses para revisão especializada, e não evidência de que o modelo utiliza artefatos de forma sistemática.

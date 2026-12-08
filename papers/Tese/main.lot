@@ -1,25 +1,24 @@
 \babel@toc {brazil}{}\relax 
 \babel@toc {brazil}{}\relax 
-\contentsline {table}{\numberline {1}{\ignorespaces Síntese dos trabalhos relacionados: base, técnica e principais limitações.}}{29}{table.caption.14}%
-\contentsline {table}{\numberline {2}{\ignorespaces Principais fatores de risco associados ao câncer de próstata}}{34}{table.caption.16}%
-\contentsline {table}{\numberline {3}{\ignorespaces Métricas de avaliação adotadas, questão respondida por cada uma e respectiva limitação.}}{57}{table.caption.23}%
-\contentsline {table}{\numberline {4}{\ignorespaces Espaço de busca de hiperparâmetros.}}{73}{table.caption.34}%
-\contentsline {table}{\numberline {5}{\ignorespaces Famílias de \textit {backbones} e variantes avaliadas. Todas as redes partem de pesos pré-treinados no ImageNet.}}{75}{table.caption.35}%
-\contentsline {table}{\numberline {6}{\ignorespaces Estratégias de combinação avaliadas, agrupadas segundo o insumo sobre o qual operam.}}{82}{table.caption.36}%
-\contentsline {table}{\numberline {7}{\ignorespaces Exemplo numérico das estratégias de combinação sob discordância entre membros.}}{85}{table.caption.37}%
-\contentsline {table}{\numberline {8}{\ignorespaces Hiperparâmetros avaliados no estudo preliminar e configuração selecionada.}}{91}{table.caption.38}%
-\contentsline {table}{\numberline {9}{\ignorespaces QWK de validação por cenário de remoção de amostras.}}{91}{table.caption.39}%
-\contentsline {table}{\numberline {10}{\ignorespaces Impacto incremental das estratégias de treinamento no estudo preliminar.}}{93}{table.caption.41}%
-\contentsline {table}{\numberline {11}{\ignorespaces Desempenho das 24 arquiteturas: $\kappa _{\text {quad}}$ e acurácia nos conjuntos de validação e de teste, e as demais métricas de teste.}}{94}{table.caption.42}%
-\contentsline {table}{\numberline {12}{\ignorespaces Hiperparâmetros selecionados pela busca Optuna para as 24 arquiteturas.}}{95}{table.caption.43}%
-\contentsline {table}{\numberline {13}{\ignorespaces Desempenho da melhor arquitetura de cada família no conjunto de teste. Entre colchetes, o intervalo de confiança de 95\% por \textit {bootstrap}.}}{96}{table.caption.44}%
-\contentsline {table}{\numberline {14}{\ignorespaces Desempenho das arquiteturas por codificação de cor no conjunto de teste.}}{100}{table.caption.47}%
-\contentsline {table}{\numberline {15}{\ignorespaces Desempenho da EfficientNet-B1 sob diferentes composições da entrada.}}{101}{table.caption.49}%
-\contentsline {table}{\numberline {16}{\ignorespaces Desempenho das oito estratégias de combinação nas duas composições de \textit {ensemble}.}}{103}{table.caption.50}%
-\contentsline {table}{\numberline {17}{\ignorespaces Comitê de maior kappa de validação para cada estratégia, na busca exaustiva entre combinações de quatro a oito modelos. A primeira linha corresponde ao comitê selecionado.}}{104}{table.caption.51}%
-\contentsline {table}{\numberline {18}{\ignorespaces Desempenho do comitê selecionado.}}{105}{table.caption.52}%
-\contentsline {table}{\numberline {19}{\ignorespaces Variantes sem ganho consistente sobre a referência.}}{107}{table.caption.54}%
-\contentsline {table}{\numberline {20}{\ignorespaces Comparação do método proposto com trabalhos recentes.}}{107}{table.caption.55}%
-\contentsline {table}{\numberline {21}{\ignorespaces Síntese das respostas às questões de pesquisa.}}{108}{table.caption.56}%
-\contentsline {table}{\numberline {22}{\ignorespaces Predições dos modelos e das regras de agregação nos quatro estudos de caso.}}{111}{table.caption.57}%
-\contentsline {table}{\numberline {23}{\ignorespaces Resultados da oclusão de recortes por caso e modelo.}}{112}{table.caption.58}%
+\contentsline {table}{\numberline {1}{\ignorespaces Síntese dos trabalhos relacionados: base, técnica e principais limitações.}}{28}{table.caption.14}%
+\contentsline {table}{\numberline {2}{\ignorespaces Principais fatores de risco associados ao câncer de próstata}}{33}{table.caption.16}%
+\contentsline {table}{\numberline {3}{\ignorespaces Métricas de avaliação adotadas, questão respondida por cada uma e respectiva limitação.}}{56}{table.caption.23}%
+\contentsline {table}{\numberline {4}{\ignorespaces Espaço de busca de hiperparâmetros.}}{72}{table.caption.34}%
+\contentsline {table}{\numberline {5}{\ignorespaces Famílias de \textit {backbones} e variantes avaliadas. Todas as redes partem de pesos pré-treinados no ImageNet.}}{74}{table.caption.35}%
+\contentsline {table}{\numberline {6}{\ignorespaces Estratégias de combinação avaliadas, agrupadas segundo o insumo sobre o qual operam.}}{81}{table.caption.36}%
+\contentsline {table}{\numberline {7}{\ignorespaces Exemplo numérico das estratégias de combinação sob discordância entre membros.}}{84}{table.caption.37}%
+\contentsline {table}{\numberline {8}{\ignorespaces Hiperparâmetros avaliados no estudo preliminar e configuração selecionada.}}{90}{table.caption.38}%
+\contentsline {table}{\numberline {9}{\ignorespaces QWK de validação por cenário de remoção de amostras.}}{90}{table.caption.39}%
+\contentsline {table}{\numberline {10}{\ignorespaces Impacto incremental das estratégias de treinamento no estudo preliminar.}}{92}{table.caption.41}%
+\contentsline {table}{\numberline {11}{\ignorespaces Desempenho das 24 arquiteturas: $\kappa _{\text {quad}}$ e acurácia nos conjuntos de validação e de teste, e as demais métricas de teste.}}{93}{table.caption.42}%
+\contentsline {table}{\numberline {12}{\ignorespaces Hiperparâmetros selecionados pela busca Optuna para as 24 arquiteturas.}}{94}{table.caption.43}%
+\contentsline {table}{\numberline {13}{\ignorespaces Desempenho da melhor arquitetura de cada família no conjunto de teste. Entre colchetes, o intervalo de confiança de 95\% por \textit {bootstrap}.}}{95}{table.caption.44}%
+\contentsline {table}{\numberline {14}{\ignorespaces Desempenho das arquiteturas por codificação de cor no conjunto de teste.}}{99}{table.caption.47}%
+\contentsline {table}{\numberline {15}{\ignorespaces Desempenho da EfficientNet-B1 sob diferentes composições da entrada.}}{100}{table.caption.49}%
+\contentsline {table}{\numberline {16}{\ignorespaces Desempenho das oito estratégias de combinação nas duas composições de \textit {ensemble}.}}{102}{table.caption.50}%
+\contentsline {table}{\numberline {17}{\ignorespaces Comitê de maior kappa de validação para cada estratégia, na busca exaustiva entre combinações de quatro a oito modelos. A primeira linha corresponde ao comitê selecionado.}}{103}{table.caption.51}%
+\contentsline {table}{\numberline {18}{\ignorespaces Desempenho do comitê selecionado.}}{104}{table.caption.52}%
+\contentsline {table}{\numberline {19}{\ignorespaces Variantes sem ganho consistente sobre a referência.}}{106}{table.caption.54}%
+\contentsline {table}{\numberline {20}{\ignorespaces Comparação do método proposto com trabalhos recentes.}}{106}{table.caption.55}%
+\contentsline {table}{\numberline {21}{\ignorespaces Síntese das respostas às questões de pesquisa.}}{107}{table.caption.56}%
+\contentsline {table}{\numberline {22}{\ignorespaces Predições da EfficientNet-B1 nos quatro estudos de caso, com as probabilidades $P(\text {ISUP} \geq k)$ estimadas pelo modelo.}}{110}{table.caption.57}%

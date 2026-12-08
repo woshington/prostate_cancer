@@ -101,6 +101,7 @@ class PandasWithMilDataset(Dataset):
                 raise RuntimeError(f"No patches found in {patch_folder}")
 
             if num_current < self.max_patches:
+                print("patchesssssssss", patches)
                 c, h, w = patches[0].shape
                 pad = torch.ones((c, h, w), dtype=torch.float32) * 255.0
 

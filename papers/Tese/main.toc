@@ -7,122 +7,118 @@
 \setlength {\cftchapterindent }{\cftlastnumwidth } \setlength {\cftchapternumwidth }{2em}
 \setlength {\cftchapterindent }{\cftlastnumwidth } \setlength {\cftchapternumwidth }{2em}
 \setlength {\cftchapterindent }{0em} \setlength {\cftchapternumwidth }{\cftlastnumwidth }
-\contentsline {chapter}{\chapternumberline {1}\MakeTextUppercase []{Introdução}}{18}{chapter.1}%
-\contentsline {section}{\numberline {1.1}Questões de Pesquisa}{20}{section.1.1}%
-\contentsline {section}{\numberline {1.2}Objetivo Geral}{20}{section.1.2}%
-\contentsline {section}{\numberline {1.3}Objetivos Específicos}{20}{section.1.3}%
-\contentsline {section}{\numberline {1.4}Contribuições}{21}{section.1.4}%
-\contentsline {section}{\numberline {1.5}Organização do Trabalho}{22}{section.1.5}%
+\contentsline {chapter}{\chapternumberline {1}\MakeTextUppercase []{Introdução}}{17}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Questões de Pesquisa}{19}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Objetivo Geral}{19}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Objetivos Específicos}{19}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Contribuições}{20}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Organização do Trabalho}{21}{section.1.5}%
 \setlength {\cftchapterindent }{0em} \setlength {\cftchapternumwidth }{\cftlastnumwidth }
-\contentsline {chapter}{\chapternumberline {2}\MakeTextUppercase []{Trabalhos Relacionados}}{23}{chapter.2}%
-\contentsline {section}{\numberline {2.1}Abordagens Baseadas em WSI}{23}{section.2.1}%
-\contentsline {section}{\numberline {2.2}Abordagens Baseadas em Patches}{26}{section.2.2}%
-\contentsline {section}{\numberline {2.3}Limitações da Literatura e Lacunas de Pesquisa}{28}{section.2.3}%
+\contentsline {chapter}{\chapternumberline {2}\MakeTextUppercase []{Trabalhos Relacionados}}{22}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Abordagens Baseadas em WSI}{22}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Abordagens Baseadas em Patches}{25}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Limitações da Literatura e Lacunas de Pesquisa}{27}{section.2.3}%
 \setlength {\cftchapterindent }{0em} \setlength {\cftchapternumwidth }{\cftlastnumwidth }
-\contentsline {chapter}{\chapternumberline {3}\MakeTextUppercase []{Fundamentação Teórica}}{32}{chapter.3}%
-\contentsline {section}{\numberline {3.1}Câncer de Próstata}{32}{section.3.1}%
-\contentsline {subsection}{\numberline {3.1.1}Biópsia da Próstata}{34}{subsection.3.1.1}%
-\contentsline {section}{\numberline {3.2}Sistema de Graduação Gleason}{35}{section.3.2}%
-\contentsline {section}{\numberline {3.3}Patologia Digital: Lâminas Inteiras e \textit {Patches}}{37}{section.3.3}%
-\contentsline {section}{\numberline {3.4}Aprendizagem Profunda}{39}{section.3.4}%
-\contentsline {subsection}{\numberline {3.4.1}Funções de Perda}{39}{subsection.3.4.1}%
-\contentsline {subsubsection}{\numberline {3.4.1.1}\textit {Focal Loss}}{40}{subsubsection.3.4.1.1}%
-\contentsline {subsubsection}{\numberline {3.4.1.2}\textit {Ordinal Loss}}{40}{subsubsection.3.4.1.2}%
-\contentsline {subsection}{\numberline {3.4.2}Redes Neurais Convolucionais}{41}{subsection.3.4.2}%
-\contentsline {subsubsection}{\numberline {3.4.2.1}ResNet e as Conexões Residuais}{42}{subsubsection.3.4.2.1}%
-\contentsline {subsubsection}{\numberline {3.4.2.2}DenseNet e a Conectividade Densa}{43}{subsubsection.3.4.2.2}%
-\contentsline {subsubsection}{\numberline {3.4.2.3}EfficientNet e o Escalonamento Composto}{43}{subsubsection.3.4.2.3}%
-\contentsline {subsubsection}{\numberline {3.4.2.4}ConvNeXt e a Modernização das Redes Convolucionais}{46}{subsubsection.3.4.2.4}%
-\contentsline {section}{\numberline {3.5}Transformadores de Visão}{47}{section.3.5}%
-\contentsline {subsection}{\numberline {3.5.1}Swin Transformer}{48}{subsection.3.5.1}%
-\contentsline {section}{\numberline {3.6}Otimização de Hiperparâmetros}{49}{section.3.6}%
-\contentsline {subsection}{\numberline {3.6.1}Estratégias de Busca}{49}{subsection.3.6.1}%
-\contentsline {subsection}{\numberline {3.6.2}\textit {Tree-structured Parzen Estimator}}{50}{subsection.3.6.2}%
-\contentsline {subsection}{\numberline {3.6.3}O \textit {Framework} Optuna}{50}{subsection.3.6.3}%
-\contentsline {section}{\numberline {3.7}Espaços de Cores em Histopatologia Digital}{51}{section.3.7}%
-\contentsline {subsection}{\numberline {3.7.1}Espaços Avaliados}{51}{subsection.3.7.1}%
-\contentsline {subsection}{\numberline {3.7.2}Realce Adaptativo de Contraste}{52}{subsection.3.7.2}%
-\contentsline {section}{\numberline {3.8}\textit {Ensemble Learning}}{52}{section.3.8}%
-\contentsline {section}{\numberline {3.9}Métricas de Desempenho}{53}{section.3.9}%
-\contentsline {subsection}{\numberline {3.9.1}Acurácia}{54}{subsection.3.9.1}%
-\contentsline {subsection}{\numberline {3.9.2}Acurácia Adjacente}{55}{subsection.3.9.2}%
-\contentsline {subsection}{\numberline {3.9.3}Quadratic Weighted Kappa (QWK)}{55}{subsection.3.9.3}%
-\contentsline {subsection}{\numberline {3.9.4}Precision, Recall e F1 com Média Macro}{56}{subsection.3.9.4}%
-\contentsline {subsection}{\numberline {3.9.5}Síntese e Complementaridade}{57}{subsection.3.9.5}%
-\contentsline {subsection}{\numberline {3.9.6}Estimativa de Incerteza por \textit {Bootstrap}}{58}{subsection.3.9.6}%
+\contentsline {chapter}{\chapternumberline {3}\MakeTextUppercase []{Fundamentação Teórica}}{31}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Câncer de Próstata}{31}{section.3.1}%
+\contentsline {subsection}{\numberline {3.1.1}Biópsia da Próstata}{33}{subsection.3.1.1}%
+\contentsline {section}{\numberline {3.2}Sistema de Graduação Gleason}{34}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Patologia Digital: Lâminas Inteiras e \textit {Patches}}{36}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Aprendizagem Profunda}{38}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Funções de Perda}{38}{subsection.3.4.1}%
+\contentsline {subsubsection}{\numberline {3.4.1.1}\textit {Focal Loss}}{39}{subsubsection.3.4.1.1}%
+\contentsline {subsubsection}{\numberline {3.4.1.2}\textit {Ordinal Loss}}{39}{subsubsection.3.4.1.2}%
+\contentsline {subsection}{\numberline {3.4.2}Redes Neurais Convolucionais}{40}{subsection.3.4.2}%
+\contentsline {subsubsection}{\numberline {3.4.2.1}ResNet e as Conexões Residuais}{41}{subsubsection.3.4.2.1}%
+\contentsline {subsubsection}{\numberline {3.4.2.2}DenseNet e a Conectividade Densa}{42}{subsubsection.3.4.2.2}%
+\contentsline {subsubsection}{\numberline {3.4.2.3}EfficientNet e o Escalonamento Composto}{42}{subsubsection.3.4.2.3}%
+\contentsline {subsubsection}{\numberline {3.4.2.4}ConvNeXt e a Modernização das Redes Convolucionais}{45}{subsubsection.3.4.2.4}%
+\contentsline {section}{\numberline {3.5}Transformadores de Visão}{46}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Swin Transformer}{47}{subsection.3.5.1}%
+\contentsline {section}{\numberline {3.6}Otimização de Hiperparâmetros}{48}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Estratégias de Busca}{48}{subsection.3.6.1}%
+\contentsline {subsection}{\numberline {3.6.2}\textit {Tree-structured Parzen Estimator}}{49}{subsection.3.6.2}%
+\contentsline {subsection}{\numberline {3.6.3}O \textit {Framework} Optuna}{49}{subsection.3.6.3}%
+\contentsline {section}{\numberline {3.7}Espaços de Cores em Histopatologia Digital}{50}{section.3.7}%
+\contentsline {subsection}{\numberline {3.7.1}Espaços Avaliados}{50}{subsection.3.7.1}%
+\contentsline {subsection}{\numberline {3.7.2}Realce Adaptativo de Contraste}{51}{subsection.3.7.2}%
+\contentsline {section}{\numberline {3.8}\textit {Ensemble Learning}}{51}{section.3.8}%
+\contentsline {section}{\numberline {3.9}Métricas de Desempenho}{52}{section.3.9}%
+\contentsline {subsection}{\numberline {3.9.1}Acurácia}{53}{subsection.3.9.1}%
+\contentsline {subsection}{\numberline {3.9.2}Acurácia Adjacente}{54}{subsection.3.9.2}%
+\contentsline {subsection}{\numberline {3.9.3}Quadratic Weighted Kappa (QWK)}{54}{subsection.3.9.3}%
+\contentsline {subsection}{\numberline {3.9.4}Precision, Recall e F1 com Média Macro}{55}{subsection.3.9.4}%
+\contentsline {subsection}{\numberline {3.9.5}Síntese e Complementaridade}{56}{subsection.3.9.5}%
+\contentsline {subsection}{\numberline {3.9.6}Estimativa de Incerteza por \textit {Bootstrap}}{57}{subsection.3.9.6}%
 \setlength {\cftchapterindent }{0em} \setlength {\cftchapternumwidth }{\cftlastnumwidth }
-\contentsline {chapter}{\chapternumberline {4}\MakeTextUppercase []{Método Proposto}}{59}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Dados}{60}{section.4.1}%
-\contentsline {subsection}{\numberline {4.1.1}Divisão dos Dados}{63}{subsection.4.1.1}%
-\contentsline {section}{\numberline {4.2}Pré-processamento}{64}{section.4.2}%
-\contentsline {subsection}{\numberline {4.2.1}Extração e Composição dos \textit {Patches}}{64}{subsection.4.2.1}%
-\contentsline {subsubsection}{\numberline {4.2.1.1}Configuração de Referência}{65}{subsubsection.4.2.1.1}%
-\contentsline {subsection}{\numberline {4.2.2}Transformação dos Dados}{66}{subsection.4.2.2}%
-\contentsline {subsection}{\numberline {4.2.3}Filtragem de Ruído Baseada em Entropia}{66}{subsection.4.2.3}%
-\contentsline {section}{\numberline {4.3}Treinamento e Validação}{69}{section.4.3}%
-\contentsline {subsection}{\numberline {4.3.1}Codificação Ordinal dos Rótulos}{70}{subsection.4.3.1}%
-\contentsline {subsection}{\numberline {4.3.2}\textit {Ordinal Focal Loss}}{70}{subsection.4.3.2}%
-\contentsline {subsection}{\numberline {4.3.3}Protocolo de Treinamento e Validação}{71}{subsection.4.3.3}%
-\contentsline {section}{\numberline {4.4}Otimização de Hiperparâmetros}{72}{section.4.4}%
-\contentsline {subsection}{\numberline {4.4.1}Espaço de Busca}{72}{subsection.4.4.1}%
-\contentsline {subsection}{\numberline {4.4.2}Protocolo de Busca}{74}{subsection.4.4.2}%
-\contentsline {subsection}{\numberline {4.4.3}Treinamento Final}{74}{subsection.4.4.3}%
-\contentsline {section}{\numberline {4.5}Famílias de Arquiteturas Avaliadas}{74}{section.4.5}%
-\contentsline {subsection}{\numberline {4.5.1}Protocolo Comum de Adaptação}{75}{subsection.4.5.1}%
-\contentsline {section}{\numberline {4.6}Estudo de Espaços de Cores}{76}{section.4.6}%
-\contentsline {section}{\numberline {4.7}Estudo da Composição da Imagem de Entrada}{78}{section.4.7}%
-\contentsline {subsection}{\numberline {4.7.1}Variante com Sobreposição entre Recortes}{78}{subsection.4.7.1}%
-\contentsline {subsection}{\numberline {4.7.2}Variante com Redimensionamento dos Recortes}{79}{subsection.4.7.2}%
-\contentsline {subsection}{\numberline {4.7.3}Comparação Visual das Composições}{80}{subsection.4.7.3}%
-\contentsline {section}{\numberline {4.8}Avaliação do \textit {Ensemble}}{81}{section.4.8}%
-\contentsline {subsection}{\numberline {4.8.1}Composição do \textit {Ensemble}}{81}{subsection.4.8.1}%
-\contentsline {subsection}{\numberline {4.8.2}Busca Exaustiva de Comitês}{81}{subsection.4.8.2}%
-\contentsline {subsection}{\numberline {4.8.3}Estratégias de Combinação}{82}{subsection.4.8.3}%
-\contentsline {subsubsection}{\numberline {4.8.3.1}Estratégias \textit {Soft}}{82}{subsubsection.4.8.3.1}%
-\contentsline {subsubsection}{\numberline {4.8.3.2}Estratégias \textit {Hard}}{83}{subsubsection.4.8.3.2}%
-\contentsline {subsubsection}{\numberline {4.8.3.3}Meta-aprendizes}{84}{subsubsection.4.8.3.3}%
-\contentsline {subsection}{\numberline {4.8.4}Exemplo Numérico}{84}{subsection.4.8.4}%
-\contentsline {subsection}{\numberline {4.8.5}Critério de Seleção da Estratégia de Operação}{85}{subsection.4.8.5}%
-\contentsline {section}{\numberline {4.9}Protocolo de Avaliação}{86}{section.4.9}%
-\contentsline {section}{\numberline {4.10}Protocolo dos Estudos de Ablação}{87}{section.4.10}%
-\contentsline {section}{\numberline {4.11}Protocolo de Explicabilidade nos Estudos de Caso}{88}{section.4.11}%
+\contentsline {chapter}{\chapternumberline {4}\MakeTextUppercase []{Método Proposto}}{58}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Dados}{59}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}Divisão dos Dados}{62}{subsection.4.1.1}%
+\contentsline {section}{\numberline {4.2}Pré-processamento}{63}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}Extração e Composição dos \textit {Patches}}{63}{subsection.4.2.1}%
+\contentsline {subsubsection}{\numberline {4.2.1.1}Configuração de Referência}{64}{subsubsection.4.2.1.1}%
+\contentsline {subsection}{\numberline {4.2.2}Transformação dos Dados}{65}{subsection.4.2.2}%
+\contentsline {subsection}{\numberline {4.2.3}Filtragem de Ruído Baseada em Entropia}{65}{subsection.4.2.3}%
+\contentsline {section}{\numberline {4.3}Treinamento e Validação}{68}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Codificação Ordinal dos Rótulos}{69}{subsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.3.2}\textit {Ordinal Focal Loss}}{69}{subsection.4.3.2}%
+\contentsline {subsection}{\numberline {4.3.3}Protocolo de Treinamento e Validação}{70}{subsection.4.3.3}%
+\contentsline {section}{\numberline {4.4}Otimização de Hiperparâmetros}{71}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}Espaço de Busca}{71}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}Protocolo de Busca}{73}{subsection.4.4.2}%
+\contentsline {subsection}{\numberline {4.4.3}Treinamento Final}{73}{subsection.4.4.3}%
+\contentsline {section}{\numberline {4.5}Famílias de Arquiteturas Avaliadas}{73}{section.4.5}%
+\contentsline {subsection}{\numberline {4.5.1}Protocolo Comum de Adaptação}{74}{subsection.4.5.1}%
+\contentsline {section}{\numberline {4.6}Estudo de Espaços de Cores}{75}{section.4.6}%
+\contentsline {section}{\numberline {4.7}Estudo da Composição da Imagem de Entrada}{77}{section.4.7}%
+\contentsline {subsection}{\numberline {4.7.1}Variante com Sobreposição entre Recortes}{77}{subsection.4.7.1}%
+\contentsline {subsection}{\numberline {4.7.2}Variante com Redimensionamento dos Recortes}{78}{subsection.4.7.2}%
+\contentsline {subsection}{\numberline {4.7.3}Comparação Visual das Composições}{79}{subsection.4.7.3}%
+\contentsline {section}{\numberline {4.8}Avaliação do \textit {Ensemble}}{80}{section.4.8}%
+\contentsline {subsection}{\numberline {4.8.1}Composição do \textit {Ensemble}}{80}{subsection.4.8.1}%
+\contentsline {subsection}{\numberline {4.8.2}Busca Exaustiva de Comitês}{80}{subsection.4.8.2}%
+\contentsline {subsection}{\numberline {4.8.3}Estratégias de Combinação}{81}{subsection.4.8.3}%
+\contentsline {subsubsection}{\numberline {4.8.3.1}Estratégias \textit {Soft}}{81}{subsubsection.4.8.3.1}%
+\contentsline {subsubsection}{\numberline {4.8.3.2}Estratégias \textit {Hard}}{82}{subsubsection.4.8.3.2}%
+\contentsline {subsubsection}{\numberline {4.8.3.3}Meta-aprendizes}{83}{subsubsection.4.8.3.3}%
+\contentsline {subsection}{\numberline {4.8.4}Exemplo Numérico}{83}{subsection.4.8.4}%
+\contentsline {subsection}{\numberline {4.8.5}Critério de Seleção da Estratégia de Operação}{84}{subsection.4.8.5}%
+\contentsline {section}{\numberline {4.9}Protocolo de Avaliação}{85}{section.4.9}%
+\contentsline {section}{\numberline {4.10}Protocolo dos Estudos de Ablação}{86}{section.4.10}%
+\contentsline {section}{\numberline {4.11}Protocolo de Explicabilidade nos Estudos de Caso}{87}{section.4.11}%
 \setlength {\cftchapterindent }{0em} \setlength {\cftchapternumwidth }{\cftlastnumwidth }
-\contentsline {chapter}{\chapternumberline {5}\MakeTextUppercase []{Resultados}}{90}{chapter.5}%
-\contentsline {section}{\numberline {5.1}Ambiente Experimental}{90}{section.5.1}%
-\contentsline {section}{\numberline {5.2}Estudo Preliminar: Filtragem de Ruído e Formulação da Perda}{90}{section.5.2}%
-\contentsline {subsection}{\numberline {5.2.1}Filtragem por Entropia}{91}{subsection.5.2.1}%
-\contentsline {subsection}{\numberline {5.2.2}Formulação da Perda}{92}{subsection.5.2.2}%
-\contentsline {subsection}{\numberline {5.2.3}Conclusões do Estudo Preliminar}{93}{subsection.5.2.3}%
-\contentsline {section}{\numberline {5.3}Otimização de Hiperparâmetros por Família}{93}{section.5.3}%
-\contentsline {subsection}{\numberline {5.3.1}Configurações Selecionadas}{94}{subsection.5.3.1}%
-\contentsline {section}{\numberline {5.4}Comparação entre Famílias de Arquiteturas}{96}{section.5.4}%
-\contentsline {section}{\numberline {5.5}Estudo de Espaços de Cores}{98}{section.5.5}%
-\contentsline {section}{\numberline {5.6}Estudo da Composição da Imagem de Entrada}{101}{section.5.6}%
-\contentsline {section}{\numberline {5.7}Avaliação do \textit {Ensemble}}{102}{section.5.7}%
-\contentsline {subsection}{\numberline {5.7.1}Composição do \textit {Ensemble}}{102}{subsection.5.7.1}%
-\contentsline {subsection}{\numberline {5.7.2}Busca Exaustiva de Comitês}{104}{subsection.5.7.2}%
-\contentsline {section}{\numberline {5.8}Estudos de Ablação e Alternativas sem Ganho Consistente}{106}{section.5.8}%
-\contentsline {section}{\numberline {5.9}Comparação com Trabalhos Relacionados}{106}{section.5.9}%
-\contentsline {section}{\numberline {5.10}Discussão}{108}{section.5.10}%
-\contentsline {subsection}{\numberline {5.10.1}Filtragem por Entropia (QP1)}{108}{subsection.5.10.1}%
-\contentsline {subsection}{\numberline {5.10.2}Formulação da Perda (QP2)}{108}{subsection.5.10.2}%
-\contentsline {subsection}{\numberline {5.10.3}Escolha da Arquitetura (QP3)}{109}{subsection.5.10.3}%
-\contentsline {subsection}{\numberline {5.10.4}Representação da Entrada (QP3)}{109}{subsection.5.10.4}%
-\contentsline {subsection}{\numberline {5.10.5}\textit {Ensemble} (QP4)}{109}{subsection.5.10.5}%
-\contentsline {subsection}{\numberline {5.10.6}Métrica de Avaliação e Natureza dos Erros}{109}{subsection.5.10.6}%
-\contentsline {subsection}{\numberline {5.10.7}Limitações}{110}{subsection.5.10.7}%
-\contentsline {section}{\numberline {5.11}Estudos de Caso}{111}{section.5.11}%
-\contentsline {subsection}{\numberline {5.11.1}Protocolo de XAI Aplicado}{111}{subsection.5.11.1}%
-\contentsline {subsection}{\numberline {5.11.2}Caso 1: Erro Clinicamente Grave}{112}{subsection.5.11.2}%
-\contentsline {subsection}{\numberline {5.11.3}Caso 2: De Erro Adjacente a Acerto pela Agregação}{113}{subsection.5.11.3}%
-\contentsline {subsection}{\numberline {5.11.4}Caso 3: Concordância Unânime em Lesão Homogênea}{114}{subsection.5.11.4}%
-\contentsline {subsection}{\numberline {5.11.5}Caso 4: Discordância entre Modelos}{114}{subsection.5.11.5}%
+\contentsline {chapter}{\chapternumberline {5}\MakeTextUppercase []{Resultados}}{89}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Ambiente Experimental}{89}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Estudo Preliminar: Filtragem de Ruído e Formulação da Perda}{89}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Filtragem por Entropia}{90}{subsection.5.2.1}%
+\contentsline {subsection}{\numberline {5.2.2}Formulação da Perda}{91}{subsection.5.2.2}%
+\contentsline {subsection}{\numberline {5.2.3}Conclusões do Estudo Preliminar}{92}{subsection.5.2.3}%
+\contentsline {section}{\numberline {5.3}Otimização de Hiperparâmetros por Família}{92}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}Configurações Selecionadas}{93}{subsection.5.3.1}%
+\contentsline {section}{\numberline {5.4}Comparação entre Famílias de Arquiteturas}{95}{section.5.4}%
+\contentsline {section}{\numberline {5.5}Estudo de Espaços de Cores}{97}{section.5.5}%
+\contentsline {section}{\numberline {5.6}Estudo da Composição da Imagem de Entrada}{100}{section.5.6}%
+\contentsline {section}{\numberline {5.7}Avaliação do \textit {Ensemble}}{101}{section.5.7}%
+\contentsline {subsection}{\numberline {5.7.1}Composição do \textit {Ensemble}}{101}{subsection.5.7.1}%
+\contentsline {subsection}{\numberline {5.7.2}Busca Exaustiva de Comitês}{103}{subsection.5.7.2}%
+\contentsline {section}{\numberline {5.8}Estudos de Ablação e Alternativas sem Ganho Consistente}{105}{section.5.8}%
+\contentsline {section}{\numberline {5.9}Comparação com Trabalhos Relacionados}{105}{section.5.9}%
+\contentsline {section}{\numberline {5.10}Discussão}{107}{section.5.10}%
+\contentsline {subsection}{\numberline {5.10.1}Filtragem por Entropia (QP1)}{107}{subsection.5.10.1}%
+\contentsline {subsection}{\numberline {5.10.2}Formulação da Perda (QP2)}{107}{subsection.5.10.2}%
+\contentsline {subsection}{\numberline {5.10.3}Escolha da Arquitetura (QP3)}{108}{subsection.5.10.3}%
+\contentsline {subsection}{\numberline {5.10.4}Representação da Entrada (QP3)}{108}{subsection.5.10.4}%
+\contentsline {subsection}{\numberline {5.10.5}\textit {Ensemble} (QP4)}{108}{subsection.5.10.5}%
+\contentsline {subsection}{\numberline {5.10.6}Métrica de Avaliação e Natureza dos Erros}{108}{subsection.5.10.6}%
+\contentsline {subsection}{\numberline {5.10.7}Limitações}{109}{subsection.5.10.7}%
+\contentsline {section}{\numberline {5.11}Estudos de Caso}{110}{section.5.11}%
+\contentsline {subsection}{\numberline {5.11.1}Protocolo de XAI Aplicado}{110}{subsection.5.11.1}%
 \setlength {\cftchapterindent }{0em} \setlength {\cftchapternumwidth }{\cftlastnumwidth }
-\contentsline {chapter}{\chapternumberline {6}\MakeTextUppercase []{Conclusão}}{116}{chapter.6}%
-\contentsline {section}{\numberline {6.1}Contribuições}{118}{section.6.1}%
-\contentsline {section}{\numberline {6.2}Limitações}{119}{section.6.2}%
-\contentsline {section}{\numberline {6.3}Trabalhos Futuros}{121}{section.6.3}%
+\contentsline {chapter}{\chapternumberline {6}\MakeTextUppercase []{Conclusão}}{112}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Contribuições}{114}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Limitações}{115}{section.6.2}%
+\contentsline {section}{\numberline {6.3}Trabalhos Futuros}{117}{section.6.3}%
 \vspace {\cftbeforechapterskip }
 \vspace {\cftbeforechapterskip }
 \setlength {\cftchapterindent }{\cftlastnumwidth } \setlength {\cftchapternumwidth }{2em}
-\contentsline {chapter}{\MakeTextUppercase []{Refer\^encias}}{122}{section*.66}%
+\contentsline {chapter}{\MakeTextUppercase []{Refer\^encias}}{118}{section*.62}%

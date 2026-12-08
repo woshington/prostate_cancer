@@ -1,28 +1,25 @@
 \babel@toc {brazil}{}\relax 
 \babel@toc {brazil}{}\relax 
-\contentsline {figure}{\numberline {1}{\ignorespaces Glândula Prostática}}{33}{figure.caption.15}%
-\contentsline {figure}{\numberline {2}{\ignorespaces Ilustração de biópsia com auxílio de TRUS. Fonte: \cite {neumaier2023biopsia}. }}{35}{figure.caption.17}%
-\contentsline {figure}{\numberline {3}{\ignorespaces Padrões de Gleason e correspondência aos grupos prognósticos.}}{38}{figure.caption.18}%
-\contentsline {figure}{\numberline {4}{\ignorespaces Estratégias de escalonamento de redes neurais convolucionais.}}{44}{figure.caption.19}%
-\contentsline {figure}{\numberline {5}{\ignorespaces Acurácia Top-1 e FLOPS nas estratégias de escalonamento no ImageNet.}}{45}{figure.caption.20}%
-\contentsline {figure}{\numberline {6}{\ignorespaces Acurácia Top-1 e FLOPS de arquiteturas convolucionais no ImageNet-1K.}}{46}{figure.caption.21}%
-\contentsline {figure}{\numberline {7}{\ignorespaces Fluxos de decisão em conjuntos de classificadores.}}{54}{figure.caption.22}%
-\contentsline {figure}{\numberline {8}{\ignorespaces Fluxo de trabalho do método proposto.}}{60}{figure.caption.24}%
-\contentsline {figure}{\numberline {9}{\ignorespaces Artefato de caneta em uma lâmina do PANDA.}}{61}{figure.caption.25}%
-\contentsline {figure}{\numberline {10}{\ignorespaces Distribuição de amostras no conjunto de dados PANDA}}{62}{figure.caption.26}%
-\contentsline {figure}{\numberline {11}{\ignorespaces Lâminas do PANDA por grau ISUP, com máscaras de anotação sobrepostas.}}{63}{figure.caption.27}%
-\contentsline {figure}{\numberline {12}{\ignorespaces Divisão do conjunto de dados.}}{64}{figure.caption.28}%
-\contentsline {figure}{\numberline {13}{\ignorespaces Imagem de exemplo do conjunto de dados PANDA evidenciando a vasta área sem tecido.}}{64}{figure.caption.29}%
-\contentsline {figure}{\numberline {14}{\ignorespaces Composição da entrada com grades de diferentes dimensões.}}{66}{figure.caption.30}%
-\contentsline {figure}{\numberline {15}{\ignorespaces Exemplos de predições ordinais com baixa e alta entropia.}}{68}{figure.caption.31}%
-\contentsline {figure}{\numberline {16}{\ignorespaces Cálculo da entropia média de uma amostra pelo comitê. Valores ilustrativos.}}{68}{figure.caption.32}%
-\contentsline {figure}{\numberline {17}{\ignorespaces Seleção das \textit {hard samples} e cenários de remoção.}}{69}{figure.caption.33}%
-\contentsline {figure}{\numberline {18}{\ignorespaces Matrizes de confusão dos modelos com BCE e perda ordinal.}}{92}{figure.caption.40}%
-\contentsline {figure}{\numberline {19}{\ignorespaces Matrizes de confusão das melhores arquiteturas por família no teste.}}{97}{figure.caption.45}%
-\contentsline {figure}{\numberline {20}{\ignorespaces Exemplo de recorte histológico nas seis codificações de cor avaliadas.}}{99}{figure.caption.46}%
-\contentsline {figure}{\numberline {21}{\ignorespaces Comparação visual das três composições da imagem de entrada.}}{101}{figure.caption.48}%
-\contentsline {figure}{\numberline {22}{\ignorespaces Matriz de confusão do comitê selecionado}}{105}{figure.caption.53}%
-\contentsline {figure}{\numberline {23}{\ignorespaces Atribuição Grad-CAM relativa à área das regiões do mosaico.}}{112}{figure.caption.59}%
-\contentsline {figure}{\numberline {24}{\ignorespaces Caso 1: mosaico, Grad-CAM dos membros e oclusão do \textit {ensemble}.}}{113}{figure.caption.60}%
-\contentsline {figure}{\numberline {25}{\ignorespaces Caso 3: mosaico, Grad-CAM dos membros e oclusão do \textit {ensemble}.}}{114}{figure.caption.61}%
-\contentsline {figure}{\numberline {26}{\ignorespaces Caso 4: mosaico de entrada, Grad-CAM dos três membros no limiar ISUP $\geq 5$ e oclusão do \textit {ensemble}.}}{114}{figure.caption.62}%
+\contentsline {figure}{\numberline {1}{\ignorespaces Glândula Prostática}}{32}{figure.caption.15}%
+\contentsline {figure}{\numberline {2}{\ignorespaces Ilustração de biópsia com auxílio de TRUS. Fonte: \cite {neumaier2023biopsia}. }}{34}{figure.caption.17}%
+\contentsline {figure}{\numberline {3}{\ignorespaces Padrões de Gleason e correspondência aos grupos prognósticos.}}{37}{figure.caption.18}%
+\contentsline {figure}{\numberline {4}{\ignorespaces Estratégias de escalonamento de redes neurais convolucionais.}}{43}{figure.caption.19}%
+\contentsline {figure}{\numberline {5}{\ignorespaces Acurácia Top-1 e FLOPS nas estratégias de escalonamento no ImageNet.}}{44}{figure.caption.20}%
+\contentsline {figure}{\numberline {6}{\ignorespaces Acurácia Top-1 e FLOPS de arquiteturas convolucionais no ImageNet-1K.}}{45}{figure.caption.21}%
+\contentsline {figure}{\numberline {7}{\ignorespaces Fluxos de decisão em conjuntos de classificadores.}}{53}{figure.caption.22}%
+\contentsline {figure}{\numberline {8}{\ignorespaces Fluxo de trabalho do método proposto.}}{59}{figure.caption.24}%
+\contentsline {figure}{\numberline {9}{\ignorespaces Artefato de caneta em uma lâmina do PANDA.}}{60}{figure.caption.25}%
+\contentsline {figure}{\numberline {10}{\ignorespaces Distribuição de amostras no conjunto de dados PANDA}}{61}{figure.caption.26}%
+\contentsline {figure}{\numberline {11}{\ignorespaces Lâminas do PANDA por grau ISUP, com máscaras de anotação sobrepostas.}}{62}{figure.caption.27}%
+\contentsline {figure}{\numberline {12}{\ignorespaces Divisão do conjunto de dados.}}{63}{figure.caption.28}%
+\contentsline {figure}{\numberline {13}{\ignorespaces Imagem de exemplo do conjunto de dados PANDA evidenciando a vasta área sem tecido.}}{63}{figure.caption.29}%
+\contentsline {figure}{\numberline {14}{\ignorespaces Composição da entrada com grades de diferentes dimensões.}}{65}{figure.caption.30}%
+\contentsline {figure}{\numberline {15}{\ignorespaces Exemplos de predições ordinais com baixa e alta entropia.}}{67}{figure.caption.31}%
+\contentsline {figure}{\numberline {16}{\ignorespaces Cálculo da entropia média de uma amostra pelo comitê. Valores ilustrativos.}}{67}{figure.caption.32}%
+\contentsline {figure}{\numberline {17}{\ignorespaces Seleção das \textit {hard samples} e cenários de remoção.}}{68}{figure.caption.33}%
+\contentsline {figure}{\numberline {18}{\ignorespaces Matrizes de confusão dos modelos com BCE e perda ordinal.}}{91}{figure.caption.40}%
+\contentsline {figure}{\numberline {19}{\ignorespaces Matrizes de confusão das melhores arquiteturas por família no teste.}}{96}{figure.caption.45}%
+\contentsline {figure}{\numberline {20}{\ignorespaces Exemplo de recorte histológico nas seis codificações de cor avaliadas.}}{98}{figure.caption.46}%
+\contentsline {figure}{\numberline {21}{\ignorespaces Comparação visual das três composições da imagem de entrada.}}{100}{figure.caption.48}%
+\contentsline {figure}{\numberline {22}{\ignorespaces Matriz de confusão do comitê selecionado}}{104}{figure.caption.53}%
+\contentsline {figure}{\numberline {23}{\ignorespaces Grad-CAM da EfficientNet-B1 nos três grupos de análise}}{111}{figure.caption.58}%
