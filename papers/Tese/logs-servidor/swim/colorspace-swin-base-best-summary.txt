@@ -1,0 +1,47 @@
+Best colour space for Swin-Base (by val QWK): clahe_l
+========================================================================
+
+Hyperparameters:
+{
+  "use_ordinal_loss": false,
+  "lr": 1.9441067676350207e-05,
+  "dropout_rate": 0.4594150454410604,
+  "focal_gamma": 3.0224785726382954,
+  "focal_alpha": 0.29580042715430777,
+  "unfreeze_blocks": 5,
+  "weight_decay": 2.549718259555171e-05,
+  "batch_size": 4,
+  "ordinal_weight": 0.0
+}
+
+Validation-set results (bootstrap 1000, 95% CI):
+  Accuracy              :  71.53% ± 1.03%  [69.50%-73.57%]
+  Balanced Accuracy     :  66.11% ± 1.18%  [63.77%-68.32%]
+  Adjacent Acc (±1)     :  93.89% ± 0.56%  [92.76%-94.96%]
+  QW Kappa              :  0.8802 ± 0.0098  [0.8599-0.8985]
+  Linear Kappa          :  0.7965 ± 0.0092  [0.7782-0.8141]
+  Macro F1              :  0.6643 ± 0.0117  [0.6410-0.6860]
+  Macro Precision       :  0.6686 ± 0.0117  [0.6454-0.6923]
+  Macro Recall          :  0.6611 ± 0.0118  [0.6377-0.6832]
+  MCC                   :  0.6455 ± 0.0125  [0.6212-0.6698]
+  MAE                   :  0.3820 ± 0.0170  [0.3492-0.4149]
+  RMSE                  :  0.8285 ± 0.0331  [0.7635-0.8942]
+
+Test-set results (bootstrap 1000, 95% CI):
+  Accuracy              :  70.20% ± 1.16%  [67.80%-72.28%]
+  Balanced Accuracy     :  64.68% ± 1.28%  [62.19%-67.10%]
+  Adjacent Acc (±1)     :  93.89% ± 0.61%  [92.56%-94.96%]
+  QW Kappa              :  0.8786 ± 0.0102  [0.8562-0.8965]
+  Linear Kappa          :  0.7910 ± 0.0096  [0.7707-0.8090]
+  Macro F1              :  0.6482 ± 0.0126  [0.6232-0.6718]
+  Macro Precision       :  0.6531 ± 0.0125  [0.6282-0.6777]
+  Macro Recall          :  0.6468 ± 0.0128  [0.6219-0.6710]
+  MCC                   :  0.6308 ± 0.0138  [0.6028-0.6561]
+  MAE                   :  0.3945 ± 0.0182  [0.3623-0.4342]
+  RMSE                  :  0.8356 ± 0.0349  [0.7708-0.9075]
+
+Checkpoint: models/swim/best-overall-swin-base-clahe_l.pth
+
+All colour spaces compared (sorted by val QWK):
+colorspace  val_kappa  val_acc  val_balanced_acc  val_adjacent_acc   val_f1  val_mcc  val_mae  test_kappa  test_acc  test_balanced_acc  test_adjacent_acc  test_f1  test_mcc  test_mae
+   clahe_l   0.880241 0.715337          0.661113          0.938879 0.664319 0.645458 0.382003    0.878562  0.701953           0.646805           0.938878 0.648184  0.630848  0.394455

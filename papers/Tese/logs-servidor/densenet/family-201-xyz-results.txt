@@ -1,0 +1,49 @@
+DenseNet-201-xyz + Ordinal Focal Loss (Optuna HPO)
+======================================================================
+
+Best Optuna hyperparameters:
+  use_ordinal_loss: True
+  lr: 4.0477712009492976e-05
+  dropout_rate: 0.1099040057269759
+  focal_gamma: 3.0651750637805995
+  focal_alpha: 0.5188991382961102
+  unfreeze_blocks: 6
+  weight_decay: 1.5975733355432398e-06
+  batch_size: 4
+  ordinal_weight: 0.07329726162959471
+  (study best val QWK during HPO: 0.8795)
+
+Validation-set results (bootstrap 1000, 95% CI):
+  Accuracy              :  69.38% ± 1.03%  [67.40%-71.42%]
+  Balanced Accuracy     :  62.53% ± 1.10%  [60.43%-64.82%]
+  Adjacent Acc (±1)     :  93.77% ± 0.55%  [92.70%-94.85%]
+  QW Kappa              :  0.8775 ± 0.0095  [0.8584-0.8956]
+  Linear Kappa          :  0.7855 ± 0.0090  [0.7677-0.8026]
+  Macro F1              :  0.6254 ± 0.0116  [0.6036-0.6487]
+  Macro Precision       :  0.6400 ± 0.0127  [0.6167-0.6656]
+  Macro Recall          :  0.6253 ± 0.0110  [0.6043-0.6482]
+  MCC                   :  0.6174 ± 0.0123  [0.5938-0.6427]
+  MAE                   :  0.4069 ± 0.0165  [0.3758-0.4403]
+  RMSE                  :  0.8521 ± 0.0322  [0.7868-0.9140]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+      ISUP 0     0.8393    0.9155    0.8757       485
+      ISUP 1     0.7008    0.8241    0.7574       449
+      ISUP 2     0.5397    0.2982    0.3842       228
+      ISUP 3     0.5101    0.4951    0.5025       204
+      ISUP 4     0.5410    0.4806    0.5090       206
+      ISUP 5     0.7094    0.7385    0.7236       195
+
+    accuracy                         0.6938      1767
+   macro avg     0.6400    0.6253    0.6254      1767
+weighted avg     0.6783    0.6938    0.6796      1767
+
+Confusion Matrix:
+[[444  34   6   1   0   0]
+ [ 58 370  16   4   0   1]
+ [  7  97  68  46   8   2]
+ [  6  12  24 101  49  12]
+ [  5  12  10  36  99  44]
+ [  9   3   2  10  27 144]]

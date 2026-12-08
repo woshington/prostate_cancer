@@ -1,0 +1,42 @@
+EfficientNet-B1 + Ordinal Focal Loss (Optuna HPO) — CLAHE
+  CLAHE (L channel, Lab) : clip_limit=2.0, tile_grid=(8, 8), p=1.0 (train + val/test)
+======================================================================
+
+Best Optuna hyperparameters:
+  use_ordinal_loss: True
+  lr: 0.00010869797004677294
+  dropout_rate: 0.10528859252483509
+  focal_gamma: 3.0235490879690055
+  focal_alpha: 0.1126045253361395
+  unfreeze_blocks: 5
+  weight_decay: 0.0009483004018338738
+  batch_size: 4
+  ordinal_weight: 0.07329726162959471
+  (study best val QWK during HPO: 0.8790)
+
+Validation-set results (bootstrap 1000, 95% CI):
+  Accuracy : 68.53% ± 1.31%  [65.90%-71.07%]
+  QW Kappa : 0.8790 ± 0.0105  [0.8569-0.8982]
+  Macro F1 : 0.6344 ± 0.0146  [0.6055-0.6621]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+      ISUP 0     0.8920    0.8329    0.8614       347
+      ISUP 1     0.6454    0.7925    0.7115       294
+      ISUP 2     0.5487    0.4106    0.4697       151
+      ISUP 3     0.5238    0.4714    0.4962       140
+      ISUP 4     0.5493    0.6047    0.5756       129
+      ISUP 5     0.7069    0.6777    0.6920       121
+
+    accuracy                         0.6853      1182
+   macro avg     0.6443    0.6316    0.6344      1182
+weighted avg     0.6868    0.6853    0.6823      1182
+
+Confusion Matrix:
+[[289  54   1   3   0   0]
+ [ 25 233  26   5   4   1]
+ [  3  55  62  26   5   0]
+ [  4   8  16  66  32  14]
+ [  3   6   5  18  78  19]
+ [  0   5   3   8  23  82]]

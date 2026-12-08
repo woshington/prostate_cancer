@@ -1,0 +1,7 @@
+Test Set Results — CLAHE
+CLAHE (L channel, Lab): clip_limit=2.0, tile_grid=(8, 8), p=1.0 (train + val/test)
+==================================================
+EfficientNet-B1: QWK=0.8505, Acc=66.45%, F1=0.6199
+--------------------------------------------------
+Ensemble (Mean Logits): QWK=0.8505, Acc=66.45%, F1=0.6199
+Ensemble (Mean Probs):  QWK=0.8505, Acc=66.45%, F1=0.6199

@@ -1,0 +1,16 @@
+epoch: 1 | lr: 0.0000273 | train_loss: 0.07057 | val_loss: 0.05271 | val_kappa: 0.7435 | val_acc: 0.5337
+epoch: 2 | lr: 0.0000273 | train_loss: 0.05402 | val_loss: 0.04849 | val_kappa: 0.7408 | val_acc: 0.5439
+epoch: 3 | lr: 0.0000273 | train_loss: 0.04528 | val_loss: 0.04040 | val_kappa: 0.8294 | val_acc: 0.5954
+epoch: 4 | lr: 0.0000271 | train_loss: 0.04048 | val_loss: 0.03681 | val_kappa: 0.8480 | val_acc: 0.6525
+epoch: 5 | lr: 0.0000269 | train_loss: 0.03684 | val_loss: 0.03729 | val_kappa: 0.8425 | val_acc: 0.6418
+epoch: 6 | lr: 0.0000266 | train_loss: 0.03511 | val_loss: 0.03491 | val_kappa: 0.8471 | val_acc: 0.6474
+epoch: 7 | lr: 0.0000262 | train_loss: 0.03308 | val_loss: 0.03540 | val_kappa: 0.8492 | val_acc: 0.6604
+epoch: 8 | lr: 0.0000258 | train_loss: 0.03022 | val_loss: 0.03289 | val_kappa: 0.8741 | val_acc: 0.6520
+epoch: 9 | lr: 0.0000252 | train_loss: 0.02921 | val_loss: 0.03311 | val_kappa: 0.8632 | val_acc: 0.6774
+epoch: 10 | lr: 0.0000246 | train_loss: 0.02727 | val_loss: 0.03345 | val_kappa: 0.8690 | val_acc: 0.6904
+epoch: 11 | lr: 0.0000239 | train_loss: 0.02601 | val_loss: 0.03296 | val_kappa: 0.8621 | val_acc: 0.6735
+epoch: 12 | lr: 0.0000231 | train_loss: 0.02428 | val_loss: 0.03532 | val_kappa: 0.8639 | val_acc: 0.6661
+epoch: 13 | lr: 0.0000223 | train_loss: 0.02281 | val_loss: 0.03459 | val_kappa: 0.8637 | val_acc: 0.6735
+epoch: 14 | lr: 0.0000214 | train_loss: 0.02183 | val_loss: 0.03728 | val_kappa: 0.8522 | val_acc: 0.6718
+epoch: 15 | lr: 0.0000205 | train_loss: 0.02029 | val_loss: 0.03679 | val_kappa: 0.8644 | val_acc: 0.6831
+epoch: 16 | lr: 0.0000195 | train_loss: 0.01919 | val_loss: 0.03740 | val_kappa: 0.8590 | val_acc: 0.6576

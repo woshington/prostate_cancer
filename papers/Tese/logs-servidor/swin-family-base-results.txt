@@ -1,0 +1,40 @@
+Swin-BASE + Ordinal Focal Loss (Optuna HPO)
+======================================================================
+
+Best Optuna hyperparameters:
+  use_ordinal_loss: False
+  lr: 1.9441067676350207e-05
+  dropout_rate: 0.4594150454410604
+  focal_gamma: 3.0224785726382954
+  focal_alpha: 0.29580042715430777
+  unfreeze_blocks: 5
+  weight_decay: 2.549718259555171e-05
+  batch_size: 4
+  (study best val QWK during HPO: 0.8218)
+
+Validation-set results (bootstrap 1000, 95% CI):
+  Accuracy : 71.53% ± 1.02%  [69.55%-73.40%]
+  QW Kappa : 0.8804 ± 0.0094  [0.8617-0.8970]
+  Macro F1 : 0.6625 ± 0.0114  [0.6396-0.6835]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+      ISUP 0     0.9014    0.9052    0.9033       485
+      ISUP 1     0.7590    0.7996    0.7787       449
+      ISUP 2     0.5498    0.5088    0.5285       228
+      ISUP 3     0.5164    0.5392    0.5276       204
+      ISUP 4     0.5211    0.5388    0.5298       206
+      ISUP 5     0.7588    0.6615    0.7068       195
+
+    accuracy                         0.7153      1767
+   macro avg     0.6678    0.6588    0.6625      1767
+weighted avg     0.7153    0.7153    0.7147      1767
+
+Confusion Matrix:
+[[439  38   1   2   4   1]
+ [ 29 359  47   9   3   2]
+ [  4  63 116  35   8   2]
+ [  5   4  32 110  44   9]
+ [  5   4  12  47 111  27]
+ [  5   5   3  10  43 129]]

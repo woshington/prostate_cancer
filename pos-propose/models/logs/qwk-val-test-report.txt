@@ -1,0 +1,210 @@
+Avaliacao no conjunto de TESTE do PANDAS (data/test.csv)
+==================================================================================
+n teste = 1061   n validacao = 1182   modelos = 25 (escopo rgb)
+bootstrap = 1000   metrica de decisao = QWK
+Selecao de membros e pesos: estimados SO na validacao.
+
+== COMITE FINAL (pre-comprometido na validacao) ==
+  membros (3): eff-b0, eff-b6, resnet-18
+  regra: media
+  QWK teste: 0.8921 [0.8663-0.9164]
+  QWK validacao: 0.9169   queda val->teste: -0.0247
+  linha de base (melhor por validacao): eff-b6 QWK=0.8681 [0.8385-0.8931]
+  bootstrap pareado da diferenca: +0.0240 [+0.0119, +0.0371]  P(>0) = 1.000
+  ganho sobre a linha de base: +0.0240  (consistente (teste pareado))
+  corrigiu 80, estragou 58 (liquido +22)
+
+== Individuais no teste ==
+        comite  val_qwk    qwk  qwk_lo  qwk_hi    mse  accuracy  balanced_acc  macro_f1    mae
+        eff-b1   0.8993 0.8912  0.8669  0.9137 0.6343    0.7286        0.6777    0.6828 0.3591
+        eff-b7   0.9010 0.8864  0.8611  0.9083 0.6598    0.7125        0.6634    0.6676 0.3789
+        eff-b0   0.8938 0.8798  0.8517  0.9042 0.7304    0.7135        0.6650    0.6678 0.3911
+     swin-base   0.8850 0.8794  0.8504  0.9037 0.7050    0.7220        0.6629    0.6678 0.3789
+     resnet-18   0.8912 0.8767  0.8502  0.8983 0.7436    0.6767        0.6236    0.6254 0.4270
+  densenet-201   0.8948 0.8733  0.8464  0.8980 0.7493    0.6899        0.6348    0.6372 0.4156
+     resnet-50   0.8881 0.8713  0.8434  0.8959 0.8077    0.6956        0.6381    0.6373 0.4213
+        eff-b2   0.8879 0.8705  0.8394  0.8968 0.7634    0.7191        0.6768    0.6774 0.3921
+  densenet-161   0.8921 0.8697  0.8419  0.8945 0.7540    0.6899        0.6277    0.6331 0.4185
+  densenet-169   0.8819 0.8689  0.8411  0.8930 0.7615    0.6654        0.6019    0.6053 0.4392
+        eff-b6   0.9011 0.8681  0.8385  0.8931 0.7691    0.7163        0.6705    0.6768 0.3996
+    resnet-152   0.8716 0.8666  0.8411  0.8914 0.7795    0.6956        0.6431    0.6497 0.4232
+ convnext-tiny   0.8852 0.8655  0.8361  0.8919 0.8266    0.7003        0.6399    0.6412 0.4213
+  densenet-121   0.8816 0.8636  0.8346  0.8876 0.8247    0.6579        0.5944    0.5945 0.4571
+convnext-large   0.8836 0.8618  0.8297  0.8879 0.8049    0.7069        0.6448    0.6517 0.4128
+ convnext-base   0.8837 0.8593  0.8301  0.8856 0.8058    0.6927        0.6281    0.6352 0.4288
+     swin-tiny   0.8800 0.8564  0.8239  0.8834 0.8464    0.6899        0.6351    0.6397 0.4354
+        eff-b4   0.8817 0.8535  0.8261  0.8795 0.8831    0.6777        0.6074    0.6106 0.4590
+        eff-b3   0.8920 0.8500  0.8208  0.8762 0.8926    0.6598        0.5995    0.5995 0.4703
+    resnet-101   0.8880 0.8442  0.8160  0.8695 0.9152    0.6466        0.5894    0.5890 0.4929
+        eff-b5   0.8815 0.8433  0.8143  0.8684 0.9237    0.6390        0.5921    0.5898 0.4995
+ eff-b1-resize   0.8692 0.8417  0.8141  0.8659 1.0198    0.6258        0.5642    0.5568 0.5372
+     resnet-34   0.8753 0.8394  0.8096  0.8665 0.9500    0.6428        0.5864    0.5886 0.5014
+convnext-small   0.8187 0.7862  0.7505  0.8208 1.2451    0.5636        0.4980    0.5029 0.6268
+    swin-small   0.7686 0.7393  0.7010  0.7753 1.4392    0.4986        0.4369    0.4430 0.7286
+
+== Comites no teste (comite x regra) ==
+           comite            regra  k  val_qwk    qwk  qwk_lo  qwk_hi    mse  accuracy  macro_f1    mae
+busca_qwkotimo_k3          mediana  3      NaN 0.9014  0.8779  0.9223 0.5806    0.7418    0.7002 0.3355
+busca_qwkotimo_k3  media_ponderada  3   0.9173 0.9002  0.8767  0.9223 0.5853    0.7474    0.7080 0.3308
+busca_qwkotimo_k3            media  3   0.9198 0.8992  0.8752  0.9219 0.5947    0.7531    0.7132 0.3289
+busca_qwkotimo_k6          mediana  6      NaN 0.8983  0.8729  0.9209 0.5966    0.7606    0.7188 0.3233
+     busca_mse_k2  media_ponderada  2   0.9115 0.8983  0.8738  0.9197 0.5919    0.7323    0.6863 0.3450
+        df_greedy          mediana  6      NaN 0.8983  0.8736  0.9208 0.5938    0.7512    0.7062 0.3299
+     busca_mse_k2            media  2   0.9108 0.8981  0.8735  0.9196 0.5928    0.7314    0.6850 0.3459
+     busca_mse_k2          mediana  2      NaN 0.8981  0.8735  0.9196 0.5928    0.7314    0.6850 0.3459
+     busca_mse_k8  media_ponderada  8   0.9193 0.8974  0.8732  0.9203 0.6032    0.7493    0.7046 0.3318
+     busca_mse_k8            media  8   0.9182 0.8969  0.8724  0.9198 0.6051    0.7474    0.7021 0.3336
+     busca_mse_k4          mediana  4      NaN 0.8968  0.8710  0.9195 0.6107    0.7512    0.7081 0.3318
+          top_qwk          mediana  6      NaN 0.8965  0.8717  0.9206 0.6070    0.7493    0.7061 0.3318
+busca_qwkotimo_k6            media  6   0.9215 0.8964  0.8710  0.9191 0.6051    0.7540    0.7129 0.3299
+     busca_mse_k6          mediana  6      NaN 0.8964  0.8708  0.9184 0.6117    0.7484    0.7023 0.3346
+              all  media_ponderada 25   0.9193 0.8961  0.8716  0.9194 0.6098    0.7484    0.7043 0.3346
+     busca_mse_k7          mediana  7      NaN 0.8957  0.8711  0.9182 0.6164    0.7389    0.6909 0.3450
+busca_qwkotimo_k6  media_ponderada  6   0.9211 0.8957  0.8704  0.9185 0.6126    0.7559    0.7141 0.3299
+     busca_mse_k7  media_ponderada  7   0.9199 0.8957  0.8706  0.9184 0.6117    0.7474    0.7047 0.3346
+     busca_mse_k8          mediana  8      NaN 0.8954  0.8706  0.9172 0.6164    0.7455    0.6972 0.3374
+     busca_mse_k7            media  7   0.9187 0.8949  0.8692  0.9175 0.6164    0.7418    0.6989 0.3412
+           minvar  media_ponderada 12   0.9193 0.8948  0.8703  0.9181 0.6192    0.7484    0.7042 0.3365
+busca_qwkotimo_k5          mediana  5      NaN 0.8948  0.8692  0.9169 0.6305    0.7408    0.6958 0.3478
+           minvar          mediana 12      NaN 0.8947  0.8688  0.9168 0.6192    0.7380    0.6879 0.3440
+        df_greedy  media_ponderada  6   0.9181 0.8943  0.8694  0.9179 0.6183    0.7531    0.7105 0.3336
+     busca_mse_k6            media  6   0.9183 0.8943  0.8683  0.9181 0.6230    0.7465    0.7022 0.3384
+        df_greedy            media  6   0.9170 0.8942  0.8696  0.9176 0.6183    0.7502    0.7060 0.3355
+     busca_mse_k5            media  5   0.9187 0.8941  0.8686  0.9170 0.6221    0.7408    0.6975 0.3431
+     busca_mse_k6  media_ponderada  6   0.9196 0.8938  0.8692  0.9168 0.6239    0.7484    0.7039 0.3374
+busca_qwkotimo_k5            media  5   0.9216 0.8937  0.8680  0.9170 0.6324    0.7484    0.7037 0.3402
+            FINAL          mediana  3      NaN 0.8931  0.8671  0.9156 0.6428    0.7342    0.6877 0.3544
+           minvar            media 12   0.9174 0.8930  0.8661  0.9160 0.6287    0.7380    0.6906 0.3459
+     busca_mse_k2 voto_majoritario  2      NaN 0.8929  0.8669  0.9154 0.6334    0.7502    0.7067 0.3412
+     busca_mse_k4            media  4   0.9188 0.8928  0.8680  0.9164 0.6305    0.7474    0.7071 0.3402
+busca_qwkotimo_k5  media_ponderada  5   0.9189 0.8928  0.8672  0.9165 0.6334    0.7484    0.7069 0.3393
+          top_qwk            media  6   0.9176 0.8927  0.8667  0.9171 0.6258    0.7484    0.7035 0.3374
+     busca_mse_k5  media_ponderada  5   0.9190 0.8927  0.8686  0.9163 0.6305    0.7446    0.7017 0.3421
+          top_qwk  media_ponderada  6   0.9187 0.8927  0.8672  0.9172 0.6287    0.7521    0.7082 0.3346
+     busca_mse_k5          mediana  5      NaN 0.8923  0.8664  0.9151 0.6381    0.7361    0.6880 0.3516
+     busca_mse_k4  media_ponderada  4   0.9188 0.8923  0.8675  0.9157 0.6334    0.7474    0.7071 0.3412
+            FINAL            media  3   0.9169 0.8921  0.8663  0.9164 0.6428    0.7370    0.6912 0.3506
+              all          mediana 25      NaN 0.8921  0.8662  0.9148 0.6315    0.7248    0.6730 0.3582
+   one_per_family            media  5   0.9106 0.8915  0.8637  0.9147 0.6400    0.7465    0.7018 0.3421
+busca_qwkotimo_k3 voto_majoritario  3      NaN 0.8915  0.8629  0.9166 0.6475    0.7512    0.7069 0.3384
+        dq_greedy  media_ponderada  6   0.9145 0.8913  0.8658  0.9144 0.6400    0.7455    0.7036 0.3440
+busca_qwkotimo_k6 voto_majoritario  6      NaN 0.8912  0.8643  0.9164 0.6466    0.7663    0.7298 0.3261
+            FINAL  media_ponderada  3   0.9153 0.8911  0.8651  0.9139 0.6447    0.7427    0.6986 0.3468
+              all            media 25   0.9146 0.8901  0.8625  0.9139 0.6418    0.7333    0.6859 0.3516
+        df_greedy voto_majoritario  6      NaN 0.8885  0.8601  0.9140 0.6588    0.7663    0.7277 0.3289
+        dq_greedy            media  6   0.9134 0.8881  0.8616  0.9115 0.6598    0.7370    0.6963 0.3544
+     busca_mse_k8 voto_majoritario  8      NaN 0.8880  0.8619  0.9111 0.6654    0.7474    0.6998 0.3468
+           minvar voto_majoritario 12      NaN 0.8876  0.8595  0.9115 0.6692    0.7540    0.7077 0.3412
+     busca_mse_k7 voto_majoritario  7      NaN 0.8875  0.8614  0.9118 0.6720    0.7380    0.6876 0.3553
+   one_per_family          mediana  5      NaN 0.8875  0.8590  0.9114 0.6673    0.7408    0.6952 0.3525
+     busca_mse_k6 voto_majoritario  6      NaN 0.8867  0.8601  0.9116 0.6711    0.7455    0.6998 0.3506
+     busca_mse_k4 voto_majoritario  4      NaN 0.8866  0.8584  0.9120 0.6758    0.7531    0.7139 0.3459
+          top_qwk voto_majoritario  6      NaN 0.8858  0.8578  0.9110 0.6730    0.7559    0.7140 0.3412
+   one_per_family  media_ponderada  5   0.9116 0.8853  0.8576  0.9102 0.6730    0.7427    0.6969 0.3525
+     cluster_best  media_ponderada  5   0.9073 0.8849  0.8582  0.9078 0.6748    0.7408    0.6996 0.3582
+busca_qwkotimo_k5 voto_majoritario  5      NaN 0.8845  0.8560  0.9092 0.6956    0.7427    0.6988 0.3582
+     busca_mse_k5 voto_majoritario  5      NaN 0.8839  0.8566  0.9090 0.6899    0.7389    0.6908 0.3600
+           pareto            media  4   0.9130 0.8838  0.8565  0.9078 0.6909    0.7408    0.6966 0.3610
+           pareto  media_ponderada  4   0.9130 0.8833  0.8577  0.9084 0.6880    0.7408    0.7005 0.3582
+        dq_greedy          mediana  6      NaN 0.8825  0.8551  0.9069 0.6965    0.7295    0.6865 0.3685
+        dq_greedy voto_majoritario  6      NaN 0.8822  0.8533  0.9057 0.7069    0.7465    0.7079 0.3582
+            FINAL voto_majoritario  3      NaN 0.8820  0.8534  0.9075 0.7116    0.7342    0.6870 0.3685
+              all voto_majoritario 25      NaN 0.8805  0.8503  0.9054 0.7107    0.7418    0.6934 0.3600
+           pareto          mediana  4      NaN 0.8800  0.8518  0.9035 0.7172    0.7286    0.6881 0.3761
+   one_per_family voto_majoritario  5      NaN 0.8782  0.8482  0.9038 0.7304    0.7399    0.6915 0.3666
+           pareto voto_majoritario  4      NaN 0.8769  0.8477  0.9025 0.7455    0.7370    0.6938 0.3761
+     cluster_best            media  5   0.8995 0.8740  0.8469  0.8983 0.7342    0.7135    0.6672 0.3930
+     cluster_best voto_majoritario  5      NaN 0.8584  0.8290  0.8839 0.8417    0.6993    0.6523 0.4288
+     cluster_best          mediana  5      NaN 0.8580  0.8299  0.8833 0.8303    0.6833    0.6346 0.4402
+
+== Mediana de QWK de teste por regra ==
+                  median     max     min
+regra                                   
+mediana           0.8951  0.9014  0.8580
+media             0.8933  0.8992  0.8740
+media_ponderada   0.8933  0.9002  0.8833
+voto_majoritario  0.8862  0.8929  0.8584
+
+== Queda val -> teste ==
+  media -0.0238   mediana -0.0245   pior -0.0297
+  Spearman(QWK val, QWK teste) = +0.5279
+
+== Comites avaliados: composicao e origem ==
+           comite  k  familias  val_qwk                                                        como_foi_construido
+     busca_mse_k2  2         1   0.9108       busca exaustiva em 300 comites de k=2: melhor pelo criterio 1'A1/k^2
+            FINAL  3         2   0.9169        ESCOLHIDO na Secao 13: menor k dentro da margem do teto do criterio
+busca_qwkotimo_k3  3         1   0.9198      busca exaustiva em 2,300 comites de k=3: melhor QWK REAL de validacao
+     busca_mse_k4  4         2   0.9188    busca exaustiva em 12,650 comites de k=4: melhor pelo criterio 1'A1/k^2
+           pareto  4         2   0.9130                               fronteira de Pareto no plano (DQ media, QWK)
+     busca_mse_k5  5         2   0.9187    busca exaustiva em 53,130 comites de k=5: melhor pelo criterio 1'A1/k^2
+busca_qwkotimo_k5  5         2   0.9216     busca exaustiva em 53,130 comites de k=5: melhor QWK REAL de validacao
+     cluster_best  5         4   0.8995                      o melhor QWK de cada um dos 5 clusters de redundancia
+   one_per_family  5         5   0.9106                                   o melhor QWK de cada familia de backbone
+     busca_mse_k6  6         2   0.9183   busca exaustiva em 177,100 comites de k=6: melhor pelo criterio 1'A1/k^2
+busca_qwkotimo_k6  6         3   0.9215    busca exaustiva em 177,100 comites de k=6: melhor QWK REAL de validacao
+        df_greedy  6         2   0.9170           guloso: minimiza a Double-Fault media (heuristica do notebook 1)
+        dq_greedy  6         4   0.9134                 guloso: maximiza a DQ media (dissimilaridade ordinal PURA)
+          top_qwk  6         2   0.9176                 os 6 melhores por QWK de validacao (linha de base ingenua)
+     busca_mse_k7  7         2   0.9187   busca exaustiva em 480,700 comites de k=7: melhor pelo criterio 1'A1/k^2
+     busca_mse_k8  8         3   0.9182 busca exaustiva em 1,081,575 comites de k=8: melhor pelo criterio 1'A1/k^2
+           minvar 12         5   0.9174                pesos de minima variancia no simplex; membros com w >= 0.02
+              all 25         5   0.9146                                todos os 25 modelos do escopo (forca bruta)
+
+  FINAL: ESCOLHIDO na Secao 13: menor k dentro da margem do teto do criterio
+      membros: eff-b0, eff-b6, resnet-18
+  all: todos os 25 modelos do escopo (forca bruta)
+      membros: convnext-base, convnext-large, convnext-small, convnext-tiny, densenet-121, densenet-161, densenet-169, densenet-201, eff-b0, eff-b1, eff-b1-resize, eff-b2, eff-b3, eff-b4, eff-b5, eff-b6, eff-b7, resnet-101, resnet-152, resnet-18, resnet-34, resnet-50, swin-base, swin-small, swin-tiny
+  busca_mse_k2: busca exaustiva em 300 comites de k=2: melhor pelo criterio 1'A1/k^2
+      membros: eff-b1, eff-b7
+  busca_mse_k4: busca exaustiva em 12,650 comites de k=4: melhor pelo criterio 1'A1/k^2
+      membros: eff-b0, eff-b6, eff-b7, resnet-18
+  busca_mse_k5: busca exaustiva em 53,130 comites de k=5: melhor pelo criterio 1'A1/k^2
+      membros: eff-b0, eff-b3, eff-b6, eff-b7, resnet-18
+  busca_mse_k6: busca exaustiva em 177,100 comites de k=6: melhor pelo criterio 1'A1/k^2
+      membros: eff-b0, eff-b1, eff-b3, eff-b6, eff-b7, resnet-18
+  busca_mse_k7: busca exaustiva em 480,700 comites de k=7: melhor pelo criterio 1'A1/k^2
+      membros: eff-b0, eff-b1, eff-b3, eff-b6, eff-b7, resnet-101, resnet-18
+  busca_mse_k8: busca exaustiva em 1,081,575 comites de k=8: melhor pelo criterio 1'A1/k^2
+      membros: convnext-large, eff-b0, eff-b1, eff-b3, eff-b6, eff-b7, resnet-101, resnet-18
+  busca_qwkotimo_k3: busca exaustiva em 2,300 comites de k=3: melhor QWK REAL de validacao
+      membros: eff-b0, eff-b1, eff-b7
+  busca_qwkotimo_k5: busca exaustiva em 53,130 comites de k=5: melhor QWK REAL de validacao
+      membros: eff-b0, eff-b1-resize, eff-b6, eff-b7, resnet-18
+  busca_qwkotimo_k6: busca exaustiva em 177,100 comites de k=6: melhor QWK REAL de validacao
+      membros: convnext-base, eff-b0, eff-b2, eff-b6, eff-b7, resnet-101
+  cluster_best: o melhor QWK de cada um dos 5 clusters de redundancia
+      membros: convnext-small, swin-small, eff-b6, resnet-152, eff-b1-resize
+  df_greedy: guloso: minimiza a Double-Fault media (heuristica do notebook 1)
+      membros: eff-b6, eff-b0, convnext-base, eff-b2, eff-b1, eff-b7
+  dq_greedy: guloso: maximiza a DQ media (dissimilaridade ordinal PURA)
+      membros: eff-b6, convnext-small, eff-b1-resize, eff-b0, resnet-152, swin-tiny
+  minvar: pesos de minima variancia no simplex; membros com w >= 0.02
+      membros: convnext-large, densenet-201, eff-b0, eff-b1, eff-b1-resize, eff-b3, eff-b6, eff-b7, resnet-101, resnet-18, swin-base, swin-tiny
+  one_per_family: o melhor QWK de cada familia de backbone
+      membros: convnext-tiny, densenet-201, eff-b6, resnet-18, swin-base
+  pareto: fronteira de Pareto no plano (DQ media, QWK)
+      membros: convnext-small, eff-b0, eff-b1-resize, eff-b6
+  top_qwk: os 6 melhores por QWK de validacao (linha de base ingenua)
+      membros: eff-b6, eff-b7, eff-b1, densenet-201, eff-b0, densenet-161
+
+== QWK de teste por comite x regra ==
+regra               k   media  media_ponderada  mediana  voto_majoritario     melhor_regra  melhor_qwk
+comite                                                                                                
+busca_qwkotimo_k3   3  0.8992           0.9002   0.9014            0.8915          mediana      0.9014
+busca_qwkotimo_k6   6  0.8964           0.8957   0.8983            0.8912          mediana      0.8983
+busca_mse_k2        2  0.8981           0.8983   0.8981            0.8929  media_ponderada      0.8983
+df_greedy           6  0.8942           0.8943   0.8983            0.8885          mediana      0.8983
+busca_mse_k8        8  0.8969           0.8974   0.8954            0.8880  media_ponderada      0.8974
+busca_mse_k4        4  0.8928           0.8923   0.8968            0.8866          mediana      0.8968
+top_qwk             6  0.8927           0.8927   0.8965            0.8858          mediana      0.8965
+busca_mse_k6        6  0.8943           0.8938   0.8964            0.8867          mediana      0.8964
+all                25  0.8901           0.8961   0.8921            0.8805  media_ponderada      0.8961
+busca_mse_k7        7  0.8949           0.8957   0.8957            0.8875          mediana      0.8957
+minvar             12  0.8930           0.8948   0.8947            0.8876  media_ponderada      0.8948
+busca_qwkotimo_k5   5  0.8937           0.8928   0.8948            0.8845          mediana      0.8948
+busca_mse_k5        5  0.8941           0.8927   0.8923            0.8839            media      0.8941
+FINAL               3  0.8921           0.8911   0.8931            0.8820          mediana      0.8931
+one_per_family      5  0.8915           0.8853   0.8875            0.8782            media      0.8915
+dq_greedy           6  0.8881           0.8913   0.8825            0.8822  media_ponderada      0.8913
+cluster_best        5  0.8740           0.8849   0.8580            0.8584  media_ponderada      0.8849
+pareto              4  0.8838           0.8833   0.8800            0.8769            media      0.8838

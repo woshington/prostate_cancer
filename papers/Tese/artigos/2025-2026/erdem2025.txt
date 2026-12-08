@@ -1,0 +1,807 @@
+                                                                                    THE EUROPEAN
+Eur. Phys. J. Spec. Top. (2025) 234:4829–4842
+https://doi.org/10.1140/epjs/s11734-025-01510-5                                     PHYSICAL JOURNAL
+                                                                                    SPECIAL TOPICS
+    Regular Article
+
+
+
+
+Prediction of pathological grade in prostate cancer:
+an ensemble deep learning-based whole slide image
+classification model
+Gamze Korkmaz Erdem1,a , Sevinc Ilhan Omurca1,b , Esra Betul Cakir2,c , and Busra Yaprak Bayrak2,d
+1
+    Faculty of Engineering, Department of Computer Engineering, Kocaeli University, 41300 Kocaeli, Turkey
+2
+    Faculty of Medicine, Department of Pathology, Kocaeli University, 41300 Kocaeli, Turkey
+
+          Received 16 December 2024 / Accepted 6 February 2025 / Published online 18 February 2025
+          © The Author(s) 2025, corrected publication 2025
+
+
+
+          Abstract Prostate cancer is a highly prevalent tumor among men and probably histologically represents one
+          of the most common malignant tumors in the world. The automated analysis of tissues in histopathology has
+          been advancing with higher accuracy rates using modern slide imaging techniques in combination with deep
+          learning approaches. Today, pathologists can examine tissue samples in detail on high-resolution digital
+          images thanks to whole slide imaging (WSI) images. This helps to accurately diagnose and evaluate the
+          grades of prostate cancer. Tasks for analyzing WSI images with deep learning methods rely heavily on WSI
+          images where tumor regions are marked by pathologists. This poses the challenge of marking WSI images
+          for pathologists. In this study, we developed deep learning-based models with transfer learning support to
+          classify prostate cancer grade in WSIs based on slide-level labels without the need for pathologists to mark
+          the images. For this aim, we collected a real-life dataset which contains WSI image data of prostate cancer
+          patients obtained from Kocaeli University, Department of Medical Pathology. The collected WSI data were
+          labeled with prostate cancer grades only which are slide-level annotations, without the identiﬁcation of
+          regions of interest (ROIs) such as tumor regions within the tissue section. To demonstrate the contribution
+          of the proposed, WSI-based classiﬁcation models, they are compared with patch-based models regarding
+          accuracy, precision, recall, and F1 score. Experimental results show that the proposed model provides high
+          classiﬁcation accuracy for prostate cancer detection over WSI images.
+
+1 Introduction
+
+Prostate cancer (PCa) remains one of the most common malignancies in men and is a leading cause of cancer-
+related mortality worldwide. Accurate diagnosis and staging are essential for determining the appropriate course
+of treatment, particularly in assessing the aggressiveness of the tumor. A key element in this process is the Gleason
+grading system, which classiﬁes prostate tumors based on their histological architecture. The Gleason score provides
+valuable prognostic information and plays a crucial role in clinical decision-making, guiding treatment strategies
+such as active surveillance, surgery, or radiation therapy [1–3].
+   Despite its importance, manual evaluation of Gleason grades can be subjective, with signiﬁcant variability
+between pathologists. This inconsistency can lead to inaccurate grading and, consequently, inappropriate treatment
+plans. These challenges have highlighted the need for more objective and reliable grading methods, particularly
+through the use of digital pathology and artiﬁcial intelligence (AI) [3, 4].
+   The introduction of whole slide imaging (WSI) has revolutionized pathology by enabling high-resolution digital
+scans of histopathological slides. This technology facilitates the application of deep learning models, especially con-
+volutional neural networks (CNNs), to automate tumor classiﬁcation and Gleason grading. AI-driven approaches
+have shown signiﬁcant potential in reducing inter-pathologist variability and improving the accuracy of Gleason
+grading, oﬀering a more consistent approach to prostate cancer evaluation [5, 6].
+    a
+      e-mail: gamze.erdem@kocaeli.edu.tr (corresponding author)
+    b
+      e-mail: silhan@kocaeli.edu.tr
+    c
+      e-mail: esrabetul96@hotmail.com
+    d
+      e-mail: busra.yaprakbayrak@kocaeli.edu.tr
+
+
+                                                                                                                    123
+4830                                                                    Eur. Phys. J. Spec. Top. (2025) 234:4829–4842
+
+
+   However, using annotated WSI images presents its own set of challenges. For large tissue sections, manual
+tumor-region assessment is laborious and time-consuming, prone to inter-observer variability and uncertainty.
+Additionally, images of rare disease types may lead to imbalances between labeled positive and negative samples.
+Medical images can also vary greatly due to diﬀerences in devices, resolutions, and imaging protocols, complicating
+the process and aﬀecting the generalization ability of AI models. Further, factors like noise and low contrast, as
+well as potential errors in manual annotations, can negatively impact the performance of classiﬁcation methods
+[3–5].
+   Considering these challenges, it is important to utilize WSI images labeled only by tumor grade, without manu-
+ally marking tumor regions [6]. This approach minimizes the errors associated with manual annotation and focuses
+on tumor grade labeling. To address these issues, we propose a novel approach using deep learning models, partic-
+ularly leveraging transfer learning-assisted methods, for prostate cancer classiﬁcation without the need for manual
+tumor marking. For this aim, we develop an ensemble deep learning-based WSI classiﬁcation model to predict
+Gleason grade groups in prostate cancer. By combining multiple deep learning models, we aim to improve classi-
+ﬁcation performance, enhance the model’s capacity for generalization, and mitigate the impact of variables that
+degrade image quality, such as noise, low contrast, and diﬀerences in imaging techniques. Leveraging pre-trained
+CNN models and advanced machine learning techniques, our proposed approach oﬀers a more eﬃcient method for
+utilizing unlabeled WSI images for cancer classiﬁcation and diagnosis. Ultimately, this method enhances the accu-
+racy and reliability of Gleason grading from biopsy samples, supporting more informed clinical decision-making
+and improving patient outcomes.
+   To the best of our knowledge, no previous work has been done on using deep learning networks to classify cancer
+grade in prostate cancer images that are labeled at the slide level with Gleason grading only and do not include
+any markings for tumor areas.
+   Consequently, main contributions of the paper are as follows:
+
+• Addressing the challenges of ﬁnding and working with marked pathology images, we present a novel approach for
+  prostate cancer classiﬁcation using transfer learning-assisted deep learning models without the need for manual
+  marking of tumor regions.
+• To increase classiﬁcation performance and robustness, we employ ensemble learning techniques that involve
+  combining numerous deep learning models. This method not only increases the model’s capacity for generaliza-
+  tion, but it also reduces the impact of variables that degrade image quality, such as noise, low contrast, and
+  diﬀerences in imaging techniques. Our proposed approach oﬀers an eﬃcient method to use unlabeled WSIs for
+  cancer classiﬁcation and diagnosis.
+
+   The rest of the paper is organized as follows. In Sect. 2, the literature review of WSI image classiﬁcation studies
+is presented. Section 3 briefs the methodology used in our study. In Sect. 3.3, the proposed model is described with
+the associated pipelines. In Sect. 4, the experimental design, the dataset, the evaluation metrics are described,
+and the experimental results are presented and discussed. Finally, the conclusions and the future directions of the
+study are given in Sect. 5.
+
+
+
+2 Literature review
+
+This section brieﬂy introduces literature studies on WSI image classiﬁcation tasks.
+   WSIs are large-size images that contain background and texture images. Additionally, it may contain various
+background noises. For this reason, it is often necessary to pre-process the images to train the models. Pre-processes
+applied to WSIs include data augmentation, noise removal with image ﬁltering applications, and separation of WSI
+images into smaller images called patches. Looking at the literature, in most of the classiﬁcation studies on medical
+images, the images were divided into patches and used to train the models [7].
+   For example, Mi et al. [8] suggested a two-stage architecture based on machine learning and deep learning
+techniques for the multi-class classiﬁcation of digital pathological images of the breast. Region of interest (ROIs)
+are taken from WSIs and image cutting is applied to the ROIs in the ﬁrst stage to obtain patches. Afterward,
+the InceptionV3 model was trained using the acquired patch images for patch-level categorization. To produce
+a heatmap for each WSI, the results of classifying each patch that is a part of that WSI were used. A ﬁnal
+diagnosis with a diagnostic accuracy comparable to pathologists was possible because of the utilization of WSI-
+level heatmaps for feature extraction in XGBoost. BreakHis and BACH, two publicly available datasets, were used
+in testing the suggested method’s robustness. Concerning patch-level and WSI-level classiﬁcation, the respective
+overall accuracy ratings were 86.67% and 88.16%. In another study [9], Huang et al. present a deep learning
+architecture named BM-Net for the classiﬁcation of breast cancer in digital pathology images. The architecture
+consists of a combination of MobileNet-V3 and a bilinear structure. BACH data set which has four classes of
+
+
+123
+Eur. Phys. J. Spec. Top. (2025) 234:4829–4842                                                                    4831
+
+
+breast tissue was used for experimental studies. In the study where images were divided into patches, the accuracy
+score obtained was 0.88. A deep convolutional neural network is used as a patch-level classiﬁer by the authors
+in [8], while XGBoost is used as a WSI-level classiﬁer. This approach allows for the automatic classiﬁcation of
+breast digital pathology images into four classes: benign lesion, invasive carcinoma, ductal carcinoma in situ, and
+normal tissue. A heatmap including four predicted probability values was created by training InceptionV3 as a
+Patch-Level Classiﬁer. The WSI-level classiﬁer that they selected was XGBoost, based on a comparison of the
+classiﬁcation accuracy of several classiﬁers.
+   Using one of the well-known pre-trained architectures is the simplest method for training CNNs with a small
+amount of input. Usually, pre-trained weights using ImageNet are used to initialize the models, and they are
+ﬁne-tuned using images of pathology. One study that used this method was [10] where the authors ﬁne-tuned
+the VGGNet, ResNet, and InceptionV4 models to determine the likelihood of tiny patches that were either TIL-
+positive or TIL-negative that were taken from WSIs of 23 diﬀerent cancer types. They took larger superpatches and
+labeled them with three categories according to the ratio of TIL-positive area to improve the performance of region
+classiﬁcation. To estimate the category, super-patches were split into eight squares, each of which was assigned
+a TIL-positive or TIL-negative classiﬁcation. Following that, a correlation was noted between the pathologists’
+annotations and the CNN score (the total number of positive patches in the super-patch). The study achieved
+an accuracy score of 87.43% with the InceptionV4 model for all cancer types. In [11], training from scratch and
+transfer learning were compared. The three methods of training the VGG16 network that the authors compared
+were training the network from scratch, using transfer learning as a feature extractor, and ﬁne-tuning breast
+cancer pictures to identify invasive ductal carcinoma. The model that was trained from scratch produced higher
+results in terms of accuracy (0.85), according to the ﬁndings. They were able to train a similar model (accuracy
+0.81) ten times faster, though, thanks to transfer learning. Furthermore, compared to transfer learning by ﬁne-
+tuning (accuracy 0.51), transfer learning via feature extraction (accuracy 0.81), which required retraining part
+of the convolutional blocks, produced better outcomes in less time. Researchers in [12] ﬁne-tuned a pre-trained
+ResNet18 using the ImageNet dataset to predict 5-year overall survival in renal cell cancer. Each patch was given
+a probability score by CNN, and the class of a whole WSI was determined by averaging and classifying the scores
+of all related patches. They employed multivariable logistic regression analysis using CNN prediction in addition
+to single-stage classiﬁcation with additional clinicopathological characteristics.
+   Remarkably, CNNs have shown themselves to be eﬀective classiﬁers in the subject of histology. That being said,
+they may also be used with other machine learning (ML) classiﬁers. A CNN algorithm was created by the authors
+in [13] to automatically classify pathologic glioma (brain tumor) images into six classes. The CNN processes the
+images to produce patch-level output categories. Now, depending on the quantities and ratios of tumor kinds,
+the patch labels are run through a hierarchical decision tree to get the patient-level diagnosis. As a consequence,
+the outcome comprises the patient-level label and the image patch-label ﬁndings. Patch level accuracy is 86.5%
+and patient-level accuracy is 87.5% in the DenseNet-based research. The authors of [14] suggested MB-AI-His, a
+combination of deep learning and machine learning techniques, for the automated diagnosis and categorization of
+four pediatric MB subtypes. There are two stages to the diagnosing process. The ﬁrst level divides each image into
+normal and pathological categories, and the second level (multi-classiﬁcation level) divides the abnormal images
+that contain MB tumors into four subtypes of pediatric MB tumors. To extract important characteristics, three pre-
+trained deep CNNs (ResNet-50, DenseNet-201, and MobileNet) are used using transfer learning. Discrete wavelet
+transform (DWT) is used to extract time–frequency characteristics, which are then merged with these features.
+Lastly, multi-class classiﬁcation is achieved by combining spatial information with ﬁve well-known classiﬁers: SVM,
+k-NN, Ensemble Subspace Discriminant, and Linear Discriminant Analysis. In [15], the authors present a similar
+strategy. In comparison, binary classiﬁcation is signiﬁcantly simpler than multi-class classiﬁcation of the four types
+of childhood MB. Very few studies have looked at this multi-class classiﬁcation challenge. Their process comprises
+feature fusion and reduction using the DWT approach, spatial DL feature extraction using ten optimized CNN
+architectures, and feature selection after that. A bidirectional Long-Short-Term Memory classiﬁer is used for
+classiﬁcation. According to the authors of [16], they were the ﬁrst to suggest a technique based on CNNs for
+identifying pancreatic ductal cancer in WSIs. They used a heatmap of the chance of malignancy in conjunction
+with anticipated patches and InceptionV3 as a patch-level classiﬁer. At this phase, a Light Gradient Boosting
+Machine (LightGBM) was trained for slide-level classiﬁcation using statistical characteristics that were taken from
+WSI heatmaps.
+   Studies in the literature are mostly on multi-class classiﬁcation. A multi-class classiﬁer based on deep learning
+was developed in [17] to identify more types of lung abnormalities, including lung cancer. They also included
+organizing pneumonia and pulmonary tuberculosis, which frequently require surgical inspection to be identiﬁed as
+malignancy. They used EﬃcientNet and ResNet to do patch-level categorization. To combine patch predictions into
+a slide-level classiﬁcation, mean pooling and majority voting were compared. Additionally, a two-stage aggregation
+method was used to rank the cancer tissues on slides. A deep-learning classiﬁer was built and used by researchers
+in [18] to categorize lung carcinoma samples into nine tissue groups. Then calculated spatial features from the
+retrieved characteristics that characterize the tumor microenvironment’s makeup, and then combined these features
+with clinical data to predict tumor mutation and patient survival. To categorize breast cancer into four categories,
+
+
+                                                                                                            123
+4832                                                                    Eur. Phys. J. Spec. Top. (2025) 234:4829–4842
+
+
+the authors in [19] handled the challenge of binary classiﬁcation into benign and malignant lesions, with further
+separation into eight subtypes using modiﬁed EﬃcientNetV2 architecture using the BreakHis dataset. The scientists
+used the Grad-CAM approach to show that CNN models paid attention to the cancer cell organization patterns
+while discriminating histopathological tumor pictures of diﬀerent grades since neural networks act like black-box
+models. Grad-CAM was also used in [20], where the authors presented the model’s ﬁndings to pathologists using
+this approach to give interpretability and an approximative visual diagnosis. The algorithm classiﬁed H&E-stained
+tissue patches into ﬁve categories of liver lesions, cirrhosis, and almost normal tissue using three neural networks
+that were ﬁne-tuned using a custom dataset.
+   Transformer-based methods are also seen in the literature. In one of these studies [21], a novel self-supervised
+learning (SSL) framework called Semantically Relevant Contrastive Learning (SRCL) was introduced for feature
+extraction from histopathological images. The proposed hybrid model combines CNNs and Swin Transformer
+architectures to capture both local and global features eﬀectively. SRCL enhances traditional contrastive learning
+by selecting semantically relevant positive pairs from a large memory bank, improving feature diversity and repre-
+sentation. The model was pretrained on over 15 million patches from the TCGA and PAIP datasets. In the study,
+tasks such as patch retrieval, patch classiﬁcation, weakly supervised WSI classiﬁcation, and mitosis detection were
+discussed. The F1 score obtained on the patch classiﬁcation is 0.8988 and an accuracy score of 0.9266. For WSI
+classiﬁcation, an accuracy of 0.947 and an AUC score of 0.988 were achieved with the TCGA-RCC data set.
+   According to studies in the literature, hybrid models are also recommended. In [22], YOLOv5 models were used
+for tumor location detection, and ResNet50 models were used for feature extraction. Model training and validation
+were performed using the Cancer Genome Atlas (TCGA) dataset. It was worked with patches of two diﬀerent sizes:
+256 × 256 and 512 × 512. In the study where various data augmentation techniques were used, an accuracy score
+of 97.2% was achieved.
+   These days, it is increasingly common to apply attention methods to CNNs to improve performance. The Divide-
+and-Attention Network (DANet), for the categorization and grading of colorectal and breast malignancies, was
+suggested in [23]. The initial diseased picture, the image of the nuclei, and the image of the non-nuclei are the three
+inputs to this network. A segmentation model of nuclei is used to acquire the pictures of nuclei and non-nuclei. A
+Nuclei-Guided Network (NGNet) for the grading of breast invasive ductal carcinoma was developed by the authors
+of [24] using a methodology close to DANet. In contrast to DANet, NGNet requires just two input images: the
+initial image and the segmentation-obtained nucleus image.
+   The extensive literature analysis also shows that the use of datasets labeled with tumorous areas is common in
+the classiﬁcation of WSI images. Studies using only the limited information of whether the WSI image is tumorous
+or not without any marking of the tumorous area in prostate cancer classiﬁcation are very rare. However, in real
+life, there is a cost for pathologists to mark the tumorous area on WSI images. Our proposed model aims to ﬁll
+an important gap in the literature as an end-to-end automated solution in this context.
+
+
+
+3 Methods
+
+In this section, a comprehensive overview of deep learning models that have been used is presented.
+
+3.1 Convolutional neural networks
+
+CNN models have been used extensively in the literature in image-based medical diagnoses and predictions due
+to their proven eﬀectiveness in image recognition tasks [25]. In CNNs, an input image is ﬁrst transformed into
+a feature map, which is then processed through multiple convolution and pooling layers to produce a prediction
+label. In convolution operations, a set of ﬁlters is employed to the input image, in this way, a feature map that
+highlights fundamental aspects of the input image is extracted. Then the pooling layer downsamples the feature
+map to reduce its size while keeping the most informative features. The extracted feature map passes through
+multiple additional convolutional and pooling layers to capture complex and hierarchical relationships between
+diﬀerent features in the input data [25].
+
+3.2 Transfer learning and pre-trained models
+
+Training deep forward neural network architectures for image classiﬁcation tasks requires continuous updating of
+a lot of parameters, a large amount of training data, and a long Graphics Processing Unit (GPU) run time. This
+leads to high computing resource costs and low eﬃciency. Transfer learning is a machine learning method that
+utilizes a pre-trained model which is created for a speciﬁc task to solve diﬀerent tasks. Transfer learning stands
+out with its main advantages among several machine learning techniques: the ability to work with small amounts
+of local training data, low requirement of computational resources, and time-saving [26].
+
+
+123
+Eur. Phys. J. Spec. Top. (2025) 234:4829–4842                                                                  4833
+
+
+Fig. 1 The architecture of
+DenseNet-169 used to
+implement the proposed
+method
+
+
+
+
+Fig. 2 The architecture of
+ResNet50v2 used to
+implement the proposed
+method
+
+
+
+
+   In this study, transfer learning was applied by ﬁne-tuning several CNN models such as DenseNet169,
+DenseNet121, and ResNet50V2. In this way, the pre-trained weights and architectures of the models were uti-
+lized, resulting in signiﬁcant reductions in training time while improving prostate cancer prediction accuracy.
+   DenseNet is a special convolutional neural network architecture that uses dense connections from each layer to
+all other layers. DenseNet169 is one of the DenseNet variants that has recently shown impressive results in image
+classiﬁcation tasks. DenseNet169 consists of 169 low-parameter layers, transition layers, and ﬁnally a classiﬁcation
+layer. Similarly, DenseNet121 consists of 121 convolution layers with each convolution block followed by dense
+blocks and transition layers [27]. The architecture of DenseNet169 model which are implemented in our study are
+shown in Fig. 1. The architecture of DenseNet121 and DenseNet169 diﬀer in the number of convolutional layers
+in the third and fourth Dense Blocks. In the third Dense Block, there are 24 convolutional layers for DenseNet121
+and 32 convolutional layers for DenseNet169. In the fourth Dense Block, there are 16 and 32 convolutional layers
+for DenseNet121 and DenseNet169, respectively.
+   ResNet, like Densenet, is a robust convolutional neural network architecture that is widely used in medical image
+classiﬁcation as well as general-purpose image classiﬁcation. In this paper, a pre-trained ResNet50v2 [28] which
+employs 50 convolution layers, 3 × 3 kernels, bottleneck layers, and multiple residual connections was applied
+to predict the grade of prostate cancer from the pathology images. As the last grade, the fully connected layers
+generate the probabilities of prostate grades. The architecture of ResNet50v2 is reﬂected in Fig. 2.
+
+3.3 Proposed model
+
+We propose an annotation-free ensemble deep learning-based WSI classiﬁcation model. Our proposed model
+requires only slide-level annotations such as the Gleason grade of the prostate cancer. For this aim, patch-based
+classiﬁcation was performed ﬁrst. Instead of using all WSIs directly, the purpose of patch-based classiﬁcation is
+to divide the WSIs into small pieces called ‘patches’ and generate class predictions for these patches. The models
+trained with small patches are used as feature extractors in WSI-based classiﬁcation.
+   For patch-based classiﬁcation, which is shown in Fig. 3, we ﬁrst extracted 224 × 224 patches from the original
+WSIs. Each patch was labeled with the label of the WSI to which it belongs. The patches were then given as input
+to the pre-trained DenseNet121, DenseNet169 and ResNet50V2 models. Each of the trained models was saved
+separately for use in WSI-based classiﬁcation. Finally, predicted grade labels for each patch were achieved.
+
+
+Fig. 3 The patch-based
+classiﬁcation pipeline
+
+
+
+
+                                                                                                          123
+4834                                                                 Eur. Phys. J. Spec. Top. (2025) 234:4829–4842
+
+
+   After the patch-based classiﬁcation was completed, WSI-based classiﬁcation was performed. In WSI-based clas-
+siﬁcation, models trained and saved using patch images are used to extract features from individual patches. The
+goal is to aggregate the patch-based predictions for each WSI and determine the ﬁnal class prediction of the WSI
+by majority voting and weighted majority voting.
+   The prediction of patch classes diﬀers between majority voting and weighted majority voting techniques. In
+order to use a majority vote, the most expected class is chosen. Every model in this method has the same weight.
+The weight values allocated to the models are employed in weighted majority voting to predict patch classes.
+Considering each model’s performance independently, the weights are established. The greatest weighted total
+prediction is calculated by multiplying these values by the prediction values and then adding them together.
+   To use majority voting for WSI-based classiﬁcation, all patch images were collected into ﬁles called after the
+WSI that they belonged to. Then, for label prediction, each patch image was fed into pre-trained models. All of
+the patches that belonged to each WSI’s prediction label were saved independently. WSI’s ﬁnal label is the most
+predicted class label for patches extracted from the WSI. WSI-based classiﬁcation and majority voting pipeline is
+given in Fig. 4.
+   As a second approach, we aimed to evaluate each patch of a given WSI using diﬀerent CNNs to provide diversity.
+The decisions of diﬀerent CNN base classiﬁers for each patch of a given WSI are combined with the cooperative
+learning hypothesis to form a stronger classiﬁcation hypothesis. Thus, independent classiﬁers are created that
+evaluate each patch as if they were separate expert pathologists, and the decisions of these classiﬁers are voted
+on. For this aim, every model was ﬁrst taken into consideration independently in WSI-based classiﬁcation. Next,
+all the models combined were used to apply weighted majority voting. The patches taken out of each WSI were
+used as input for each model in this way. The predicted labels for the patches are each model’s output. Following
+that, weighted majority voting was used using these labels. By summing the expected labels for each extracted
+patch by the model weights and ﬁnding the largest weighted sum, the ﬁnal grade label of each WSI is obtained.
+The pipeline of WSI-based Classiﬁcation with Ensemble Learning is reﬂected in Fig. 5.
+   The weights of the models were assigned to the ensemble decision according to the classiﬁcation errors obtained
+when they were applied as patch-based classiﬁers.
+
+
+Fig. 4 The WSI-based
+classiﬁcation and majority
+voting pipeline
+
+
+
+
+Fig. 5 WSI-based classiﬁcation with ensemble learning pipeline
+
+
+123
+Eur. Phys. J. Spec. Top. (2025) 234:4829–4842                                                                  4835
+
+
+4 Results and discussion
+
+4.1 Dataset and preprocessing
+
+The prostate cancer tissue images used for the study were obtained from the Medical Pathology Department of
+Kocaeli University, Faculty of Medicine. The WSI images are in RGB.tif format, and each image is approximately
+10,000 × 10,000 pixels in size. They were labeled with 5 diﬀerent class labels as Grade 1, 2, 3, 4, and 5 by expert
+pathologists. All of these classes belong to one type of prostate cancer and each class represents a cancer grade.
+As the grade level increases, the cancer type worsens. The total number of WSIs used in the study is 36, 34, 33,
+40 and 38 for each class, respectively, due to the loss of most of the texture image due to black spots or blurring.
+   The same dataset was used for both WSI-based and patch-based classiﬁcation, but the ﬁle organization of the
+data diﬀered for the two classiﬁcation methods. For patch-based classiﬁcation, each patch image was stored in
+ﬁles with the name of the class assigned to it. For WSI-based classiﬁcation, a ﬁle named WSI was kept under each
+class ﬁle, and patches extracted from the corresponding WSI were kept under this ﬁle. This also preserved the
+WSI name information to which the patches belonged.
+   The original images cannot be directly processed by deep learning models due to their large size. In addition,
+there are parts of the original images that do not contain texture information, black areas, or regions containing
+noise. The preprocessing steps to make the data suitable for the models with minimal data loss are as follows.
+
+• Cleaning image backgrounds. First, the images were converted from.tif format to.png format and then from RGB
+  to gray format for easier processing (Fig. 6b). Median Blur was used to reduce noise in gray images (Fig. 6c).
+  Otsu algorithm [7, 8] was applied to the blurred images. The Otsu algorithm selects an optimal threshold by
+  analyzing the image histogram. The image histogram represents the distribution of intensity values of pixels.
+  The algorithm calculates the probability of pixels belonging to two diﬀerent classes and determines a threshold
+  value that minimizes the variance between the classes. The image is segmented using the optimal threshold.
+  The pixels are divided into two classes according to the optimal threshold value and thus objects or regions in
+  the image are distinguished. The application of the Otsu algorithm results in binary mask images. In the mask
+  images, the white areas represent texture regions (Fig. 6d).
+• Contour detection from images. Mask images are used to determine the boundaries of tissue regions in images
+  and to extract the regions of interest by surrounding them with a suitable area (Fig. 7a). The OpenCV library
+  was used to outline the texture regions. The resulting point list is used to draw contour points on the original
+  image. Most of the images used in this study contain fragmented texture regions. Therefore, all contour regions
+  found for each image were recorded and processed separately (Fig. 7b). By detecting the contour points, it
+  will be possible to determine and record rectangular areas suitable for these points. For each contour area, the
+  coordinates of the upper, lower, left, and right endpoints were determined, thus creating the boundaries of the
+  rectangular areas to be cut. All images cut according to the boundaries were saved (Fig. 7c).
+• Extracting patches from WSIs. The large size of the data used in the study has led to the need to divide the
+  images into small, ﬁxed-size parts. This process provides advantages such as providing standard input sizes for
+  training deep learning models, optimizing memory usage, reducing model training time, and focusing more on
+  image details. From the sub-images extracted according to the contour regions, 224 × 224 pixel-sized fragments
+  were cropped (Fig. 7d). The reason why the size is 224 × 224 pixels is to match the input size of the models
+  to be trained. For the cropping process, it can be imagined that a window of the relevant size is scrolled step
+  by step over the image, and the corresponding parts are cropped and saved. There is no overlap between the
+  cropped parts. The proportion of texture region in the resulting fragments is not checked during the cropping
+  process. After the process, all the fragments obtained are examined and the fragments containing less than 60%
+  of the texture image are eliminated.
+• Application of data augmentation techniques. Data augmentation increases the generalization ability of the model
+  by adding diversity to the existing data set. This is especially important when the dataset is small. The data
+  augmentation techniques applied to the training dataset in this study are rotation, brightness modiﬁcation, x -
+  and y-axes shifting, horizontal and vertical rotation, shearing, zooming, and rescaling (Fig. 7e). Only rescaling
+  was applied to the validation and test datasets.
+
+  After preprocessing, the resulting data set is unbalanced. The most important reason for this is that there is
+more data belonging to the grade 5 class and less data belonging to the grade 1 class. To overcome this imbalance,
+the number of data belonging to all classes was organized according to the grade 1 class, which has the least data.
+As a result, a total of 17,000 patch images were obtained. The labels of the patch images were determined as the
+labels of the WSI to which they belonged. The dataset is divided into training, validation and test sets with 80%,
+10% and 10%, respectively. While the Patch-Based Classiﬁcation and WSI-based classiﬁcation performances were
+deﬁned according to the validation set; the classiﬁcation results reﬂected in the confusion matrix were deﬁned
+according to the test set.
+
+
+                                                                                                          123
+4836                                                                    Eur. Phys. J. Spec. Top. (2025) 234:4829–4842
+
+
+Fig. 6 Cleaning original
+image background and
+getting mask image:
+a original image,
+b gray-scale image, c image
+with median blur ﬁlter
+applied, d mask image
+obtained by applying Otsu
+algorithm
+
+
+
+Fig. 7 Obtaining patches
+and data augmentation
+using the mask image and
+original image: a mask
+image, b contour detection
+from images. Contours are
+shown in green. c Cutting
+tumor regions according to
+contour areas, d extracting
+patches from WSI, e data
+augmentation
+
+
+
+
+4.2 Experimental design
+
+DenseNet169, DenseNet121, and ResNet50V2 models are pre-trained with the ImageNet dataset. Since the dataset
+obtained in this study contains medical images and is quite small compared to the ImageNet dataset, the models
+were trained using transfer learning. The experiments were implemented in Python using Google Colaboratory
+Pro and Keras libraries with Tesla T4 GPU.
+   In the study using deep learning-based models, both patch-based and WSI-based training were performed. For
+this purpose, patch images obtained as a result of preprocessing were ﬁrst used, thus patch-based classiﬁcation
+was performed. The input size of the models used for patch-based classiﬁcation was set to 224 × 224. The models
+were trained in two stages. In the ﬁrst stage, all layers except the last layer of the models were frozen and the
+last layer was removed. A convolutional, a global average pooling, and a softmax layer were added instead of the
+removed layer, respectively. In the convolutional layer, the activation function is ReLu and the number of neurons
+is 256. The learning rate value used at this stage is 0.001. If there is no improvement in the validation loss value of
+the model for 3 consecutive epochs during training, the current learning rate value is multiplied by 0.25 to create
+a new learning rate value (Model Checkpoint), and the value is gradually reduced. In addition, the model with
+the highest accuracy during training was saved, and if the validation loss value did not improve by at least 0.001
+for 15 consecutive epochs, the training was stopped (Early Stopping). The models were trained for 50 epochs at
+this stage.
+   In the second stage, the model was retrained by unfreezing the frozen layers. In this stage, the learning rate value
+was set to 1e-5 and remained unchanged throughout the training. The ‘ModelCheckpoint’ and ‘EarlyStopping’
+features were used in this stage with the same settings. The models were trained for 20–40 epochs at this stage.
+   The models were trained using the Adam optimization algorithm in both stages. In the algorithm, momentum
+was set to 0.9; the batch size was 16 and the loss function was ‘categorical_crossentropy’.
+
+4.3 Evaluation metrics
+
+The obtained results are evaluated considering Accuracy, Precision, Recall, and F1 score metrics. Confusion matri-
+ces of the models are also provided to discuss the classiﬁcation results in more detail.
+  The components of the confusion matrix are: True positive (TP) indicates properly predicted a particular
+cancer grade. True negative (TN) represents accurately predicted remaining cancer cases. FN indicates a particular
+
+
+123
+Eur. Phys. J. Spec. Top. (2025) 234:4829–4842                                                                   4837
+
+
+Table 1 Performance metrics for models based on patch-based and WSI-based classiﬁcation
+
+Metrics       Type of classiﬁcation
+
+              Patch-based classiﬁcation                            WSI-based classiﬁcation
+
+              DenseNet169       DenseNet121        ResNet50V2      DenseNet169       DenseNet121       ResNet50V2
+
+Accuracy      77.24             67.35              75.76           91.16             82.87             87.85
+Precision     77.26             68.14              76.00           92.19             85.23             88.75
+Recall        77.24             67.35              75.76           91.16             82.87             87.85
+F1 Score      77.18             67.24              75.61           90.59             82.84             87.25
+
+
+cancer grade wrongly predicted as the remaining cancer grades. FP indicates a particular cancer grade incorrectly
+predicted as the remaining grades by the classiﬁcation model. The formulas of the metrics utilized to evaluate the
+performance of the models are given as follows.
+
+                                                             TP + TN
+                                          Accuracy =                                                             (1)
+                                                        TP + TN + FP + FN
+                                                                 TP
+                                                 Precision =                                                     (2)
+                                                             TP + FP
+                                                               TP
+                                                  Recall =                                                       (3)
+                                                            TP + FN
+                                                          Precision × Recall
+                                          F 1score = 2 ×                                                         (4)
+                                                          Precision + Recall
+
+   Precision gives the accuracy of positive predictions, while recall measures the model’s ability to capture all
+relevant instances. Accuracy which is deﬁned as the ratio of correctly predicted instances to the total dataset is an
+overall performance metric. F1 score, calculated as the harmonic mean of both precision and recall, is a standard
+metric for classiﬁcation tasks.
+   Accuracy, precision, recall and F1 score metrics have been used because they can oﬀer a complete perspective
+on the performance evaluation of classiﬁcation tasks in machine learning. However, the F1 score is important in
+medical image classiﬁcation as it provides a balanced measure of performance, particularly in scenarios involving
+imbalanced datasets and critical errors. Unlike accuracy, which can be misleading in class-imbalanced settings, the
+F1 score combines precision and recall into a single metric, ensuring a more comprehensive evaluation.
+
+4.4 Experimental results
+
+The performance scores obtained in the patch-based and WSI-based classiﬁcation models are presented in Table 1.
+   Considering the results shown in Table 1, it is seen that WSI-based models are more successful than patch-based
+models regarding all of the performance metrics. In patch-based classiﬁcation models, the model with the highest
+accuracy was DenseNet169 with an F1 score of 77.18, while the least successful model was DenseNet121 with an
+F1 score of 67.24. The fact that DenseNet169 has more layers and parameters compared to DenseNet121 allows
+it to achieve higher accuracy rates. According to the results reﬂected in the table, it is seen that the ResNet50V2
+model has success rates close to DenseNet169. Although the ResNet50V2 model has more parameters, its layer
+structure is diﬀerent. It has more sparse connections due to residual connections. Therefore, ResNet50V2 was
+slightly less successful than DenseNet169.
+   A similar ranking among the models is also observed in WSI-based methods. However, the success rates increased
+signiﬁcantly compared to patch-based methods. The proposed WSI-based classiﬁcation method improved the pre-
+diction performances by 13.41% for DenseNet169, 15.5% for DenseNet121 and 11.64% for ResNet50V2, respectively.
+In the WSI-based classiﬁcation models, the majority voting strategy for patches signiﬁcantly maintains the overall
+classiﬁcation accuracy of the WSI image, even if some of the WSI patches are mislabeled, and reduces the nega-
+tive impact of mislabeled patches. This improves the prediction performance of the proposed model compared to
+patch-based models.
+   In WSI-based classiﬁcation, each patch belonging to a distinct WSI image could be the input of a single CNN
+network. The predictions generated by the CNNs for the patches were combined to predict the WSI label. After
+this grade, we aimed to boost classiﬁcation performance of the WSI-based classiﬁer using an ensemble learning
+approach. We utilize DenseNet169, DenseNet121 and ResNet50V2 as base learners to provide diversity.
+
+
+                                                                                                           123
+4838                                                                  Eur. Phys. J. Spec. Top. (2025) 234:4829–4842
+
+
+Table 2 Performance
+metrics based on Ensemble     Metrics               Weighted Majority Voting                    Majority Voting
+learning
+                              Accuracy              92.82                                       88.95
+                              Precision             93.69                                       90.89
+                              Recall                92.82                                       88.95
+                              F1 score              92.55                                       88.75
+
+
+   For WSI-based classiﬁcation, each model was ﬁrst evaluated separately. For each patch, the predicted class labels
+from the models are used to generate predicted class labels for the WSI to which the patches belong. Then, the
+eﬀect of using all models together on the classiﬁcation success was examined. At this grade, a patch image was
+given to all models and estimated class labels were obtained from each model separately. These predictions were
+then combined to obtain the ﬁnal class predictions for the WSIs to which the patches belonged. At the grade
+where all models were used, both majority voting and weighted majority voting methods were used to measure
+the classiﬁcation success. The success rates obtained using all models according to the voting methods are given
+in Table 2.
+   The combination of the three models in majority voting resulted in a score close to the average of the accuracy
+scores obtained when the models were used separately. Furthermore, weighted majority voting was found to be
+more successful than majority voting. This is because more weight is given to the models that are more successful
+than the patch-based classiﬁcation success and have a greater impact on the voting result.
+   The resulting confusion matrices are provided for a better understanding of the model performances of the test
+set. Figure 8 displays the confusion matrices of patch-based classiﬁcation models.
+   Looking at the confusion matrices of patch-based classiﬁcation, it can be seen that DenseNet169 is the most
+successful model. It gives the most accurate results, especially for Grade 1, Grade 3, and Grade 4. In Grade
+2, the ResNet50V2 model outperforms the other models in terms of classiﬁcation rate, whereas in Grade 5, the
+DenseNet121 model performs better. Grade 4 had the lowest classiﬁcation of any model when it came to class-based
+classiﬁcation. This is because Grade 4 data are interpreted as being comparable to Grade 3 and Grade 5, and the
+models are unable to distinguish between these classes at the appropriate level. During categorization, the models
+misinterpreted the data for the other grades as data from other grades. As a result, patch-based classiﬁcation has
+a lower success rate.
+   The confusion matrices based on the test set of three models for WSI-based classiﬁcation are given in Fig. 9.
+   Based on the computed confusion matrices for WSI-based classiﬁcation, DenseNet169 showed up as the most
+eﬀective model. Considering classiﬁcation based on classes, it has been observed that all three models accurately
+predict the grades 1, 2, 3, and 4. However, there are some diﬀerences between models for the Grade 5 prediction.
+Compared to the other models, the ResNet50V2 model shows higher confusion in this class. The success rate for
+the Grade 4 class in patch-based classiﬁcation is observed increasing, although Grade 5 can be classiﬁed with
+reduced accuracy in all models. Grade 5 data is especially confused with Grade 1 and Grade 3 data for all models.
+Although the performance of the models is better than patch-based classiﬁcation, correcting this situation in Grade
+5 will contribute to improving model performance.
+   The confusion matrices based on the test set obtained by combining three models according to the voting method
+are given in Fig. 10.
+
+
+
+
+Fig. 8 Confusion matrices by models for patch-based classiﬁcation
+
+
+123
+Eur. Phys. J. Spec. Top. (2025) 234:4829–4842                                                                    4839
+
+
+
+
+Fig. 9 Confusion matrices by models for WSI-based classiﬁcation
+
+
+Fig. 10 Confusion
+matrices according to
+voting methods
+
+
+
+
+  The use of ensemble methods according to the confusion matrices obtained with the voting methods has been an
+eﬀective strategy to improve model performance. In particular, it is observed that the Weighted Majority Voting
+method gives better results in Grade 2 and Grade 5 classes compared to WSI-based classiﬁcation, and both voting
+methods reduce misclassiﬁcations for Grade 5 class. Weighted Majority Voting is more successful than Majority
+Voting for all classes. The main reason for this is that more weight values are assigned to the more successful
+model, thus increasing the impact of the more successful model on the overall classiﬁcation. This strategy can
+be eﬀective in reducing misclassiﬁcations, especially in diﬃcult classes (e.g. Grade 5), by enabling eﬀective use of
+model combinations.
+
+
+
+5 Conclusion
+
+In this study, we proposed a novel deep learning-based approach for classifying prostate cancer grades directly from
+Whole Slide Imaging (WSI) images, without the need for manual annotation of tumor regions by pathologists.
+By leveraging transfer learning, ensemble learning approaches, our model achieved high classiﬁcation accuracy for
+prostate cancer detection based on slide-level labels on a real-life dataset obtained from Kocaeli University, medical
+pathology department. Our study, conducted under the supervision of expert pathologists, simpliﬁed the workﬂow
+for pathologists and reduced the burden of identifying regions of interest (ROIs) in WSI images. There was no
+labeling on any of the images used for this study. The patches obtained for each WSI were assigned the label of the
+WSI they belong to. The results demonstrate that even in the lack of labeling, WSIs can be classiﬁed with good
+accuracy. The results demonstrate that the WSI-based classiﬁcation model outperforms the patch-based model in
+
+
+                                                                                                            123
+4840                                                                         Eur. Phys. J. Spec. Top. (2025) 234:4829–4842
+
+
+terms of accuracy, precision, recall, and F1 score, highlighting its potential to enhance diagnostic workﬂows in
+prostate cancer diagnosis.
+   This study demonstrates signiﬁcant scientiﬁc prospects due to its relevance, innovation, and practical applica-
+tions in improving prostate cancer diagnosis. By utilizing slide-level labels instead of requiring manual and detailed
+region-of-interest annotations, the proposed approach signiﬁcantly simpliﬁes the annotation process for patholo-
+gists. This innovation addresses a major bottleneck in medical data preparation, making the methodology more
+eﬃcient and scalable. Through the application of deep learning techniques, the study oﬀers a promising solution
+to determine prostate cancer grading and enhance diagnostic workﬂows.
+   It is predicted that the success of the models will increase with the increase in the amount of data. Therefore,
+future work is going to focus on expanding the dataset, investigating the eﬀectiveness of transformer architectures
+and the Yolo family algorithms instead of CNN architectures, and developing systems that provide higher accuracy
+rates by incorporating additional clinical metadata into the system.
+
+Acknowledgements The authors would like to thank to the Department of Pathology at the Faculty of Medicine, Kocaeli
+University, for their invaluable support and contributions to this study. Their expertise and guidance have been instrumental
+in the completion of this work.
+
+Funding     Open access funding provided by the Scientiﬁc and Technological Research Council of Türkiye (TÜBİTAK).
+
+Data availability The data used in this study are not open for sharing due to data privacy.
+
+Code availability Not applicable.
+
+Declarations
+
+Conflict of interest The authors declare no competing interests.
+
+Ethical approval The study protocol was approved by the Ethical Committee of Non-invasive Clinical Research of Kocaeli
+University (Decision No: GOKAEK-2025). This study was conducted in accordance with the principles of the Declaration
+of Helsinki. Informed consent was obtained from all participants, and no procedures involving intervention or invasion of
+patient privacy were performed.
+
+Open Access This article is licensed under a Creative Commons Attribution 4.0 International License, which permits
+use, sharing, adaptation, distribution and reproduction in any medium or format, as long as you give appropriate credit
+to the original author(s) and the source, provide a link to the Creative Commons licence, and indicate if changes were
+made. The images or other third party material in this article are included in the article’s Creative Commons licence, unless
+indicated otherwise in a credit line to the material. If material is not included in the article’s Creative Commons licence and
+your intended use is not permitted by statutory regulation or exceeds the permitted use, you will need to obtain permission
+directly from the copyright holder. To view a copy of this licence, visit http://creativecommons.org/licenses/by/4.0/.
+
+
+
+References
+1. B. Liu, Y. Wang, P. Weitz, J. Lindberg, J. Hartman, W. Wang, L. Egevad, H. Grönberg, M. Eklund, M. Rantalainen,
+   Using deep learning to detect patients at risk for prostate cancer despite benign biopsies. iScience 25, 104663 (2022).
+   https://doi.org/10.1016/j.isci.2022.104663
+2. K. Ozbozduman, I. Loc, S. Durmaz, D. Atasoy, M. Kilic, H. Yildirim, T. Esen, M. Vural, M.B. Unlu, Machine learning
+   prediction of Gleason grade group upgrade between in-bore biopsy and radical prostatectomy pathology. Sci. Rep.
+   (2024). https://doi.org/10.1038/s41598-024-56415-5
+3. E. Erak, L.D. Oliveira, A.A. Mendes, O. Dairo, O. Ertunc, I. Kulac, J.B.-D. Valle, T. Jones, J.L. Hicks, S. Glavaris,
+   G. Guner, I.D. Vidal, M. Markowski, C. De La Calle, B.J. Trock, A. Meena, U. Joshi, C. Kondragunta, S. Bonthu, N.
+   Singhal, A.M. De Marzo, T.L. Lotan, Predicting prostate cancer molecular subtype with deep learning on histopathologic
+   images. Mod. Pathol. 36, 100247 (2023). https://doi.org/10.1016/j.modpat.2023.100247
+4. N. Rabilloud, P. Allaume, O. Acosta, R. De Crevoisier, R. Bourgade, D. Loussouarn, N. Rioux-Leclercq, Z.E. Khene,
+   R. Mathieu, K. Bensalah, T. Pecot, S.F. Kammerer-Jacquet, Deep learning methodologies applied to digital pathology
+   in prostate cancer: a systematic review. Diagnostics 13, 2676 (2023). https://doi.org/10.3390/diagnostics13162676
+5. W. Bulten, K. Kartasalo, P.-H.C. Chen, P. Ström, H. Pinckaers, K. Nagpal, Y. Cai, D.F. Steiner, H. Van Boven, R. Vink,
+   C.H.-V. De Kaa, J. Van Der Laak, M.B. Amin, A.J. Evans, T. Van Der Kwast, R. Allan, P.A. Humphrey, H. Grönberg,
+   H. Samaratunga, B. Delahunt, T. Tsuzuki, T. Häkkinen, L. Egevad, M. Demkin, S. Dane, F. Tan, M. Valkonen, G.S.
+   Corrado, L. Peng, C.H. Mermel, P. Ruusuvuori, G. Litjens, M. Eklund, A. Brilhante, A. Çakır, X. Farré, K. Geronatsiou,
+   V. Molinié, G. Pereira, P. Roy, G. Saile, P.G.O. Salles, E. Schaafsma, J. Tschui, J. Billoch-Lima, E.M. Pereira, M. Zhou,
+
+
+123
+Eur. Phys. J. Spec. Top. (2025) 234:4829–4842                                                                           4841
+
+
+    S. He, S. Song, Q. Sun, H. Yoshihara, T. Yamaguchi, K. Ono, T. Shen, J. Ji, A. Roussel, K. Zhou, T. Chai, N. Weng, D.
+    Grechka, M.V. Shugaev, R. Kiminya, V. Kovalev, D. Voynov, V. Malyshev, E. Lapo, M. Campos, N. Ota, S. Yamaoka,
+    Y. Fujimoto, K. Yoshioka, J. Juvonen, M. Tukiainen, A. Karlsson, R. Guo, C.L. Hsieh, I. Zubarev, H.S.T. Bukhar, W.
+    Li, J. Li, W. Speier, C. Arnold, K. Kim, B. Bae, Y.W. Kim, H.S. Lee, J. Park, Artiﬁcial intelligence for diagnosis and
+    Gleason grading of prostate cancer: the PANDA challenge. Nat. Med. 28, 154–163 (2022). https://doi.org/10.1038/s4
+    1591-021-01620-2
+ 6. L. Zhu, J. Pan, W. Mou, L. Deng, Y. Zhu, Y. Wang, G. Pareek, E. Hyams, B.A. Carneiro, M.J. Hadﬁeld, W.S. El-Deiry,
+    T. Yang, T. Tan, T. Tong, N. Ta, Y. Zhu, Y. Gao, Y. Lai, L. Cheng, R. Chen, W. Xue, Harnessing artiﬁcial intelligence
+    for prostate cancer management. Cell Rep. Med. 5, 101506 (2024). https://doi.org/10.1016/j.xcrm.2024.101506
+ 7. D. Petrı́ková, I. Cimrák, Survey of recent deep neural networks with strong annotated supervision in histopathology.
+    Computation 11, 81 (2023). https://doi.org/10.3390/computation11040081
+ 8. W. Mi, J. Li, Y. Guo, X. Ren, Z. Liang, T. Zhang, H. Zou, Deep learning-based multi-class classiﬁcation of breast digital
+    pathology images. Cancer Manag. Res. 13, 4605–4617 (2021). https://doi.org/10.2147/cmar.s312608
+ 9. J. Huang, L. Mei, M. Long, Y. Liu, W. Sun, X. Li, H. Shen, F. Zhou, X. Ruan, D. Wang, S. Wang, T. Hu, C. Lei, BM-
+    Net: CNN-based MobileNet-V3 and bilinear structure for breast cancer detection in whole slide images. Bioengineering
+    9, 261 (2022). https://doi.org/10.3390/bioengineering9060261
+10. S. Abousamra, R. Gupta, L. Hou, R. Batiste, T. Zhao, A. Shankar, A. Rao, C. Chen, D. Samaras, T. Kurc, J. Saltz,
+    Deep learning-based mapping of tumor inﬁltrating lymphocytes in whole slide images of 23 types of cancer. Front.
+    Oncol. (2022). https://doi.org/10.3389/fonc.2021.806603
+11. M. Abdolahi, M. Salehi, I. Shokatian, R. Reiazi, Artiﬁcial intelligence in automatic classiﬁcation of invasive ductal
+    carcinoma breast cancer in digital pathology images. Med. J. Islam Repub. Iran (2020). https://doi.org/10.47176/mj
+    iri.34.140
+12. F. Wessels, M. Schmitt, E. Krieghoﬀ-Henning, J.N. Kather, M. Nientiedt, M.C. Kriegmair, T.S. Worst, M. Neuberger,
+    M. Steeg, Z.V. Popovic, T. Gaiser, C. Von Kalle, J.S. Utikal, S. Fröhling, M.S. Michel, P. Nuhn, T.J. Brinker, Deep
+    learning can predict survival directly from histology in clear cell renal cell carcinoma. PLoS ONE 17, e0272656 (2022).
+    https://doi.org/10.1371/journal.pone.0272656
+13. L. Jin, F. Shi, Q. Chun, H. Chen, Y. Ma, S. Wu, N.U.F. Hameed, C. Mei, J. Lu, J. Zhang, A. Aibaidula, D. Shen,
+    J. Wu, Artiﬁcial intelligence neuropathologist for glioma classiﬁcation using deep learning on hematoxylin and eosin
+    stained slide images and molecular markers. Neuro Oncol. 23, 44–52 (2020). https://doi.org/10.1093/neuonc/noaa163
+14. O. Attallah, MB-AI-His: histopathological diagnosis of pediatric medulloblastoma and its subtypes via AI. Diagnostics
+    11, 359 (2021). https://doi.org/10.3390/diagnostics11020359
+15. O. Attallah, CoMB-Deep: composite deep learning-based pipeline for classifying childhood medulloblastoma and its
+    classes. Front. Neuroinform. (2021). https://doi.org/10.3389/fninf.2021.663592
+16. H. Fu, W. Mi, B. Pan, Y. Guo, J. Li, R. Xu, J. Zheng, C. Zou, T. Zhang, Z. Liang, J. Zou, H. Zou, Automatic pancreatic
+    ductal adenocarcinoma detection in whole slide images using deep convolutional neural networks. Front. Oncol. (2021).
+    https://doi.org/10.3389/fonc.2021.665929
+17. H. Yang, L. Chen, Z. Cheng, M. Yang, J. Wang, C. Lin, Y. Wang, L. Huang, Y. Chen, S. Peng, Z. Ke, W. Li, Deep
+    learning-based six-type classiﬁer for lung cancer and mimics from histopathological whole slide images: a retrospective
+    study. BMC Med. (2021). https://doi.org/10.1186/s12916-021-01953-2
+18. A. Raczkowska, I. Paśnik, M. Kukielka, M. Nicoś, M.A. Budzinska, T. Kucharczyk, J. Szumilo, P. Krawczyk, N. Crosetto,
+    E. Szczurek, Deep learning-based tumor microenvironment segmentation is predictive of tumor mutations and patient
+    survival in non-small-cell lung cancer. BMC Cancer (2022). https://doi.org/10.1186/s12885-022-10081-w
+19. Z. Hameed, B. Garcia-Zapirain, J.J. Aguirre, M.A. Isaza-Ruget, Multiclass classiﬁcation of breast cancer histopathology
+    images using multilevel features of deep convolutional neural network. Sci. Rep. (2022). https://doi.org/10.1038/s41598-
+    022-19278-2
+20. N. Cheng, Y. Ren, J. Zhou, Y. Zhang, D. Wang, X. Zhang, B. Chen, F. Liu, J. Lv, Q. Cao, S. Chen, H. Du, D. Hui, Z.
+    Weng, Q. Liang, B. Su, L. Tang, L. Han, J. Chen, C. Shao, Deep learning-based classiﬁcation of hepatocellular nodular
+    lesions on whole-slide histopathologic images. Gastroenterology 162, 1948-1961.e7 (2022). https://doi.org/10.1053/j.ga
+    stro.2022.02.025
+21. X. Wang, S. Yang, J. Zhang, M. Wang, J. Zhang, W. Yang, J. Huang, X. Han, Transformer-based unsupervised
+    contrastive learning for histopathological image classiﬁcation. Med. Image Anal. 81, 102559 (2022). https://doi.org/10.
+    1016/j.media.2022.102559
+22. N. Elazab, W.A. Gab-Allah, M. Elmogy, A multi-class brain tumor grading system based on histopathological images
+    using a hybrid YOLO and RESNET networks. Sci. Rep. (2024). https://doi.org/10.1038/s41598-024-54864-6
+23. R. Yan, Z. Yang, J. Li, C. Zheng, F. Zhang, Divide-and-attention network for HE-stained pathological image classiﬁca-
+    tion. Biology 11, 982 (2022). https://doi.org/10.3390/biology11070982
+24. R. Yan, F. Ren, J. Li, X. Rao, Z. Lv, C. Zheng, F. Zhang, Nuclei-guided network for breast cancer grading in HE-stained
+    pathological images. Sensors 22, 4061 (2022). https://doi.org/10.3390/s22114061
+25. I. Goodfellow, Y. Bengio, A. Courville, Deep Learning (MIT Press, 2016)
+26. S.J. Pan, Q. Yang, A survey on transfer learning. IEEE Trans. Knowl. Data Eng. 22, 1345–1359 (2009). https://doi.
+    org/10.1109/tkde.2009.191
+
+
+
+
+                                                                                                                  123
+4842                                                                       Eur. Phys. J. Spec. Top. (2025) 234:4829–4842
+
+
+27. G. Huang, Z. Liu, L. Van Der Maaten, K.Q. Weinberger, Densely Connected Convolutional Networks. In: 2017 IEEE
+    Conference on Computer Vision and Pattern Recognition (CVPR), pp. 2261–2269, 2017. https://doi.org/10.1109/cvpr.
+    2017.243
+28. K. He K, X. Zhang, S. Ren, J. Sun, Deep residual learning for image recognition. In: Proceedings of the IEEE conference
+    on computer vision and pattern recognition, pp. 770–778, 2016. https://doi.org/10.1109/CVPR.2016.90
+
+
+
+
+123
+

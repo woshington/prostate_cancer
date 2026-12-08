@@ -1,0 +1,17 @@
+\begin{tabular}{lrrp{8.6cm}}
+\toprule
+Origem & $k$ & QWK$_{val}$ & Membros \\
+\midrule
+\textbf{busca exaustiva k=7} & 7 & 0,9221 & densenet-201, eff-b0, eff-b1-resize, eff-b2, eff-b6, eff-b7, resnet-101 \\
+busca exaustiva k=5 & 5 & 0,9216 & eff-b0, eff-b1-resize, eff-b6, eff-b7, resnet-18 \\
+busca exaustiva k=6 & 6 & 0,9215 & convnext-base, eff-b0, eff-b2, eff-b6, eff-b7, resnet-101 \\
+busca exaustiva k=8 & 8 & 0,9215 & densenet-201, eff-b0, eff-b1, eff-b6, eff-b7, resnet-101, resnet-18, swin-base \\
+heuristica: df\_greedy & 6 & 0,9181 & eff-b6, eff-b0, eff-b2, densenet-161, eff-b7, eff-b1 \\
+heuristica: top\_qwk & 6 & 0,9176 & eff-b6, eff-b7, eff-b1, densenet-201, eff-b0, densenet-161 \\
+heuristica: all & 25 & 0,9146 & convnext-base, convnext-large, convnext-small, convnext-tiny, densenet-121, densenet-161, densenet-169, densenet-201, eff-b0, eff-b1, eff-b1-resize, eff-b2, eff-b3, eff-b4, eff-b5, eff-b6, eff-b7, resnet-101, \dots \\
+heuristica: pareto & 2 & 0,9125 & eff-b0, eff-b6 \\
+heuristica: one\_per\_family & 5 & 0,9106 & convnext-tiny, densenet-201, eff-b6, resnet-18, swin-base \\
+melhor individual & 1 & 0,9011 & eff-b6 \\
+heuristica: cluster\_best & 5 & 0,9005 & eff-b6, densenet-121, resnet-34, convnext-small, swin-small \\
+\bottomrule
+\end{tabular}

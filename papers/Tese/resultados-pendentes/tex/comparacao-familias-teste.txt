@@ -1,0 +1,5 @@
+EfficientNet EfficientNet-B1    qwk 0.892 [0.872; 0.909]   acc 0.731 [0.708; 0.752]   macroF1 0.683
+ConvNeXt     ConvNeXt-Tiny      qwk 0.869 [0.846; 0.890]   acc 0.693 [0.670; 0.715]   macroF1 0.634
+Swin         Swin-Base          qwk 0.878 [0.856; 0.897]   acc 0.710 [0.687; 0.732]   macroF1 0.655
+ResNet       ResNet-18          qwk 0.878 [0.857; 0.896]   acc 0.686 [0.664; 0.710]   macroF1 0.633
+DenseNet     DenseNet-201       qwk 0.879 [0.858; 0.898]   acc 0.684 [0.661; 0.708]   macroF1 0.629

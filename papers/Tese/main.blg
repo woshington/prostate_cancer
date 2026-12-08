@@ -1,0 +1,71 @@
+This is BibTeX, Version 0.99d (TeX Live 2023/Debian)
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+The style file: abntex2-alf.bst
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated wiz_functions (elt_size=4) to 6000 items from 3000.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated wiz_functions (elt_size=4) to 9000 items from 6000.
+Database file #1: abntex2-options.bib
+Database file #2: bibliography.bib
+Repeated entry---line 2999 of file bibliography.bib
+ : @article{pizer1987adaptive
+ :                           ,
+I'm skipping whatever remains of this entry
+Warning--I didn't find a database entry for "shannon1948mathematical"
+Reallocated singl_function (elt_size=4) to 100 items from 50.
+Reallocated glb_str_ptr (elt_size=4) to 20 items from 10.
+Reallocated global_strs (elt_size=200001) to 20 items from 10.
+Reallocated glb_str_end (elt_size=4) to 20 items from 10.
++---------------------------------------------------------+
+| Estilo bibliográfico abntex2-alf.bst versão v-1.9.7           |
+| Em caso de dúvidas ou problemas com este estilo procure |
+| http://www.abntex.net.br/                               |
++---------------------------------------------------------+
+You've used 69 entries,
+            6714 wiz_defined-function locations,
+            1592 strings with 23430 characters,
+and the built_in function-call counts, 70610 in all, are:
+= -- 5139
+> -- 3027
+< -- 324
++ -- 1438
+- -- 863
+* -- 5596
+:= -- 8864
+add.period$ -- 239
+call.type$ -- 69
+change.case$ -- 978
+chr.to.int$ -- 194
+cite$ -- 66
+duplicate$ -- 3720
+empty$ -- 4451
+format.name$ -- 4576
+if$ -- 16380
+int.to.chr$ -- 2
+int.to.str$ -- 1
+missing$ -- 1378
+newline$ -- 324
+num.names$ -- 331
+pop$ -- 1675
+preamble$ -- 1
+purify$ -- 300
+quote$ -- 0
+skip$ -- 4134
+stack$ -- 1
+substring$ -- 2764
+swap$ -- 2020
+text.length$ -- 119
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 14
+warning$ -- 0
+while$ -- 526
+width$ -- 0
+write$ -- 1096
+(There was 1 error message)

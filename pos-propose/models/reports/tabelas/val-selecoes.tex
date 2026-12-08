@@ -1,0 +1,12 @@
+\begin{tabular}{llrrrrr}
+\toprule
+Seleção & Critério & $k$ & $\overline{\qwk}$ & $\qwk_{\min}$ & $\overline{DF}$ & Fam. \\
+\midrule
+\texttt{top\_qwk} & os $N$ melhores por QWK de validação & 6 & 0,8970 & 0,8921 & 0,1713 & 2 \\
+\texttt{df\_greedy} & guloso de Double-Fault mínimo & 6 & 0,8959 & 0,8879 & 0,1657 & 2 \\
+\texttt{cluster\_best} & melhor de cada \emph{cluster} de redundância & 5 & 0,8490 & 0,7686 & 0,2212 & 5 \\
+\texttt{pareto} & fronteira de Pareto (QWK $\times$ $\overline{DF}$) & 2 & 0,8975 & 0,8938 & 0,1514 & 1 \\
+\texttt{one\_per\_family} & melhor de cada família arquitetural & 5 & 0,8915 & 0,8850 & 0,1882 & 5 \\
+\texttt{all} & todos os \emph{backbones} RGB & 25 & 0,8791 & 0,7686 & 0,1940 & 5 \\
+\bottomrule
+\end{tabular}

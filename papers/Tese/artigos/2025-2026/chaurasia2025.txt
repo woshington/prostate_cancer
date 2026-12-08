@@ -1,0 +1,530 @@
+                  www.nature.com/pcan                                                                                      Prostate Cancer and Prostatic Diseases
+
+
+
+                  ARTICLE                  OPEN
+                  Clinical Research
+
+                  A generalised vision transformer-based self-supervised model
+                  for diagnosing and grading prostate cancer using
+                  histological images
+                                                1,2 ✉
+                  Abadh K. Chaurasia                 , Helen C. Harris3, Patrick W. Toohey2 and Alex W. Hewitt1,4
+
+                  © The Author(s) 2025
+
+
+
+                      BACKGROUND: Gleason grading remains the gold standard for prostate cancer histological classiﬁcation and prognosis, yet its
+                      subjectivity leads to grade variability between pathologists, potentially impacting clinical decision-making. Herein, we trained and
+                      validated a generalised AI-driven system for diagnosing prostate cancer using diverse datasets from tissue microarray (TMA) core
+                      and whole slide images (WSIs) with Haematoxylin and Eosin staining.
+                      METHODS: We analysed eight prostate cancer datasets, which included 12,711 histological images from 3648 patients,
+1234567890();,:
+
+
+
+
+                      incorporating TMA core images and WSIs. The Macenko method was used to normalise colours for consistency across diverse
+                      images. Subsequently, we trained a multi-resolution (5x, 10x, 20x, and 40x) binary classiﬁer to identify benign and malignant tissue.
+                      We then implemented a multi-class classiﬁer for Gleason patterns (GP) sub-categorisation from malignant tissue. Finally, the models
+                      were externally validated on 11,132 histology images from 2176 patients to determine the International Society of Urological
+                      Pathology (ISUP) grade. Models were assessed using various classiﬁcation metrics, and the agreement between the model’s
+                      predictions and the ground truth was quantiﬁed using the quadratic weighted Cohen’s Kappa (κ) score.
+                      RESULTS: Our multi-resolution binary classiﬁer demonstrated robust performance in distinguishing malignant from benign tissue
+                      with κ scores of 0.967 on internal validation. The model achieved κ scores ranging from 0.876 to 0.995 across four unseen testing
+                      datasets. The multi-class classiﬁer also distinguished GP3, GP4, and GPs with an overall κ score of 0.841. This model was further
+                      tested across four datasets, obtaining κ scores ranging from 0.774 to 0.888. The models’ performance was compared against an
+                      independent pathologist’s annotation on an external dataset, achieving a κ score of 0.752 for four classes.
+                      CONCLUSION: The self-supervised ViT-based model effectively diagnoses and grades prostate cancer using histological images,
+                      distinguishing benign and malignant tissues and classifying malignancies by aggressiveness. External validation highlights its
+                      robustness and clinical applicability in digital pathology.
+                      Prostate Cancer and Prostatic Diseases (2025) 28:918–926; https://doi.org/10.1038/s41391-025-00957-w
+
+
+
+
+                  INTRODUCTION                                                                                inconsistencies and compromised outcomes [4]. These challenges
+                  Prostate cancer is the second most frequent carcinoma among                                 highlight the need for developing more precise, objective, and
+                  men and a leading cause of morbidity and mortality [1, 2]. The                              reproducible edge-cutting tools in digital pathology.
+                  highest incidence rates are found in Northern Europe, followed by                              Advances in digital scanning and a shift toward digital pathology
+                  Australia and New Zealand [1]. The gold standard for diagnosing                             processing have been mirrored by an increasing interest in artiﬁcial
+                  and grading prostate cancer depends on a histopathological                                  intelligence (AI) and computer vision for analysing histopathological
+                  examination of prostate tissue biopsies, where the architectural                            images. Recently, the vision transformer (ViT) demonstrated more
+                  pattern of the tissue and cellular morphology are assessed to                               efﬁcient architecture than traditional convolutional neural networks
+                  assign a Gleason pattern (GP) score. The two predominate GP                                 (CNNs) for histopathology image analysis, using the power of self-
+                  scores within a slide image are used to determine the Interna-                              attention mechanisms to process and interpret complex tissue
+                  tional Society of Urological Pathology (ISUP) grade at the biopsy                           patterns with high precision [5–8]. The ViT model processes an
+                  level. This ISUP grade results in a score ranging from 1 to 5,                              image by dividing it into a sequence of patches, addressing them
+                  reﬂecting cancer’s aggressiveness [3]. Unfortunately, manual                                like words in a text—transformer models were originally designed
+                  grading is labour-intensive, subjective, and susceptible to both                            for natural language processing [9]. This technique effectively
+                  inter- and intra-observer variability, leading to diagnostic                                captures global context and long-range dependencies, unlike CNNs,
+
+
+                  1
+                   Menzies Institute for Medical Research, University of Tasmania, Hobart, TAS, Australia. 2Pandani Solutions Pty Ltd, Hobart, TAS, Australia. 3Department of Pathology, Royal Hobart
+                  Hospital, Hobart, TAS, Australia. 4School of Medicine, University of Tasmania, Hobart, TAS, Australia. ✉email: awadhaiims@gmail.com
+
+                  Received: 24 November 2024 Revised: 11 February 2025 Accepted: 24 February 2025
+                  Published online: 14 March 2025
+                                                                               A.K. Chaurasia et al.
+                                                                                                                                                                   919
+ Table 1.   Distribution of histopathology images used in this study.
+ Model Development and Testing
+
+ Dataset               Number of          Slides/            Benign                   Malignant                                                 Total (Train/
+                       patients           Patches                                                                                               Test)
+                                                             Non-cancerous            GP3 (Train/        GP4 (Train/        GP5 (Train/
+                                                             (Train/Test)             Test)              Test)              Test)
+ SICAPv2               95                 WSIs               36                       40                 64                 15                  155
+                                          Patches            4417 (3533/884)          2222 (1777/        4494 (3595/        948 (758/           12081 (9663/
+                                                                                      445)               899)               190)                2418)
+ TMAZ                  886                TMA                103                      255                174                109                 641
+                                          Patches            691 (552/139)            1460 (1168/        1037 (829/         536 (428/           3724 (2977/
+                                                                                      292)               208)               108)                747)
+ AGGC                  214                WSIs               377a                     375a               367a               82a                 406
+                                          Patches            2241 (1792/449)          3276 (2620/        4908 (3926/        291 (232/59)        10716 (8570/
+                                                                                      656)               982)                                   2146)
+ GC2019                                   TMA                NA                       NA                 NA                 NA                  331
+                       231                Patches            1278 (1029/258)          4114 (3291/        6341 (5072/        160 (128/32)        11906 (9520/
+                                                                                      823                1269)                                  2382)
+                                          WSIs               NA                       NA                                                        46
+ Singapore             46                 Patches            16196b                   16867b
+ External Validation
+ PANDA                 2113               WSIs               -                        -                  -                  -                   10616
+ NADT-Prostate         37                 WSIs               -                        -                  -                  -                   490
+ PROSTATE-MRI          26                 HSI                -                        -                  -                  -                   26
+ HSI Histology Slides Image from Wholemount prostatectomy.
+ a
+  The Gleason pattern was extracted from the region-level mask annotations.
+ b
+   The benign-malignant classiﬁer was trained using all combined patches from 5X, 10X, 20X, and 40X magniﬁcation.
+
+
+
+which rely on localised feature extraction [5]. However, artifacts in          Image preprocessing
+feature maps have been shown in supervised and self-supervised                 An image preprocessing pipeline was implemented using custom Python
+ViT-based networks, speciﬁcally high-norm tokens in low-                       scripts, ensuring high-quality and consistent preparation of histological
+informative background areas [10]. Several studies have demon-                 images. The patches were extracted without any overlaps from the WSIs,
+strated promising accuracy in classifying GP at the patch level using          matching the magniﬁcation (10x) and size (512 × 512) of the SICAPv2 dataset.
+                                                                               This was achieved by downsampling images from their original resolutions
+deep learning-based algorithms, underscoring their potential to                (e.g., 20x or 40x). The extracted patches from the WSIs and corresponding
+enhance diagnostic precision and maintain consistency [11–13].                 masks were classiﬁed based on the most prevalent colour in each patch.
+Most studies have utilised limited datasets to develop a CNN and               Patches were ﬁltered based on tissue content, calculated as the proportion of
+ViT-based model for classifying Gleason scores [14–21], which may              tissue pixels within each patch, with a 5% or 20% threshold applied to exclude
+not adequately represent the broader population and the quality of             patches with insufﬁcient tissue. Finally, the processed patches were saved in
+the scanners’ images.                                                          their respective class folders (Benign, GP3, GP4, and GP5).
+   Given this, we implemented a self-supervised ViT-based architec-               The lack of standardisation in the H&E staining process leads to colour
+ture with additional “register” tokens in the input sequence to reduce         variations between slide images from different medical centres, digitised with
+                                                                               different scanners, and even from the same source due to potential variations
+artifacts [10]. Our model was initially trained using self-supervised
+                                                                               in the image preparation process [24]. Thus, we used the Macenko method to
+learning with the distillation with no labels (DINOv2) method on an            normalise the stains to align the overall colour distribution with the target
+extensive dataset (142 million images) [22]. This comprehensive pre-           patch image using the ‘staintools‘ library [25, 26]. This step ensured consistent
+training ensures robust generalisation and adaptability, enhancing             staining across all patches from diverse datasets and scanners, focusing on
+the model’s performance on various computer vision benchmarks at               the relevant features of the images during the model training. Finally, colour-
+both image and pixel levels [22]. Our models were tuned using self-            normalised patches were input to our models with 518 × 518 pixels. Using the
+supervised learning with DINOv2 on multiple datasets of Haematox-              Fastai framework, we applied a range of transformations to our stain-
+ylin and Eosin (H&E)-stained digital slides from diverse sources,              normalised patches, including resizing, horizontal and vertical ﬂipping,
+including tissue microarray (TMA) core and whole slide images (WSIs)           rotation, and lighting adjustments [27]. These augmentations aimed to
+from radical prostatectomy and needle biopsy specimens. Our                    preserve the essential features of the tissue samples while introducing
+                                                                               variability to prevent overﬁtting.
+models can distinguish between benign and malignant prostate
+tissue while categorising malignant tissue into GP3, GP4, and GP5.
+We also sought to determine the accuracy of ISUP grade                         Optimal architecture selection
+classiﬁcation from our models [23].                                            The optimal model selection and training process were conducted using
+                                                                               the Fastai framework [27]. Initially, we evaluated a variety of EfﬁcientNet
+                                                                               and ViT-based architectures for GP classiﬁcation on SICAP (Fig. S1). Our
+METHODS                                                                        preliminary results indicated that ViT models outperformed EfﬁcientNet
+Dataset description and extraction                                             architectures based on accuracy and κ score. We further screened to
+We compiled images from eight prostate cancer datasets, including 12,711       identify the most promising self-supervised ViT models using combined
+histological images from 3648 patients, incorporating TMA core images          training sets. Among the evaluated models (Fig. S2), the ViT model with a
+and WSIs. The supplementary section describes the cohorts in full, and         patch size of 14 and four additional registers exhibited the most potential
+Table 1 provides an overview of WSIs and their patches for each class.         architecture. These registers reduce the high-norm artifacts that commonly
+
+
+Prostate Cancer and Prostatic Diseases (2025) 28:918 – 926
+                                                               A.K. Chaurasia et al.
+920
+      occur in less informative regions of images. This model was initially pre-       Pathologist grading tiles
+      trained on an extensive dataset using the DINOv2 self-supervised learning        We used the PANDA dataset to evaluate our models’ performance at the
+      method (teacher-student model), promoting robust feature learning                patch level. 400 patches were randomly selected and divided into two
+      without needing labelled data [28]. This method involves training the            groups containing 200 tiles. A board-certiﬁed pathologist graded all
+      model to predict its outputs for augmented versions of the same image,           patches on two separate occasions, with a one-month interval between
+      supporting feature consistency and robustness. The model has 86.6 million        the grading sessions to reduce the possibility of recall bias. Further, we
+      parameters, 115 million activations, and input image sizes of 518 × 518          evaluated the consistency and reliability of the pathologist’s grading, and
+      pixels. The model’s detailed architecture is visualised in Fig. S3. The          we included 20 duplicate patches in each folder for blind grading. This
+      model’s generalisation and adaptability were achieved through self-              blind inclusion aimed to assess intra-observer variability. We validated our
+      supervised pre-training and exposure to large-scale datasets. Finally, this      models using the consensus labels derived from the two grading sessions.
+      mode was chosen to train binary and multi-class classiﬁers for diagnosing        The ﬁnal evaluation was based on these consensus labels for each set,
+      prostate cancer from WSIs.                                                       ensuring a reliable assessment of our models’ performance against the
+                                                                                       ground truth established by the pathologist’s grading.
+      Multi-resolution binary classiﬁer
+      Our multi-resolution binary classiﬁer was trained and validated using 80%        External validation
+      of the total data from each dataset: SICAPv2, TMAZ, AGGC, GC2019, and            The external validation was extensively performed on three distinct
+      complete data from the Singapore dataset. The Singapore dataset only had         datasets: PANDA, NADT-Prostate, and PROSTATE-MRI. The PANDA dataset,
+      multi-resolution (5x, 10x, 20x, and 40x) patch-level labels for benign and       comprising approximately 10 K digitised H&E-stained prostate biopsies,
+      malignant classes. This classiﬁer was designed to distinguish between            provided robust data for assessing our models’ performance. The NADT-
+      benign and malignant tissues from diverse magniﬁcations, enhancing its           Prostate dataset includes data from patients with intermediate or high-risk
+      ability to identify cancerous features across various scales. The model was      prostate cancer, ensuring the models’ versatility in identifying various
+      initially ﬁne-tuned maximum for ten epochs with a base learning rate of          prostate conditions. The PROSTATE-MRI dataset includes annotated
+      2e-3 and weight decay of 2e-3 using an early stopping function to monitor        histopathology images, allowing for rigorous validation with MRI data.
+      validation loss, minimising overﬁtting and maximising the classiﬁer’s            These comprehensive validation data reveal our models’ performance in
+      performance. Initially, class weights were implemented to address class          diagnosing and grading prostate cancer across diverse clinical settings.
+      imbalance using a weighted cross-entropy loss function. However, this
+      approach did not improve our model’s performance, so we dropped the
+      class weights. Further reﬁnement was achieved by unfreezing the model to         Model evaluation and statistical analysis
+      train all layers using the one-cycle policy for an additional ten epochs, with   The experiment was conducted on a virtual Ubuntu desktop (version
+      learning rates ranging from 1e-7 to 1e-4 with a weight decay of 2e-3. Early      22.04) at the Nectar Research Cloud using an NVIDIA A100 GPU and 40GB
+                                                                                       of RAM [31]. All statistical analyses and training were performed using
+      stopping was again employed to monitor validation loss with patience 2.
+                                                                                       Python 3, Fastai, and PyTorch libraries [27, 32, 33].
+         Our model was evaluated on a separate unseen testing set comprising
+      20% of each dataset. We used diverse classiﬁcation matrices to assess the           The performance of our classiﬁcation models was rigorously evaluated
+      agreement between the actual label and the model’s predictions for               on a validation set and separate unseen testing sets comprising 20% of
+      benign and malignant tissues.                                                    each dataset. We employed several metrics for the binary and multi-class
+                                                                                       classiﬁer models to evaluate their effectiveness: Area Under the Receiver
+                                                                                       Operating Characteristic (AUROC), accuracy, precision, sensitivity (recall),
+      Multi-class classiﬁer                                                            speciﬁcity, and F1-score. The κ was utilised to measure the agreement
+      We trained and validated a multi-class classiﬁer for GP classiﬁcation (GP3,      between the predicted and actual labels, considering the chance
+      GP4, and GP5) on combined data sets from SICAPv2, TMAZ, AGGC, and                agreement and providing a weighted measure that reﬂects the severity
+      GC2019 with a single resolution, ~10x magniﬁcation. We selected the same         of disagreements. We used bootstrapping with 4000 iterations to calculate
+      architecture with pre-trained weights, and the training steps were               conﬁdence intervals (CIs) for each metric. The mean values of these metrics
+      implemented like the binary classiﬁer. The model was also evaluated              were calculated, along with their 95% CIs, to evaluate the performance of
+      separately on 20% of unseen data from each dataset (Table 1).                    the models comprehensively. In the multi-class setting, each class’s metrics
+                                                                                       were calculated as a binary problem (one-vs-rest classes), allowing us to
+                                                                                       assess the model’s ability to distinguish between classes effectively.
+      Attention Maps
+      The analysis of attention maps provides critical insights into the model’s
+      decision-making process. The attention mechanism allows the model to
+                                                                                       RESULTS
+      dynamically assess the signiﬁcance of various image patches, emphasising
+      the most relevant areas to make accurate predictions. This capability is         Performance of multi-resolution binary classiﬁer
+      achieved through multi-head self-attention layers, which calculate atten-        Our multi-resolution binary classiﬁer, designed to distinguish
+      tion scores between all pairs of image patches. Visualising these attention      between benign and malignant patches, demonstrated robust
+      maps helps interpret the model’s decision-making process, making it              performance across several classiﬁcation metrics. The model
+      easier to identify which patch regions are considered the most important.        showed high performance in distinguishing between two classes
+      We generated the attention maps and visually evaluated them by a                 with overall AUROC, accuracy, and κ score of 0.999 (0.999, 0.999),
+      pathologist. In Gleason grading, these attention maps ensure that the            0.985 (0.983, 0.987), and 0.967 (0.963, 0.972) with 95% CI,
+      model accurately identiﬁes and focuses on critical histopathological             respectively. These results were obtained from the internal
+      features, such as glandular structures and cellular patterns, which are          validation set, which consisted of 4640 benign and 8113
+      valuable for accurate Gleason grading.
+                                                                                       malignant patches, representing 20% of the training dataset.
+                                                                                       The highest prediction errors from a multi-resolution binary
+      Determining ISUP grade group                                                     classiﬁer are visualised in Fig. S4. Furthermore, the model was
+      We used our trained models to determine the ISUP grade group from the            validated on an unseen testing set from each database to
+      WSIs or histology images. Initially, we generated a patch of 518 × 518 pixels    determine the model’s efﬁcacy, as detailed in Table 2.
+      with 10x magniﬁcation. The binary model ﬁrst classiﬁed patches as benign
+      or malignant, with the malignant patches being further processed by a            Performance of Multi-Class Classiﬁer
+      multi-class classiﬁer to distinguish them into GP3, GP4, or GP5. The results     The multi-class classiﬁer effectively differentiated GP3, GP4, and GP5
+      from the binary and multi-class classiﬁers were aggregated to determine
+      the overall ISUP grade. This involved calculating the percentage of each GP      patches. The model demonstrated optimal performance on the
+      within the malignant regions and identifying the primary and secondary           internal validation set (20% of total training data), showing accuracy
+      GPs based on their prevalence (greater than 5% patches were considered           in identifying the aggressiveness of prostate cancer tissue. For GP3
+      substantial malignant subclass from the WSIs). The ﬁnal grade was                (n = 1770), the AUROC achieved 0.970 (0.965, 0.974), with an
+      assigned according to established criteria by evaluating the distribution of     accuracy of 0.911 (0.903, 0.919) and a κ score of 0.841 (0.826,
+      these patterns [29, 30].                                                         0.856). For GP4 (n = 2680), the AUROC attained 0.962 (0.957, 0.970),
+
+
+                                                                                                      Prostate Cancer and Prostatic Diseases (2025) 28:918 – 926
+                                                             Table 2.   Performance of multi-resolution binary classiﬁer on independent testing sets.
+                                                             Database          Class              n         AUROC                      Accuracy                 Precision                 Recall                 F1-score               κ
+                                                                                                            Mean [95% CI]              Mean [95% CI]            Mean [95% CI]             Mean [95% CI]          Mean [95% CI]          Mean [95% CI]
+                                                             SICAPv2           Benign             884       1.000 [1.000, 1.000]       0.998 [0.996, 0.999]     0.994 [0.989, 1.000]      0.999 [0.997, 1.000]   0.997 [0.994, 0.999]   0.995 [0.990, 0.998]
+                                                                               Malignant          1534      1.000 [1.000, 1.000]       0.998 [0.996, 0.999]     0.999 [0.998, 1.000]      0.997 [0.994, 0.999]   0.998 [0.996, 0.999]   0.995 [0.990, 0.998]
+                                                             TMAZ              Benign             139       0.999 [0.998, 1.000]       0.988 [0.978, 0.995]     0.971 [0.939, 0.993]      0.964 [0.930, 0.992]   0.967 [0.944, 0.986]   0.960 [0.933, 0.983]
+                                                                               Malignant          608       0.999 [0.998, 1.000]       0.988 [0.980, 0.995]     0.992 [0.984, 0.998]      0.993 [0.987, 0.998]   0.993 [0.988, 0.997]   0.960 [0.931, 0.983]
+                                                             AGGC              Benign             449       0.990 [0.986, 0.994]       0.967 [0.960, 0.975]     0.912 [0.886, 0.937]      0.931 [0.905, 0.953]   0.922 [0.902, 0.939]   0.901 [0.878, 0.922]
+                                                                               Malignant          1697      0.990 [0.986, 0.994]       0.967 [0.960, 0.974]     0.982 [0.975, 0.988]      0.977 [0.969, 0.983]   0.979 [0.974, 0.984]   0.901 [0.876, 0.922]
+                                                             GC2019            Benign             258       0.992 [0.988, 0.995]       0.976 [0.970, 0.982]     0.891 [0.852, 0.927]      0.888 [0.849, 0.925]   0.889 [0.861, 0.916]   0.876 [0.844, 0.907]
+                                                                               Malignant          2124      0.992 [0.988, 0.995]       0.976 [0.970, 0.982]     0.986 [0.981, 0.991]      0.987 [0.982, 0.992]   0.987 [0.983, 0.990]   0.876 [0.843, 0.908]
+                                                             n Number of patches, AUROC Area Under Receiver Operating Characteristic, CI Conﬁdence Internal, κ quadratic weighted Cohen’s Kappa Score.
+
+
+
+
+Prostate Cancer and Prostatic Diseases (2025) 28:918 – 926
+                                                             Table 3.   Performance of multi-class classiﬁer on unseen testing sets.
+                                                             Database           Class       n            AUROC                     Accuracy                   Precision                  Recall                  F1-score               κ
+                                                                                                         Mean [95% CI]             Mean [95% CI]              Mean [95% CI]              Mean [95% CI]           Mean [95% CI]          Mean [95% CI]
+                                                             SICAPv2            GP3         445          0.984 [0.979, 0.989]      0.940 [0.928, 0.951]       0.891 [0.862, 0.919]       0.897 [0.875, 0.918]    0.876 [0.852, 0.898]   0.888 [0.866, 0.909]
+                                                                                GP4         899          0.978 [0.972, 0.984]      0.922 [0.907, 0.935]       0.934 [0.918, 0.950]       0.932 [0.916, 0.949]    0.933 [0.921, 0.945]   0.888 [0.867, 0.909]
+                                                                                                                                                                                                                                                                     A.K. Chaurasia et al.
+
+
+
+
+                                                                                GP5         190          0.994 [0.990, 0.998]      0.978 [0.970, 0.985]       0.919 [0.878, 0.956]       0.900 [0.856, 0.941]    0.909 [0.877, 0.937]   0.889 [0.867, 0.909]
+                                                             TMAZ               GP3         292          0.943 [0.924, 0.959]      0.855 [0.827, 0.883]       0.825 [0.781, 0.866]       0.887 [0.850, 0.921]    0.855 [0.824, 0.883]   0.806 [0.763, 0.846]
+                                                                                GP4         208          0.905 [0.880, 0.927]      0.824 [0.794, 0.854]       0.756 [0.695, 0.814]       0.716 [0.652, 0.776]    0.736 [0.686, 0.783]   0.807 [0.764, 0.846]
+                                                                                GP5         108          0.987 [0.980, 0.993]      0.949 [0.933, 0.966]       0.897 [0.830, 0.954]       0.805 [0.729, 0.877]    0.848 [0.793, 0.898]   0.806 [0.765, 0.845]
+                                                             AGGC               GP3         656          0.958 [0.949, 0.967]      0.897 [0.882, 0.910]       0.854 [0.826, 0.880]       0.884 [0.858, 0.909]    0.869 [0.850, 0.888]   0.799 [0.772, 0.827]
+                                                                                GP4         982          0.948 [0.937, 0.957]      0.881 [0.865, 0.897]       0.905 [0.885, 0.923]       0.888 [0.868, 0.907]    0.896 [0.881, 0.910]   0.800 [0.772, 0.827]
+                                                                                GP5         59           0.985 [0.973, 0.995]      0.984 [0.978, 0.990]       0.796 [0.685, 0.900]       0.728 [0.611, 0.838]    0.759 [0.661, 0.842]   0.799 [0.772, 0.825]
+                                                             GC2019             GP3         823          0.957 [0.949, 0.964]      0.886 [0.873, 0.899]       0.848 [0.822, 0.871]       0.860 [0.836, 0.883]    0.854 [0.835, 0.871]   0.774 [0.746, 0.800]
+                                                                                GP4         1269         0.954 [0.945, 0.962]      0.881 [0.867, 0.895]       0.903 [0.886, 0.919]       0.897 [0.880, 0.913]    0.900 [0.888, 0.912]   0.774 [0.746, 0.801]
+                                                                                GP5         32           0.997 [0.993, 0.999]      0.995 [0.992, 0.998]       0.862 [0.724, 0.968]       0.781 [0.630, 0.920]    0.818 [0.704, 0.915]   0.774 [0.746, 0.800]
+                                                             n Number of patches, AUROC Area Under Receiver Operating Characteristic, CI Conﬁdence Interval, κ quadratic weighted Cohen’s Kappa Score.
+                                                                                                                                                                                                                                                               921
+                                                         A.K. Chaurasia et al.
+922
+      with an accuracy of 0.897 (0.888, 0.906) and a κ score of 0.841 (0.827,    features. This high degree of alignment with expert annotations
+      0.856). For GP5 (n = 314), the AUROC obtained 0.994 (0.989, 0.997),        conﬁrms the robustness and clinical relevance of the model’s
+      with an accuracy of 0.983 (0.980, 0.987) and a κ score of 0.841 (0.826,    attention mechanisms, thereby enhancing its potential utility in
+      0.855) with a 95% of CI for all the metrics. The prediction errors from    prostate cancer diagnosis and grading in digital pathology.
+      the multi-class classiﬁer are illustrated in Fig. S5. The model also
+      ensured high performance across all the unseen testing sets from           Models versus pathologist
+      different datasets provided in Table 3.                                    Duplicate patches were assessed for consistency, resulting in a κ of
+                                                                                 0.802, indicating excellent agreement and consistency in the
+      Interpreting attention maps                                                pathologist’s grading, illustrated in Fig. S8. The models’ perfor-
+      In binary classiﬁcation tasks, attention maps consistently focused on      mance revealed substantial agreement (Tabel S1), particularly in
+      regions with relevant histological structures using all the attention      identifying benign and higher-grade patterns, underscoring the
+      heads (Fig. S6), such as glandular formations and cellular abnorm-         models’ potential as a reliable diagnostic tool for assisting
+      alities, which are crucial for distinguishing between benign and           pathologists in digital histopathology. Figure S9 displays the
+      malignant samples. The attention maps generated from all the               AUC curve obtained for benign and malignant classes.
+      attention heads of the multi-class classiﬁer further demonstrated the
+      model’s precision in identifying speciﬁc histological features             External validation
+      characteristic of GPs, reﬂected in Fig. S7. The attention maps             Our models were utilised to determine combined GPs and ISUP
+      correctly highlight regions containing these small, well-deﬁned            grades from WSIs on the PANDA, NADT-Prostate, and PROSTATE-
+      glands (GP3), poorly formed glands or cribriform patterns in GP4,          MRI datasets. The models achieved a κ score of 0.593 (0.577, 0.608)
+      and regions lacking glandular structure indicative of high-grade           for combined GPs and 0.587 (0.573, 0.601) for ISUP grade groups
+      cancer (GP5). These visualisations validate the model’s capability to      on the PANDA set. On the NADT-Prostate dataset, the models
+      differentiate between various GPs accurately, ensuring its predictions     obtained κ scores of 0.618 (0.547, 0.683) for combined GPs and
+      are reliable and consistent with trained pathologists’ observations.       0.620(0.551, 0.686) for ISUP grade groups, demonstrating their
+      Figures 1 and 2 illustrate these attention maps from combined              generalisability. Additionally, we validated our models on the
+      attention heads, highlighting their coherence with pathological            PROSTAE-MRI dataset, an image with multiple annotated tissue
+
+
+
+
+      Fig. 1 Shows patches and corresponding attention maps for both benign and malignant cases. Three randomly predicted patches from
+      each class are shown, with actual and predicted labels and the model’s prediction conﬁdence for each testing dataset.
+
+
+                                                                                              Prostate Cancer and Prostatic Diseases (2025) 28:918 – 926
+                                                                        A.K. Chaurasia et al.
+                                                                                                                                                 923
+
+
+
+
+Fig. 2 Visualisation of attention maps for Gleason patterns 3, 4, and 5. Two randomly selected patches from each class display actual and
+predicted labels with the model’s conﬁdence for each testing dataset.
+
+spots, highlighting the models’ multi-modal diagnostic capabil-         opinions, identifying regions of interest, reducing diagnostic
+ities. The models can directly focus on the WSIs to identify the        errors, and improving clinical decisions.
+benign and cancerous regions within a slide or histopathologic             The availability of publicly accessible annotated datasets for
+images, as illustrated in Fig. 3. This feature enhances the             prostate cancer at the patch level is limited. However, we have
+interpretability and usability of the models’ outputs, assisting        extracted four classes of patches from segmentation and mask
+pathologists in identifying and verifying cancerous regions within      annotations data, as detailed in Table 1. Our approach involved a
+the slides. These combined results emphasise the clinical               two-stage classiﬁcation process; ﬁrst, we developed a model to
+applicability of the models for diagnosing and grading prostate         distinguish between benign and malignant tissues, and then a
+cancer, making it a reliable tool in digital histopathology.            second model to assess the aggressiveness of cancer. Our multi-
+                                                                        resolution binary classiﬁer for distinguishing patients with and
+                                                                        without cancer was evaluated on four different datasets, achieving
+DISCUSSION                                                              accuracy from 0.976 to 0.998 and κ scores ranging from 0.876 to
+Automated Gleason grading remains a challenge in digital                0.995 on testing sets. This performance surpasses several existing
+pathology due to the variability in tissue morphology, staining         studies: Arvaniti et al. achieved κ values of 0.67 and 0.55 on
+techniques, imbalanced representation of different GPs, and             validation and testing sets using supervised learning with small
+variation in slide scanners across centres. In this study, we sought    TMA datasets [15], Silva-Rodriguez et al. utilised supervised learning
+to overcome these issues by integrating multiple publicly available     on 160 WSIs and achieved a κ of 0.77 [36], in their 2021 study, they
+datasets and an advanced ViT architecture using DINOv2 self-            employed multiple instance learning, reaching 0.83 with pixel-level
+supervised learning with registers [10], addressing many limita-        annotations [37]; Müller et al. demonstrated high accuracy in
+tions in traditional deep learning-based models [13, 34, 35]. Our       differentiating between benign and malignant tumours, achieving
+models show optimal accuracy in distinguishing benign and               an accuracy of 0.96 [38]. These comparisons underscore our model’s
+malignant tissue at the patch level, indicating their potential         superior accuracy and consistency, highlighting the potential of
+effectiveness in clinical settings to aid pathologists in diagnosing    advanced AI techniques, such as ViT-based self-supervised learning
+prostate cancer and grading GPs. These models can be an                 using DINOv2, to support pathologists with robust and reliable
+effective diagnostic tool, assisting pathologists with their clinical   cancer screening tools in digital histopathology workﬂows.
+
+
+Prostate Cancer and Prostatic Diseases (2025) 28:918 – 926
+                                                     A.K. Chaurasia et al.
+924
+
+
+
+
+      Fig. 3 Gleason grading at the slide level. The developed models detected and highlighted Gleason patterns (3, 4, and 5) and established
+      ISUP grade groups from diverse histology images across three external datasets (PANDA, NADT-Prostate, and PROSTATE-MRI).
+
+         Our multi-class GP classiﬁer was evaluated on unseen 20% of            Attention maps generated by both models effectively high-
+      total data from each dataset, achieving an overall κ score of          lighted clinical features associated with benign and various GP
+      0.841. This performance surpasses the best result of 0.826             morphologies. However, some variability was observed, despite
+       ± 0.014 reported in a recent study using DenseNet121, which           employing advanced ViT models and utilising the DINOv2
+      utilised 80 whole-slide images annotated by ﬁve pathologists           registration. This noise was primarily attributed to the focus on
+      [12]. Additionally, our model demonstrated higher consistency          background artifacts, reﬂexes, and dispersed tissue, which could
+      compared to the signiﬁcant inter-observer variability among the        obscure the critical clinical features and reduce the accuracy of our
+      pathologists (κ = 0.695) [12]. While the ISUP Prostate Test B          models. Further reﬁning these attention maps and minimising
+      e-learning module improved inter-rater reliability from 0.70 to        such noise are essential to improving the robustness and reliability
+      0.74 (p = 0.01) among 42 pathologists [39], our model’s higher κ       of our AI-driven diagnostic tools.
+      score indicates better consistency and accuracy. Our results              We utilised three external datasets from radical prostatectomy
+      underscore the potential of ViT-based self-supervised learning         and needle biopsy specimens to evaluate the performance of our
+      using DINOv2 to enhance the accuracy and reliability of prostate       models in determining combined GPs and ISUP grades. The
+      cancer diagnosis and grading, supporting pathologists with             models demonstrated reasonable accuracy and consistency across
+      consistent and robust cancer screening tools in the digital            these diverse data types. Speciﬁcally, for WSIs, the models
+      histopathology workﬂow.                                                effectively identiﬁed and highlighted the four classes, accurately
+
+
+                                                                                           Prostate Cancer and Prostatic Diseases (2025) 28:918 – 926
+                                                                                        A.K. Chaurasia et al.
+                                                                                                                                                                                   925
+assigning combined GPs and corresponding ISUP grades. Addi-                              6. Dosovitskiy A, Beyer L, Kolesnikov A, Weissenborn D, Zhai X, Unterthiner T, et al.
+tionally, the visualisations of pathology slides allowed for a                              An image is worth 16x16 words: transformers for image recognition at scale.
+qualitative assessment of the model’s performance, showing a                                International Conference on Learning Representations (ICLR); 2021. Available
+strong correlation between the predicted grades and the                                     from: https://arxiv.org/abs/2010.11929
+                                                                                         7. Sriwastawa A, Arul Jothi JA. Vision transformer and its variants for image classi-
+pathologist’s labels. This comprehensive evaluation underscores
+                                                                                            ﬁcation in digital breast cancer histopathology: a comparative study. Multimed
+our approach’s robustness and clinical applicability, providing a                           Tools Appl. 2023;83:39731–53.
+reliable automated solution for prostate cancer grading that aligns                      8. Xu H, Xu Q, Cong F, Kang J, Han C, Liu Z, et al. Vision Transformers for Compu-
+with established clinical guidelines [29, 30]. Deploying these                              tational Histopathology. IEEE Rev Biomed Eng. 2024;17. Available from: https://
+models can signiﬁcantly reduce the time required to analyse WSIs,                           pubmed.ncbi.nlm.nih.gov/37478035/
+thereby boosting the efﬁciency of pathology labs and streamlining                        9. Vaswani A, Shazeer N, Parmar N, Uszkoreit J, Jones L, Gomez AN, et al. Attention Is
+the workﬂow. In high-workload scenarios, these models can be                                All You Need. In: Proceedings of the 31st Conference on Neural Information Pro-
+invaluable tools to prioritise cases, ensuring timely diagnosis and                         cessing Systems (NeurIPS); 2017. Available from: https://proceedings.neurips.cc/
+prognosis, especially for combined patterns 3 + 4 or 4 + 3 [40].                            paper/2017/ﬁle/3f5ee243547dee91fbd053c1c4a845aa-Paper.pdf
+                                                                                        10. Darcet T, Oquab M, Mairal J, Bojanowski P. Vision Transformers Need Registers. In:
+   Our AI-driven system for diagnosing and grading prostate cancer
+                                                                                            Proceedings of the International Conference on Learning Representations (ICLR);
+demonstrates robust performance across diverse histological images.                         2024. Available from: https://openreview.net/forum?id=2dnO3LLiJ1
+While our current ﬁndings focus primarily on standard H&E-stained                       11. Rabilloud N, Allaume P, Acosta O, De Crevoisier R, Bourgade R, Loussouarn D,
+digitalised samples, its potential utility may extend to time critical                      et al. Deep learning methodologies applied to digital pathology in prostate
+clinical scenarios such as intraoperative consultations using frozen                        cancer: a systematic review. Diagnostics [Internet]. 2023 [cited 2024 Jun 1];13.
+sections. In these required environments, quick yet reliable diagnostic                     Available from: https://pubmed.ncbi.nlm.nih.gov/37627935/
+information could streamline surgical or therapeutic decisions. Our                     12. Marrón-Esquivel JM, Duran-Lopez L, Linares-Barranco A, Dominguez-Morales JP.
+models can efﬁciently process digital histological images,                                  A comparative study of the inter-observer variability on Gleason grading against
+thereby shortening the time between specimen collection and                                 Deep Learning-based approaches for prostate cancer. Comput Biol Med.
+                                                                                            2023;159:106856.
+histological reporting. However, frozen-section slides often
+                                                                                        13. Morozov A, Taratkin M, Bazarkin A, Rivas JG, Puliatti S, Checcucci E, et al. A
+exhibit reduced image quality because of artifacts and the                                  systematic review and meta-analysis of artiﬁcial intelligence diagnostic accuracy
+time-sensitive nature of their preparation [41], requiring                                  in prostate cancer histology identiﬁcation and grading. Prostate Cancer Prostatic
+targeted model training and domain adaptation to ensure                                     Dis. 2023 [cited 2024 Jun 4];26. Available from: https://pubmed.ncbi.nlm.nih.gov/
+diagnostic precision. Future studies should focus on developing                             37185992/
+and validating workﬂows that integrate high-speed slide                                 14. Nagpal K, Foote D, Liu Y, Chen PHC, Wulczyn E, Tan F, et al. Development and
+scanning, real-time inference, and streamlined reporting.                                   validation of a deep learning algorithm for improving Gleason scoring of prostate
+   In conclusion, self-supervised ViT-based models with registers can                       cancer. NPJ Digital Med. 2019 [cited 2024 Jun 1];2. Available from: https://
+potentially improve prostate cancer diagnosis using histopathology                          www.ncbi.nlm.nih.gov/pmc/articles/PMC6555810/
+                                                                                        15. Arvaniti E, Fricker KS, Moret M, Rupp N, Hermanns T, Fankhauser C, et al. Auto-
+images. Our models show strong performance in distinguishing
+                                                                                            mated Gleason grading of prostate cancer tissue microarrays via deep learning.
+between benign and malignant tissues, also identifying tissues with                         Sci Rep. 2018 [cited 2024 Jun 1];8. Available from: https://www.ncbi.nlm.nih.gov/
+GP3, GP4, and GP5, which indicate the aggressiveness of the cancer.                         pmc/articles/PMC6089889/
+The high alignment of attention maps with expert-conﬁrmed                               16. Bulten W, Pinckaers H, van Boven H, Vink R, de Bel T, van Ginneken B, et al.
+pathological features in a clinical context, along with external                            Automated deep-learning system for Gleason grading of prostate cancer using
+validation, has demonstrated the robustness and generalisability of                         biopsies: a diagnostic study. Lancet Oncol. 2020 [cited 2024 Jun 1];21. Available
+the models across various datasets.                                                         from: https://pubmed.ncbi.nlm.nih.gov/31926805/
+                                                                                        17. Lucas M, Jansen I, Dilara Savci-Heijink C, Meijer SL, de Boer OJ. et al. Deep
+                                                                                            learning for automatic Gleason pattern classiﬁcation for grade group determi-
+                                                                                            nation of prostate biopsies. Virchows Arch. 2019;475:77–83.
+DATA AVAILABILITY
+                                                                                        18. Egevad L, Swanberg D, Delahunt B, Ström P, Kartasalo K, Olsson H, et al. Iden-
+The datasets utilised in this study are publicly available and de-identiﬁed. We
+                                                                                            tiﬁcation of areas of grading difﬁculties in prostate cancer and comparison with
+accessed the data in accordance with the terms of use speciﬁed by the database.
+                                                                                            artiﬁcial intelligence assisted grading. Virchows Arch. 2020 [cited 2024 Jun 1];477.
+Links to the datasets are provided below:
+                                                                                            Available from: https://pubmed.ncbi.nlm.nih.gov/32542445/
+1. https://data.mendeley.com/datasets/9xxm58dvs3/1
+                                                                                        19. Nagpal K, Foote D, Tan F, Liu Y, Chen PHC, Steiner DF, et al. Development and
+2. https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/OCYCMP
+                                                                                            Validation of a Deep Learning Algorithm for Gleason Grading of Prostate Cancer
+3. https://zenodo.org/records/6460100
+                                                                                            From Biopsy Specimens. JAMA Oncol. 2020;6:1372–80. https://doi.org/10.1001/
+4. https://gleason2019.grand-challenge.org/
+                                                                                            jamaoncol.2020.2485
+5. https://zenodo.org/records/5971764
+                                                                                        20. Nishio M, Matsuo H, Kurata Y, Sugiyama O, Fujimoto K. Label distribution learning
+6. https://panda.grand-challenge.org/
+                                                                                            for automatic cancer grading of histopathological images of prostate cancer.
+7. https://www.cancerimagingarchive.net/collection/nadt-prostate/
+                                                                                            Cancers. 2023 [cited 2024 Jun 1];15. Available from: https://
+8. https://www.cancerimagingarchive.net/collection/prostate-mri/
+                                                                                            www.ncbi.nlm.nih.gov/pmc/articles/PMC10000939/
+                                                                                        21. Xiang J, Wang X, Wang X, Zhang J, Yang S, Yang W, et al. Automatic diagnosis
+                                                                                            and grading of Prostate Cancer with weakly supervised learning on whole slide
+REFERENCES                                                                                  images. Comput Biol Med. 2023 [cited 2024 Jun 1];152. Available from: https://
+ 1. Bray F, Laversanne M, Sung H, Ferlay J, Siegel RL, Soerjomataram I, et al. Global       pubmed.ncbi.nlm.nih.gov/36481762/
+    cancer statistics 2022: GLOBOCAN estimates of incidence and mortality world-        22. DINOv2: Learning Robust Visual Features without Supervision [Internet]. [cited
+    wide for 36 cancers in 185 countries. CA Cancer J Clin. 2024;74:229–63.                 2024 Jul 5]. Available from: https://arxiv.org/html/2304.07193v2
+ 2. Siegel RL, Miller KD, Jemal A. Cancer statistics, 2020. CA Cancer J Clin.           23. van Leenders GJLH, van der Kwast TH, Grignon DJ, Evans AJ, Kristiansen G,
+    2020;70:7–30.                                                                           Kweldam CF, et al. The 2019 International Society of Urological Pathology (ISUP)
+ 3. Epstein JI, Egevad L, Amin MB, Delahunt B, Srigley JR, Humphrey PA. The 2014            Consensus Conference on Grading of Prostatic Carcinoma. Am J Surg Pathol.
+    International Society of Urological Pathology (ISUP) Consensus Conference on            2020;44:e87.
+    Gleason Grading of Prostatic Carcinoma: deﬁnition of grading patterns and           24. Chen Y, Zee J, Smith A, Jayapandian C, Hodgin J, Howell D, et al. Assessment of a
+    proposal for a new grading system. Am J Surg Pathol. 2016;40:244–52.                    computerized quantitative quality control tool for whole slide images of kidney
+ 4. Computational pathology: Challenges and promises for tissue analysis. Comput            biopsies. J Pathol. 2021 [cited 2024 Jun 4];253. Available from: https://
+    Med Imaging Graph. 2011;35:515–30. Available from: https://doi.org/10.1016/             pubmed.ncbi.nlm.nih.gov/33197281/
+    j.compmedimag.2011.02.006                                                           25. Macenko M, Niethammer M, Marron JS, Borland D, Woosley JT, Guan X, et al. A
+ 5. Atabansi CC, Nie J, Liu H, Song Q, Yan L, Zhou X. A survey of transformer               method for normalizing histology slides for quantitative analysis. [cited 2024 Jul
+    applications for histopathological image analysis: new developments and future          12]. Available from: https://ieeexplore.ieee.org/document/5193250
+    directions. Biomed Eng Online. 2023;22:1–38.                                        26. https://staintools.readthedocs.io/en/latest/index.html
+
+
+
+Prostate Cancer and Prostatic Diseases (2025) 28:918 – 926
+                                                                        A.K. Chaurasia et al.
+926
+      27. Fast.ai—Making Neural Nets Uncool Again. Fast.ai, https://www.fast.ai/                    conducted the analysis of results, and prepared the manuscript. HCH reviewed all the
+      28. Oquab M, Darcet T, Moutakanni T, Vo HV, Szafraniec M, Khalidov V, et al. DINOv2:          data used in this study and interpreted the results. PWT critically examined the
+          Learning Robust Visual Features without Supervision. Transactions on Machine              manuscript, interpreted the classiﬁcation metrics, and contributed to its revisions.
+          Learning Research (TMLR); 2024. Available from: https://arxiv.org/abs/2304.07193          AWH guided the overall study design, reviewed the clinical relevance and validation
+      29. Varma M, Shah RB, Williamson SR, Berney DM. 2019 Gleason grading recom-                   protocols, interpreted the ﬁndings, and provided constructive feedback on the
+          mendations from ISUP and GUPS: broadly concordant but with signiﬁcant dif-                manuscript.
+          ferences. Virchows Arch. 2021;478:813–5.
+      30. Gordetsky J, Epstein J. Grading of prostatic adenocarcinoma: current state and
+          prognostic implications. Diagn Pathol. 2016 [cited 2024 Jul 18];11:1–8. Available from:   FUNDING
+          https://diagnosticpathology.biomedcentral.com/articles/10.1186/s13000-016-0478-2          Open Access funding enabled and organized by CAUL and its Member Institutions.
+      31. Nectar Dashboard. Login - Nectar Dashboard. [Internet]. Available from: https://
+          dashboard.rc.nectar.org.au/dashboard_home/ (accessed 15 July 2024).
+      32. Python.org. Welcome to Python.org. [Internet]. Available from: https://
+          www.python.org/ (accessed 15 July 2024).                                                  COMPETING INTERESTS
+      33. PyTorch. PyTorch. [Internet]. Available from: https://pytorch.org/ (accessed 15           AKC, PWT, and AWH are cofounders of Pandani Solutions Pty Ltd, which is developing
+          July 2024).                                                                               automated AI-based histopathology assessments.
+      34. Balaha HM, Shaban AO, El-Gendy EM, Saafan MM. Prostate cancer grading fra-
+          mework based on deep transfer learning and Aquila optimizer. Neural Comput
+          Appl. 2024;36:7877–902.                                                                   ETHICS APPROVAL
+      35. Marletta S, Eccher A, Martelli FM, Santonicco N, Girolami I, Scarpa A, et al. Artiﬁcial   This study analysed publicly accessible datasets. Ethical approval and informed
+          intelligence-based algorithms for the diagnosis of prostate cancer: a systematic          consent were waived, as all information in the datasets was completely de-identiﬁed
+          review. Am J Clin Pathol. 2024 [cited 2024 Jul 22];161. Available from: https://          and did not involve direct interaction with human participants.
+          pubmed.ncbi.nlm.nih.gov/38381582/
+      36. Going deeper through the Gleason scoring scale: an automatic end-to-end sys-
+          tem for histology prostate grading and cribriform pattern detection. Comput               ADDITIONAL INFORMATION
+          Methods Programs Biomed. 2020 [cited 2024 May 23];195:105637. Available                   Supplementary information The online version contains supplementary material
+          from: https://doi.org/10.1016/j.cmpb.2020.105637                                          available at https://doi.org/10.1038/s41391-025-00957-w.
+      37. Silva-Rodríguez J, Colomer A, Dolz J, Naranjo V. Self-Learning for weakly super-
+          vised gleason grading of local patterns [Internet]. [cited 2024 Jul 10]. Available        Correspondence and requests for materials should be addressed to
+          from: https://ieeexplore.ieee.org/document/9361085                                        Abadh K. Chaurasia.
+      38. Müller D, Meyer P, Rentschler L, Manz R, Bäcker J, Cramer S, et al. DeepGleason: a
+          system for automated gleason grading of prostate cancer using deep neural net-            Reprints and permission information is available at http://www.nature.com/
+          works. 2024 [cited 2024 Jul 17]. Available from: http://arxiv.org/abs/2403.16678          reprints
+      39. Flach RN, Egevad L, Eklund M, van der Kwast TH, Delahunt B, Samaratunga H,
+          et al. Use of the ISUP e-learning module improves interrater reliability in prostate      Publisher’s note Springer Nature remains neutral with regard to jurisdictional claims
+          cancer grading. J Clin Pathol. 2023 Dec 14 [cited 2024 Jul 17];77(1). Available           in published maps and institutional afﬁliations.
+          from: https://pubmed.ncbi.nlm.nih.gov/36328436/
+      40. Chan TY, Partin AW, Walsh PC, Epstein JI. Prognostic signiﬁcance of Gleason score 3+
+          4 versus Gleason score 4+ 3 tumor at radical prostatectomy. Urology. 2000;56:823–7.
+                                                                                                                       Open Access This article is licensed under a Creative Commons
+      41. Jaafar H. Intra-operative frozen section consultation: concepts, applications and
+                                                                                                                       Attribution 4.0 International License, which permits use, sharing,
+          limitations. Malaysian J Med Sci. 2006 [cited 2025 Jan 21];13. Available from:
+                                                                                                    adaptation, distribution and reproduction in any medium or format, as long as you give
+          https://pubmed.ncbi.nlm.nih.gov/22589584/
+                                                                                                    appropriate credit to the original author(s) and the source, provide a link to the Creative
+                                                                                                    Commons licence, and indicate if changes were made. The images or other third party
+                                                                                                    material in this article are included in the article’s Creative Commons licence, unless
+      ACKNOWLEDGEMENTS                                                                              indicated otherwise in a credit line to the material. If material is not included in the
+      This work was supported by an Australian National Health and Medical Research                 article’s Creative Commons licence and your intended use is not permitted by statutory
+      Council Leadership Award (A.W.H.).                                                            regulation or exceeds the permitted use, you will need to obtain permission directly
+                                                                                                    from the copyright holder. To view a copy of this licence, visit http://
+                                                                                                    creativecommons.org/licenses/by/4.0/.
+      AUTHOR CONTRIBUTIONS
+      The study was designed by AKC, who also selected and implemented the self-
+      supervised vision transformer (ViT) architecture, trained and validated the models,           © The Author(s) 2025
+
+
+
+
+                                                                                                                      Prostate Cancer and Prostatic Diseases (2025) 28:918 – 926
+

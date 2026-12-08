@@ -1,0 +1,89 @@
+{
+  "spearman_df_qwk": -0.6761538461538462,
+  "spearman_df_qwk_p": 0.0002070475207811895,
+  "n_val": 1182,
+  "n_test": 1061,
+  "unanimous_wrong": 33,
+  "unanimous_right": 279,
+  "disputadas": 870,
+  "oracle_acc": 0.9720812182741116,
+  "best_ind_val_acc": 0.748730964467005,
+  "err_rate_by_grade": {
+    "0": 0.11331412103746398,
+    "1": 0.24816326530612248,
+    "2": 0.5552317880794703,
+    "3": 0.5342857142857143,
+    "4": 0.4508527131782946,
+    "5": 0.3266115702479339
+  },
+  "queda_val_teste_media": -0.0241005354373309,
+  "best_ind": {
+    "modelo": "eff-b1",
+    "qwk": 0.8911599642287342,
+    "lo": 0.8668886050021224,
+    "hi": 0.9137242467502524
+  },
+  "best_ens_heur": {
+    "modelo": "top_qwk::stacking_lr",
+    "qwk": 0.8978702504693138,
+    "lo": 0.8713461329086005,
+    "hi": 0.9223166651845416
+  },
+  "best_search": {
+    "modelo": "busca_k8_media::stacking_lr",
+    "qwk": 0.9044293820698088,
+    "lo": 0.8788257700683143,
+    "hi": 0.926346491105728
+  },
+  "custom": {
+    "members": [
+      "densenet-169",
+      "densenet-201",
+      "resnet-50",
+      "eff-b1-resize",
+      "eff-b6"
+    ],
+    "df_medio": 0.19204737732656513,
+    "qwk_medio": 0.8870300338143714,
+    "n_ties": 43
+  },
+  "best_val_committee": {
+    "tag": "busca_k7",
+    "members": [
+      "densenet-201",
+      "eff-b0",
+      "eff-b1-resize",
+      "eff-b2",
+      "eff-b6",
+      "eff-b7",
+      "resnet-101"
+    ],
+    "val_qwk": 0.9220728278160096
+  },
+  "best_test_committee": {
+    "tag": "busca_k8_media",
+    "members": [
+      "densenet-201",
+      "eff-b0",
+      "eff-b1",
+      "eff-b6",
+      "eff-b7",
+      "resnet-101",
+      "resnet-18",
+      "swin-base"
+    ],
+    "tecnica": "stacking_lr",
+    "qwk": 0.9044293820698088,
+    "lo": 0.8788257700683143,
+    "hi": 0.926346491105728
+  },
+  "pareto": [
+    "eff-b0",
+    "eff-b6"
+  ],
+  "nucleo_estavel": [
+    "eff-b0",
+    "eff-b7"
+  ],
+  "queda_val_teste_heuristicas": -0.025502311815986573
+}

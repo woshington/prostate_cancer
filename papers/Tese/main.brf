@@ -1,0 +1,137 @@
+\backcite {neumaier2023biopsia}{{10}{(document)}{Doc-Start}}
+\backcite {ref_siegel2024}{{18}{1}{chapter.1}}
+\backcite {JournalStatistic2024}{{18}{1}{chapter.1}}
+\backcite {ref-epstein2016}{{18}{1}{chapter.1}}
+\backcite {ref-bulten2020}{{18}{1}{chapter.1}}
+\backcite {ref-campanella2019}{{18}{1}{chapter.1}}
+\backcite {ref-campanella2019}{{18}{1}{chapter.1}}
+\backcite {ref-epstein2016}{{18}{1}{chapter.1}}
+\backcite {expert2022review}{{19}{1}{chapter.1}}
+\backcite {ref-campanella2019}{{19}{1}{chapter.1}}
+\backcite {ref-nagpal2019,ref-bulten2020}{{19}{1}{chapter.1}}
+\backcite {ruifrok2001quantification,tellez2019quantifying}{{20}{1}{chapter.1}}
+\backcite {pyramidalcnn}{{23}{2.1}{section.2.1}}
+\backcite {Xiang2023Prostate}{{24}{2.1}{section.2.1}}
+\backcite {bhattacharyya2024efficient}{{24}{2.1}{section.2.1}}
+\backcite {kabir2025automating}{{25}{2.1}{section.2.1}}
+\backcite {kabir2025automating}{{25}{2.1}{section.2.1}}
+\backcite {bhattacharyya2026tsor}{{26}{2.1}{section.2.1}}
+\backcite {bhattacharyya2024efficient}{{26}{2.1}{section.2.1}}
+\backcite {bhattacharyya2026tsor}{{26}{2.1}{section.2.1}}
+\backcite {kabir2025automating}{{26}{2.1}{section.2.1}}
+\backcite {ikromjanov2021vit_prostate}{{27}{2.2}{section.2.2}}
+\backcite {alici2024efficient}{{27}{2.2}{section.2.2}}
+\backcite {kosoko2024xai_prostate}{{27}{2.2}{section.2.2}}
+\backcite {kosoko2024xai_prostate}{{28}{2.2}{section.2.2}}
+\backcite {hossain2025}{{28}{2.2}{section.2.2}}
+\backcite {pyramidalcnn}{{29}{1}{table.caption.14}}
+\backcite {ikromjanov2021vit_prostate}{{29}{1}{table.caption.14}}
+\backcite {Xiang2023Prostate}{{29}{1}{table.caption.14}}
+\backcite {alici2024efficient}{{29}{1}{table.caption.14}}
+\backcite {kosoko2024xai_prostate}{{29}{1}{table.caption.14}}
+\backcite {bhattacharyya2024efficient}{{29}{1}{table.caption.14}}
+\backcite {kabir2025automating}{{29}{1}{table.caption.14}}
+\backcite {hossain2025}{{29}{1}{table.caption.14}}
+\backcite {bhattacharyya2026tsor}{{29}{1}{table.caption.14}}
+\backcite {kabir2025automating,ikromjanov2021vit_prostate}{{29}{2.3}{section.2.3}}
+\backcite {Xiang2023Prostate}{{29}{2.3}{section.2.3}}
+\backcite {bhattacharyya2024efficient}{{29}{2.3}{section.2.3}}
+\backcite {bhattacharyya2026tsor}{{29}{2.3}{section.2.3}}
+\backcite {bhattacharyya2024efficient}{{30}{2.3}{section.2.3}}
+\backcite {bhattacharyya2026tsor}{{30}{2.3}{section.2.3}}
+\backcite {focal_loss_iot,ma2025ordinal}{{30}{2.3}{section.2.3}}
+\backcite {bhattacharyya2024efficient}{{30}{2.3}{section.2.3}}
+\backcite {hossain2025}{{30}{2.3}{section.2.3}}
+\backcite {pyramidalcnn}{{30}{2.3}{section.2.3}}
+\backcite {kabir2025automating}{{30}{2.3}{section.2.3}}
+\backcite {hossain2025}{{30}{2.3}{section.2.3}}
+\backcite {ruifrok2001quantification,macenko2009method,tellez2019quantifying}{{31}{2.3}{section.2.3}}
+\backcite {rebello2021prostate}{{32}{3.1}{section.3.1}}
+\backcite {rebello2021prostate}{{32}{3.1}{section.3.1}}
+\backcite {rawla2019epidemiology}{{32}{3.1}{figure.caption.15}}
+\backcite {bergengren2023update}{{32}{3.1}{figure.caption.15}}
+\backcite {bergengren2023update,perdana2016}{{32}{3.1}{figure.caption.15}}
+\backcite {nci2024prostate}{{33}{1}{figure.caption.15}}
+\backcite {hammerich_anatomy}{{33}{3.1}{table.caption.16}}
+\backcite {crawford2003epidemiology, rawla2019epidemiology}{{33}{3.1}{table.caption.16}}
+\backcite {matlaga2003prostate}{{34}{3.1.1}{subsection.3.1.1}}
+\backcite {matlaga2003prostate}{{34}{3.1.1}{figure.caption.17}}
+\backcite {matlaga2003prostate}{{34}{3.1.1}{figure.caption.17}}
+\backcite {neumaier2023biopsia}{{35}{2}{figure.caption.17}}
+\backcite {ref-epstein2016}{{35}{3.2}{section.3.2}}
+\backcite {chen2016}{{35}{3.2}{section.3.2}}
+\backcite {chen2016}{{36}{3.2}{section.3.2}}
+\backcite {chen2016}{{36}{3.2}{section.3.2}}
+\backcite {chen2016}{{36}{3.2}{section.3.2}}
+\backcite {ref-epstein2016}{{36}{3.2}{section.3.2}}
+\backcite {hossain2025}{{38}{3}{figure.caption.18}}
+\backcite {lecun2015deep}{{39}{3.4}{section.3.4}}
+\backcite {focal_loss_iot}{{40}{3.4.1.1}{subsubsection.3.4.1.1}}
+\backcite {focal_loss_liver}{{40}{3.4.1.1}{equation.3.4.1}}
+\backcite {imbalanced_ordinal_nn}{{40}{3.4.1.2}{subsubsection.3.4.1.2}}
+\backcite {focal_loss_iot,ma2025ordinal}{{41}{3.4.1.2}{equation.3.4.5}}
+\backcite {lecun1998, goodfellow2016deep}{{41}{3.4.2}{subsection.3.4.2}}
+\backcite {esteva2017dermatologist}{{42}{3.4.2}{subsection.3.4.2}}
+\backcite {he2016deep}{{42}{3.4.2.1}{subsubsection.3.4.2.1}}
+\backcite {huang2017densely}{{43}{3.4.2.2}{subsubsection.3.4.2.2}}
+\backcite {ref-tan2019}{{43}{3.4.2.3}{subsubsection.3.4.2.3}}
+\backcite {ref-tan2019}{{44}{4}{figure.caption.19}}
+\backcite {ref-tan2019}{{45}{5}{figure.caption.20}}
+\backcite {ref-tan2019}{{45}{3.4.2.3}{figure.caption.20}}
+\backcite {ref-tan2019}{{46}{6}{figure.caption.21}}
+\backcite {liu2022convnet}{{46}{3.4.2.4}{subsubsection.3.4.2.4}}
+\backcite {vaswani2017attention}{{47}{3.5}{section.3.5}}
+\backcite {dosovitskiy2021image}{{47}{3.5}{section.3.5}}
+\backcite {liu2021swin}{{48}{3.5.1}{subsection.3.5.1}}
+\backcite {yu2020hyper}{{49}{3.6}{section.3.6}}
+\backcite {bergstra2012random}{{49}{3.6.1}{subsection.3.6.1}}
+\backcite {shahriari2015taking}{{49}{3.6.1}{subsection.3.6.1}}
+\backcite {bergstra2011algorithms}{{50}{3.6.2}{subsection.3.6.2}}
+\backcite {akiba2019optuna}{{50}{3.6.3}{subsection.3.6.3}}
+\backcite {tellez2019quantifying,macenko2009method}{{51}{3.7}{section.3.7}}
+\backcite {ruifrok2001quantification}{{51}{3.7.1}{subsection.3.7.1}}
+\backcite {pizer1987adaptive,zuiderveld1994contrast}{{52}{3.7.2}{subsection.3.7.2}}
+\backcite {dietterich2000ensemble,kuncheva2004combining}{{53}{3.8}{section.3.8}}
+\backcite {novotny2025eocc}{{53}{3.8}{section.3.8}}
+\backcite {kuncheva2004combining,wolpert1992stacked}{{53}{3.8}{section.3.8}}
+\backcite {baratloo2015part}{{54}{3.9.1}{subsection.3.9.1}}
+\backcite {Ozkan2016Gleason,cinar2025assessment}{{55}{3.9.2}{equation.3.9.13}}
+\backcite {ref-cohen1968}{{55}{3.9.3}{subsection.3.9.3}}
+\backcite {efron1979bootstrap}{{58}{3.9.6}{subsection.3.9.6}}
+\backcite {ref-panda2020}{{60}{4.1}{section.4.1}}
+\backcite {kabir2025automating}{{61}{4.1}{section.4.1}}
+\backcite {ref-panda2020}{{63}{11}{figure.caption.27}}
+\backcite {shannon1948mathematical}{{67}{4.2.3}{subsection.4.2.3}}
+\backcite {loshchilov2017sgdr}{{72}{4.3.3}{subsection.4.3.3}}
+\backcite {micikevicius2018mixed}{{72}{4.3.3}{subsection.4.3.3}}
+\backcite {akiba2019optuna}{{72}{4.4}{section.4.4}}
+\backcite {bergstra2011algorithms}{{72}{4.4}{section.4.4}}
+\backcite {smith1931cie}{{76}{1}{Item.6}}
+\backcite {ruifrok2001quantification}{{76}{2}{Item.7}}
+\backcite {smith1978color}{{77}{3}{Item.8}}
+\backcite {cie2004colorimetry}{{77}{4}{Item.9}}
+\backcite {pizer1987adaptive, zuiderveld1994contrast}{{77}{5}{Item.10}}
+\backcite {wolpert1992stacked}{{84}{4.8.3.3}{subsubsection.4.8.3.3}}
+\backcite {efron1979bootstrap}{{87}{4.9}{section.4.9}}
+\backcite {kosoko2024xai_prostate}{{88}{4.11}{section.4.11}}
+\backcite {Ozkan2016Gleason}{{90}{5.2}{section.5.2}}
+\backcite {cinar2025assessment}{{90}{5.2}{section.5.2}}
+\backcite {ikromjanov2021vit_prostate, alici2024efficient, kosoko2024xai_prostate}{{106}{5.9}{table.caption.55}}
+\backcite {pyramidalcnn}{{106}{5.9}{table.caption.55}}
+\backcite {Xiang2023Prostate}{{106}{5.9}{table.caption.55}}
+\backcite {kabir2025automating}{{106}{5.9}{table.caption.55}}
+\backcite {bhattacharyya2024efficient}{{106}{5.9}{table.caption.55}}
+\backcite {bhattacharyya2026tsor}{{106}{5.9}{table.caption.55}}
+\backcite {pyramidalcnn}{{107}{\caption@xref {??}{ on input line 766}}{table.caption.55}}
+\backcite {ikromjanov2021vit_prostate}{{107}{\caption@xref {??}{ on input line 766}}{table.caption.55}}
+\backcite {Xiang2023Prostate}{{107}{\caption@xref {??}{ on input line 766}}{table.caption.55}}
+\backcite {alici2024efficient}{{107}{\caption@xref {??}{ on input line 766}}{table.caption.55}}
+\backcite {kosoko2024xai_prostate}{{107}{\caption@xref {??}{ on input line 766}}{table.caption.55}}
+\backcite {bhattacharyya2024efficient}{{107}{\caption@xref {??}{ on input line 766}}{table.caption.55}}
+\backcite {kabir2025automating}{{107}{\caption@xref {??}{ on input line 766}}{table.caption.55}}
+\backcite {bhattacharyya2026tsor}{{107}{\caption@xref {??}{ on input line 766}}{table.caption.55}}
+\backcite {bhattacharyya2024efficient}{{107}{5.9}{table.caption.55}}
+\backcite {bhattacharyya2026tsor}{{107}{5.9}{table.caption.55}}
+\backcite {kabir2025automating}{{107}{5.9}{table.caption.55}}
+\backcite {Xiang2023Prostate}{{107}{5.9}{table.caption.55}}
+\backcite {bhattacharyya2024efficient}{{107}{5.9}{table.caption.55}}

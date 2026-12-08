@@ -1,30 +1,28 @@
 \babel@toc {brazil}{}\relax 
 \babel@toc {brazil}{}\relax 
-\contentsline {figure}{\numberline {1}{\ignorespaces Glândula Prostática}}{35}{figure.caption.15}%
-\contentsline {figure}{\numberline {2}{\ignorespaces Ilustração de biópsia com auxílio de TRUS. Fonte: \cite {neumaier2023biopsia}. }}{37}{figure.caption.17}%
-\contentsline {figure}{\numberline {3}{\ignorespaces Representação esquemática dos padrões arquiteturais do sistema de Gleason e sua correspondência aos grupos prognósticos (Grade Groups). Adaptado de \cite {hossain2025}. }}{40}{figure.caption.18}%
-\contentsline {figure}{\numberline {4}{\ignorespaces Comparação entre diferentes métodos de escalonamento. Adaptado de \cite {ref-tan2019}.}}{46}{figure.caption.19}%
-\contentsline {figure}{\numberline {5}{\ignorespaces Fluxos de decisão em conjuntos de classificadores: (A) especialistas de uma classe, com comparação dos escores; e (B) modelos com diferentes estratégias de treinamento, seguidos por uma regra de combinação.}}{54}{figure.caption.21}%
-\contentsline {figure}{\numberline {6}{\ignorespaces Etapas do Método Proposto}}{61}{figure.caption.23}%
-\contentsline {figure}{\numberline {7}{\ignorespaces Exemplo de um artefato visual presente em uma WSI do conjunto de dados PANDA. À esquerda, apresenta-se a lâmina completa, com a região de interesse destacada em vermelho. À direita, uma visão ampliada da região selecionada revela uma marca de caneta sobre o tecido prostático. Fonte: Elaborado pelo autor. }}{62}{figure.caption.24}%
-\contentsline {figure}{\numberline {8}{\ignorespaces Distribuição de amostras no conjunto de dados PANDA}}{63}{figure.caption.25}%
-\contentsline {figure}{\numberline {9}{\ignorespaces Fluxograma da filtragem de ruído baseada em entropia.}}{66}{figure.caption.26}%
-\contentsline {figure}{\numberline {10}{\ignorespaces Imagem de exemplo do conjunto de dados PANDA evidenciando a vasta área sem tecido.}}{67}{figure.caption.27}%
-\contentsline {figure}{\numberline {11}{\ignorespaces Ilustração da extração de \textit {patches} em diferentes tamanhos: 5$\times $5 (à esquerda), 6$\times $6 (no centro) e 7$\times $7 (à direita).}}{69}{figure.caption.28}%
-\contentsline {figure}{\numberline {12}{\ignorespaces Desempenho com diferentes limiares de remoção de ruído sobre os \textit {hard samples}}}{89}{figure.caption.34}%
-\contentsline {figure}{\numberline {13}{\ignorespaces Imagem identificada como ruído pelo método de filtragem}}{89}{figure.caption.35}%
-\contentsline {figure}{\numberline {14}{\ignorespaces Matrizes de confusão: BCE \textit {versus} perda ordinal}}{90}{figure.caption.36}%
-\contentsline {figure}{\numberline {15}{\ignorespaces Matrizes de confusão normalizadas para modelos treinados com perda ordinal e perda focal ordinal.}}{91}{figure.caption.38}%
-\contentsline {figure}{\numberline {16}{\ignorespaces Distribuição dos hiperparâmetros selecionados pela busca, por família de arquiteturas.}}{96}{figure.caption.46}%
-\contentsline {figure}{\numberline {17}{\ignorespaces Compromisso entre desempenho preditivo e custo computacional entre as famílias avaliadas.}}{97}{figure.caption.48}%
-\contentsline {figure}{\numberline {18}{\ignorespaces Matrizes de confusão normalizadas das melhores arquiteturas de cada família.}}{97}{figure.caption.49}%
-\contentsline {figure}{\numberline {19}{\ignorespaces Exemplo de um mesmo recorte histológico representado nos seis espaços de cores avaliados.}}{97}{figure.caption.51}%
-\contentsline {figure}{\numberline {20}{\ignorespaces Comparação do desempenho entre espaços de cores por família de arquiteturas.}}{98}{figure.caption.52}%
-\contentsline {figure}{\numberline {21}{\ignorespaces Comparação entre a composição justaposta e a composição com sobreposição de 10\%.}}{99}{figure.caption.54}%
-\contentsline {figure}{\numberline {22}{\ignorespaces Comparação entre a composição de referência e a variante com redimensionamento e ampliação da grade.}}{100}{figure.caption.55}%
-\contentsline {figure}{\numberline {23}{\ignorespaces Comparação entre as oito estratégias de combinação avaliadas.}}{103}{figure.caption.61}%
-\contentsline {figure}{\numberline {24}{\ignorespaces Matrizes de confusão do melhor modelo individual e do \textit {ensemble}.}}{103}{figure.caption.62}%
-\contentsline {figure}{\numberline {25}{\ignorespaces Exemplo de WSI classificada incorretamente.}}{108}{figure.caption.64}%
-\contentsline {figure}{\numberline {26}{\ignorespaces Exemplo de WSI com erro adjacente (ISUP 5 classificada como ISUP 4).}}{109}{figure.caption.65}%
-\contentsline {figure}{\numberline {27}{\ignorespaces Exemplo de WSI com predição correta e unânime pelo \textit {ensemble}.}}{110}{figure.caption.66}%
-\contentsline {figure}{\numberline {28}{\ignorespaces Exemplo de WSI com discordância (ISUP 5 Real vs Predições 0, 3 e 5).}}{110}{figure.caption.67}%
+\contentsline {figure}{\numberline {1}{\ignorespaces Glândula Prostática}}{33}{figure.caption.15}%
+\contentsline {figure}{\numberline {2}{\ignorespaces Ilustração de biópsia com auxílio de TRUS. Fonte: \cite {neumaier2023biopsia}. }}{35}{figure.caption.17}%
+\contentsline {figure}{\numberline {3}{\ignorespaces Padrões de Gleason e correspondência aos grupos prognósticos.}}{38}{figure.caption.18}%
+\contentsline {figure}{\numberline {4}{\ignorespaces Estratégias de escalonamento de redes neurais convolucionais.}}{44}{figure.caption.19}%
+\contentsline {figure}{\numberline {5}{\ignorespaces Acurácia Top-1 e FLOPS nas estratégias de escalonamento no ImageNet.}}{45}{figure.caption.20}%
+\contentsline {figure}{\numberline {6}{\ignorespaces Acurácia Top-1 e FLOPS de arquiteturas convolucionais no ImageNet-1K.}}{46}{figure.caption.21}%
+\contentsline {figure}{\numberline {7}{\ignorespaces Fluxos de decisão em conjuntos de classificadores.}}{54}{figure.caption.22}%
+\contentsline {figure}{\numberline {8}{\ignorespaces Fluxo de trabalho do método proposto.}}{60}{figure.caption.24}%
+\contentsline {figure}{\numberline {9}{\ignorespaces Artefato de caneta em uma lâmina do PANDA.}}{61}{figure.caption.25}%
+\contentsline {figure}{\numberline {10}{\ignorespaces Distribuição de amostras no conjunto de dados PANDA}}{62}{figure.caption.26}%
+\contentsline {figure}{\numberline {11}{\ignorespaces Lâminas do PANDA por grau ISUP, com máscaras de anotação sobrepostas.}}{63}{figure.caption.27}%
+\contentsline {figure}{\numberline {12}{\ignorespaces Divisão do conjunto de dados.}}{64}{figure.caption.28}%
+\contentsline {figure}{\numberline {13}{\ignorespaces Imagem de exemplo do conjunto de dados PANDA evidenciando a vasta área sem tecido.}}{64}{figure.caption.29}%
+\contentsline {figure}{\numberline {14}{\ignorespaces Composição da entrada com grades de diferentes dimensões.}}{66}{figure.caption.30}%
+\contentsline {figure}{\numberline {15}{\ignorespaces Exemplos de predições ordinais com baixa e alta entropia.}}{68}{figure.caption.31}%
+\contentsline {figure}{\numberline {16}{\ignorespaces Cálculo da entropia média de uma amostra pelo comitê. Valores ilustrativos.}}{68}{figure.caption.32}%
+\contentsline {figure}{\numberline {17}{\ignorespaces Seleção das \textit {hard samples} e cenários de remoção.}}{69}{figure.caption.33}%
+\contentsline {figure}{\numberline {18}{\ignorespaces Matrizes de confusão dos modelos com BCE e perda ordinal.}}{92}{figure.caption.40}%
+\contentsline {figure}{\numberline {19}{\ignorespaces Matrizes de confusão das melhores arquiteturas por família no teste.}}{97}{figure.caption.45}%
+\contentsline {figure}{\numberline {20}{\ignorespaces Exemplo de recorte histológico nas seis codificações de cor avaliadas.}}{99}{figure.caption.46}%
+\contentsline {figure}{\numberline {21}{\ignorespaces Comparação visual das três composições da imagem de entrada.}}{101}{figure.caption.48}%
+\contentsline {figure}{\numberline {22}{\ignorespaces Matriz de confusão do comitê selecionado}}{105}{figure.caption.53}%
+\contentsline {figure}{\numberline {23}{\ignorespaces Atribuição Grad-CAM relativa à área das regiões do mosaico.}}{112}{figure.caption.59}%
+\contentsline {figure}{\numberline {24}{\ignorespaces Caso 1: mosaico, Grad-CAM dos membros e oclusão do \textit {ensemble}.}}{113}{figure.caption.60}%
+\contentsline {figure}{\numberline {25}{\ignorespaces Caso 3: mosaico, Grad-CAM dos membros e oclusão do \textit {ensemble}.}}{114}{figure.caption.61}%
+\contentsline {figure}{\numberline {26}{\ignorespaces Caso 4: mosaico de entrada, Grad-CAM dos três membros no limiar ISUP $\geq 5$ e oclusão do \textit {ensemble}.}}{114}{figure.caption.62}%

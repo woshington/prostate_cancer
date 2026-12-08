@@ -1,0 +1,33 @@
+Optuna color-space study report — EfficientNet-B1
+========================================================================
+
+Study name        : no-name-5608f9b9-8ecf-4fa7-86d3-07a7997cc687
+Direction         : MAXIMIZE
+Sampler           : GridSampler
+Total trials      : 7
+Epochs per trial  : 6
+Color spaces      : hed, hsv, lab, lab_clahe, xyz, ycbcr, none
+
+Best trial        : #1
+  color_space     : lab
+  val QWK         : 0.8637
+
+All trials:
+ trial  color_space   state        val_qwk  duration_s
+------------------------------------------------------
+     0  none          COMPLETE      0.8566      2185.1
+     1  lab           COMPLETE      0.8637      7143.6
+     2  hsv           COMPLETE      0.8540      8584.8
+     3  lab_clahe     COMPLETE      0.8541      8639.3
+     4  hed           COMPLETE      0.8421      4125.4
+     5  ycbcr         PRUNED        0.7701      1066.9
+     6  xyz           PRUNED        0.8218      3072.5
+
+Summary by color space (completed trials only):
+                    n_trials  mean_qwk  std_qwk  best_qwk
+params_color_space                                       
+lab                        1  0.863704      NaN  0.863704
+none                       1  0.856556      NaN  0.856556
+lab_clahe                  1  0.854077      NaN  0.854077
+hsv                        1  0.853980      NaN  0.853980
+hed                        1  0.842088      NaN  0.842088

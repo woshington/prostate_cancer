@@ -1,0 +1,49 @@
+ConvNeXt-tiny-xyz — colour-space fine-tune
+======================================================================
+
+Hyperparameters (inherited from best backbone):
+  use_ordinal_loss: True
+  lr: 0.00012172847081122418
+  dropout_rate: 0.17046211248738133
+  focal_gamma: 3.406590942262119
+  focal_alpha: 0.15964051494381667
+  unfreeze_blocks: 6
+  weight_decay: 0.00020736445177905034
+  batch_size: 8
+  ordinal_weight: 0.7839152856093508
+  (reference test QWK of source backbone: 0.8694)
+
+Validation-set results (bootstrap 1000, 95% CI):
+  Accuracy              :  67.91% ± 1.08%  [65.82%-70.06%]
+  Balanced Accuracy     :  61.88% ± 1.17%  [59.68%-64.25%]
+  Adjacent Acc (±1)     :  93.66% ± 0.57%  [92.47%-94.68%]
+  QW Kappa              :  0.8730 ± 0.0099  [0.8533-0.8920]
+  Linear Kappa          :  0.7763 ± 0.0092  [0.7579-0.7939]
+  Macro F1              :  0.6191 ± 0.0120  [0.5951-0.6432]
+  Macro Precision       :  0.6238 ± 0.0125  [0.5988-0.6492]
+  Macro Recall          :  0.6188 ± 0.0117  [0.5968-0.6425]
+  MCC                   :  0.5996 ± 0.0131  [0.5738-0.6246]
+  MAE                   :  0.4216 ± 0.0171  [0.3888-0.4562]
+  RMSE                  :  0.8600 ± 0.0330  [0.7940-0.9211]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+      ISUP 0     0.8612    0.8825    0.8717       485
+      ISUP 1     0.7053    0.7728    0.7375       449
+      ISUP 2     0.4795    0.4605    0.4698       228
+      ISUP 3     0.5156    0.4853    0.5000       204
+      ISUP 4     0.5195    0.3883    0.4444       206
+      ISUP 5     0.6620    0.7231    0.6912       195
+
+    accuracy                         0.6791      1767
+   macro avg     0.6238    0.6188    0.6191      1767
+weighted avg     0.6706    0.6791    0.6731      1767
+
+Confusion Matrix:
+[[428  46   7   1   2   1]
+ [ 46 347  45  10   0   1]
+ [  7  79 105  32   3   2]
+ [  5   6  43  99  37  14]
+ [  3  10  18  41  80  54]
+ [  8   4   1   9  32 141]]

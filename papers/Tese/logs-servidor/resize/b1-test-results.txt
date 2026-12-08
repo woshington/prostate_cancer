@@ -1,0 +1,41 @@
+EfficientNet-B1 — TEST SET evaluation
+======================================================================
+
+Fixed hyperparameters used to rebuild the model:
+  use_ordinal_loss: True
+  lr: 0.00010869797004677294
+  dropout_rate: 0.10528859252483509
+  focal_gamma: 3.0235490879690055
+  focal_alpha: 0.1126045253361395
+  unfreeze_blocks: 5
+  weight_decay: 0.0009483004018338738
+  batch_size: 8
+  ordinal_weight: 0.07329726162959471
+  focal_weight: 0.9267027383704053
+  (reference: study best val QWK during original HPO: 0.8660)
+
+Images resized to 75% of original size
+
+TEST  QWK=0.8615  Acc=66.29%  MacroF1=0.5964
+
+Classification Report:
+              precision    recall  f1-score   support
+
+      ISUP 0     0.8333    0.9144    0.8720       432
+      ISUP 1     0.7387    0.7368    0.7378       399
+      ISUP 2     0.5205    0.3800    0.4393       200
+      ISUP 3     0.4156    0.3459    0.3776       185
+      ISUP 4     0.4355    0.5775    0.4966       187
+      ISUP 5     0.6886    0.6250    0.6553       184
+
+    accuracy                         0.6629      1587
+   macro avg     0.6054    0.5966    0.5964      1587
+weighted avg     0.6578    0.6629    0.6567      1587
+
+Confusion Matrix:
+[[395  27   3   6   1   0]
+ [ 52 294  41  10   2   0]
+ [  3  57  76  46  12   6]
+ [  9   9  14  64  74  15]
+ [ 11   8  10  19 108  31]
+ [  4   3   2   9  51 115]]

@@ -1,0 +1,6 @@
+Test Set Results
+==================================================
+EfficientNet-B1 (color_space=lab): QWK=0.8462, Acc=67.77%, F1=0.6226
+--------------------------------------------------
+Ensemble (Mean Logits): QWK=0.8462, Acc=67.77%, F1=0.6226
+Ensemble (Mean Probs):  QWK=0.8462, Acc=67.77%, F1=0.6226

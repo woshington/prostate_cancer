@@ -1,0 +1,41 @@
+ConvNeXt-LARGE + Ordinal Focal Loss (Optuna HPO)
+======================================================================
+
+Best Optuna hyperparameters:
+  use_ordinal_loss: True
+  lr: 3.0400644677722014e-05
+  dropout_rate: 0.10397531142591361
+  focal_gamma: 2.959009480432641
+  focal_alpha: 0.5327775591809591
+  unfreeze_blocks: 4
+  weight_decay: 1.3679014540015272e-06
+  batch_size: 2
+  ordinal_weight: 0.08022729644102494
+  (study best val QWK during HPO: 0.8466)
+
+Validation-set results (bootstrap 1000, 95% CI):
+  Accuracy : 69.61% ± 1.06%  [67.63%-71.70%]
+  QW Kappa : 0.8709 ± 0.0100  [0.8501-0.8887]
+  Macro F1 : 0.6377 ± 0.0120  [0.6141-0.6602]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+      ISUP 0     0.8552    0.9134    0.8833       485
+      ISUP 1     0.7206    0.7929    0.7550       449
+      ISUP 2     0.5152    0.4474    0.4789       228
+      ISUP 3     0.4975    0.4902    0.4938       204
+      ISUP 4     0.5304    0.4660    0.4961       206
+      ISUP 5     0.7600    0.6821    0.7189       195
+
+    accuracy                         0.6961      1767
+   macro avg     0.6465    0.6320    0.6377      1767
+weighted avg     0.6875    0.6961    0.6903      1767
+
+Confusion Matrix:
+[[443  37   3   1   0   1]
+ [ 47 356  34   9   3   0]
+ [  7  80 102  31   5   3]
+ [  7  10  37 100  41   9]
+ [  6  10  16  49  96  29]
+ [  8   1   6  11  36 133]]

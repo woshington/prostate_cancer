@@ -4,18 +4,20 @@
 
 Este capítulo descreve a metodologia desenvolvida para a classificação automática dos graus ISUP em imagens histológicas de biópsias de próstata. O método é organizado como uma campanha experimental em que as decisões de projeto (arquitetura, configuração de treinamento, função de perda, espaço de cores e composição da imagem de entrada) são tratadas como variáveis a serem aferidas, em vez de premissas fixadas de antemão.
 
-A Figura~\ref{fig:propostatese} apresenta uma visão do fluxo de trabalho implementado. O capítulo está organizado da seguinte forma. A Seção~\ref{sec:method_materiais} descreve os materiais utilizados, com foco nas características do \textit{dataset} PANDA. A Seção~\ref{sec:pre} detalha o pré-processamento, abordando a divisão dos dados, a análise de entropia para filtragem de amostras ruidosas e a extração e composição dos \textit{patches}. A Seção~\ref{sec:formulacao} apresenta a reformulação da tarefa como regressão ordinal e a função de perda \textit{Ordinal Focal Loss}, cuja combinação convexa entre o termo focal e o termo ordinal admite, como caso degenerado, a \textit{Focal Loss} pura. A Seção~\ref{sec:familias} descreve as cinco famílias de \textit{backbones} avaliadas (EfficientNet, ConvNeXt, Swin Transformer, ResNet e DenseNet) e o protocolo comum de adaptação de cada arquitetura à tarefa ordinal. A Seção~\ref{sec:hpo-metodo} formaliza o protocolo de otimização de hiperparâmetros conduzido com o \textit{framework} Optuna, aplicado de maneira independente a cada arquitetura sob orçamento idêntico. As Seções~\ref{sec:cores-metodo} e~\ref{sec:composicao-metodo} descrevem os dois estudos de representação da entrada, referentes, respectivamente, ao espaço de cores e à composição da imagem. A Seção~\ref{sec:ensemble} apresenta as estratégias de combinação por \textit{ensemble} e, por fim, a Seção~\ref{sec:protocolo-avaliacao} consolida o protocolo de avaliação adotado.
+A Figura~\ref{fig:propostatese} apresenta uma visão do fluxo de trabalho implementado, e o capítulo segue a mesma sequência. A Seção~\ref{sec:method_materiais} descreve os dados utilizados, com foco nas características do \textit{dataset} PANDA, e a sua divisão. A Seção~\ref{sec:pre} detalha o pré-processamento, abordando a extração e composição dos \textit{patches}, as transformações de aumento de dados e a identificação das amostras difíceis por entropia para filtragem de amostras ruidosas. A Seção~\ref{sec:formulacao} descreve o treinamento e a validação dos modelos: a reformulação da tarefa como regressão ordinal, a função de perda \textit{Ordinal Focal Loss}, cuja combinação convexa entre o termo focal e o termo ordinal admite, como caso degenerado, a \textit{Focal Loss} pura, e o protocolo de treinamento comum a todas as arquiteturas. A Seção~\ref{sec:hpo-metodo} formaliza o protocolo de otimização de hiperparâmetros conduzido com o \textit{framework} Optuna, aplicado de maneira independente a cada arquitetura sob orçamento idêntico. A Seção~\ref{sec:familias} descreve as cinco famílias de \textit{backbones} avaliadas (EfficientNet, ConvNeXt, Swin Transformer, ResNet e DenseNet) e o protocolo comum de adaptação de cada arquitetura à tarefa ordinal. As Seções~\ref{sec:cores-metodo} e~\ref{sec:composicao-metodo} descrevem os dois estudos de representação da entrada, referentes, respectivamente, ao espaço de cores e à composição da imagem. A Seção~\ref{sec:ensemble} apresenta as estratégias de combinação por \textit{ensemble} e, por fim, a Seção~\ref{sec:protocolo-avaliacao} consolida o protocolo de avaliação do resultado, isto é, da classificação do grau ISUP. As Seções~\ref{sec:ablacao-metodo} e~\ref{sec:xai-metodo} estabelecem as análises de ablação e de explicabilidade previstas para complementar a avaliação.
+
+O fluxo da Figura~\ref{fig:propostatese} organiza-se em quatro etapas: (01) dados do PANDA e divisão dos conjuntos; (02) pré-processamento e filtragem por entropia; (03) treinamento ordinal, busca independente de hiperparâmetros por arquitetura, estudos da entrada e combinação por \textit{ensemble}; (04) classificação do grau ISUP e avaliação.
 
 \begin{figure}[H]
-	\caption{Etapas do Método Proposto}
+	\caption{Fluxo de trabalho do método proposto.}
 	\centering
 	\includegraphics[width=1\linewidth]{figuras/proposta_tese}
-	\\ \footnotesize \pendente{atualizar a figura do fluxo do método para refletir as cinco famílias de arquiteturas, a etapa de busca de hiperparâmetros com Optuna e os estudos de espaço de cores e de composição da entrada.}
+	\\ \footnotesize Fonte: Elaborado pelo autor.
 	\label{fig:propostatese}
 \end{figure}
 
 
-\section{Materiais}
+\section{Dados}
 \label{sec:method_materiais}
 
 Neste trabalho, utilizou-se o conjunto de dados PANDA (\textit{Prostate Cancer Grade Assessment}), composto por aproximadamente 10.616 imagens histopatológicas completas de biópsias de próstata \cite{ref-panda2020}.
@@ -28,14 +30,13 @@ Além disso, o conjunto de dados apresenta ruídos inerentes tanto ao processo d
 
 Esses fatores aumentam a complexidade da tarefa de classificação automática e refletem desafios presentes na prática da patologia digital.
 
+Na Figura~\ref{fig:pen_mask}, a lâmina completa aparece à esquerda, com a região de interesse destacada em vermelho. A ampliação à direita mostra uma marca de caneta sobre o tecido prostático.
+
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=0.8\linewidth]{figuras/zoom_region.png}
-	\caption{Exemplo de um artefato visual presente em uma WSI do conjunto de dados PANDA.
-		À esquerda, apresenta-se a lâmina completa, com a região de interesse destacada em vermelho.
-		À direita, uma visão ampliada da região selecionada revela uma marca de caneta sobre o tecido prostático. \\
-		Fonte: Elaborado pelo autor.
-	}
+	\caption{Artefato de caneta em uma lâmina do PANDA.}
+	\fonte{Elaborado pelo autor.}
 	\label{fig:pen_mask}
 \end{figure}
 
@@ -48,95 +49,127 @@ As amostras estão distribuídas de forma desigual entre as seis classes de grad
 	\label{fig:distribuicao-isup}	
 \end{figure}
 
-\section{Pré-processamento}
-\label{sec:pre}
+A Figura~\ref{fig:exemplos-isup} apresenta uma lâmina representativa de cada grau ISUP, com a máscara de segmentação sobreposta ao tecido. A progressão entre os graus pode ser acompanhada pela composição das regiões anotadas. Na lâmina ISUP 0, sem neoplasia, predomina o epitélio benigno. Nos graus ISUP 1 e ISUP 2 surgem regiões de padrão Gleason 3. A partir do ISUP 3, o padrão Gleason 4 passa a predominar. Nos graus mais elevados, as áreas tumorais se mostram mais dispersas e heterogêneas ao longo do fragmento. A figura também ilustra os ruídos discutidos anteriormente: a lâmina ISUP 4 contém marcas de caneta sobre o tecido, e a lâmina ISUP 0 apresenta pixels anotados como Gleason 5 nas bordas do epitélio, incoerentes com o rótulo global da imagem.
 
-O fluxo de pré-processamento foi estruturado em três etapas sequenciais: a divisão dos dados, a filtragem de ruído nos rótulos e a extração e composição dos \textit{patches}.
+Na Figura~\ref{fig:exemplos-isup}, as máscaras do centro Radboud distinguem estroma (cinza), epitélio benigno (azul) e padrões de Gleason 3 (verde), 4 (laranja) e 5 (vermelho), para exemplos dos graus ISUP 0 a 5.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1\textwidth]{figuras/grade_isup_overlay.png}
+	\caption{Lâminas do PANDA por grau ISUP, com máscaras de anotação sobrepostas.}
+	\fonte{Elaborado pelo autor a partir de \cite{ref-panda2020}.}
+	\label{fig:exemplos-isup}
+\end{figure}
 
 \subsection{Divisão dos Dados}
 \label{sub:divisao}
 
-O conjunto de dados foi dividido em treinamento (85\%) e teste (15\%), garantindo independência entre o processo de ajuste e a avaliação final dos modelos. Após essa divisão, o conjunto de treinamento passou a conter 9.024 instâncias, enquanto o conjunto de teste, utilizado na avaliação de todos os modelos deste trabalho, ficou composto por 1.592 instâncias. Essa divisão é anterior a qualquer outra etapa e permanece inalterada ao longo de toda a campanha experimental: nenhuma lâmina do conjunto de teste participa da filtragem por entropia, da busca de hiperparâmetros ou da seleção de pontos de verificação. A subdivisão interna do conjunto de treinamento, utilizada para validação durante a campanha, é detalhada na Seção~\ref{sub:divisao-campanha}.
-
-
-\subsection{Filtragem de Ruído Baseada em Entropia}
-\label{sub:entropia}
-
-Conforme relatado na Seção~\ref{sec:method_materiais}, o conjunto PANDA apresenta ruídos nos rótulos, decorrentes de anotações manuais e de laudos patológicos inconclusivos. Para mitigar o impacto dessas inconsistências no aprendizado, foi aplicada uma estratégia de filtragem baseada na estimativa de incerteza preditiva.
-
-A estratégia parte da premissa de que rótulos inconsistentes se manifestam como discordância sistemática entre modelos treinados de forma independente. Com rotulagem coerente, modelos distintos tendem a convergir para a mesma decisão. Quando o rótulo não é sustentado pela evidência visual, seja por erro de anotação, por um artefato de aquisição que encobre a região diagnóstica ou pela ambiguidade do próprio caso, cada modelo se apoia em regiões diferentes da imagem e as predições divergem. A entropia média das probabilidades preditas por um comitê de modelos estima essa inconsistência a baixo custo, sem anotação em nível de \textit{pixel} e usando apenas o rótulo global já disponível no conjunto de dados.
-
-Alta incerteza preditiva, porém, não equivale a ruído. Um caso pode ser difícil por ser raro, por estar próximo da fronteira entre dois graus adjacentes ou por reunir padrões heterogêneos na mesma lâmina, situações em que o próprio patologista hesita e que têm maior relevância clínica. Remover todas as amostras de alta entropia descartaria informação legítima junto com o ruído. Por isso, a intensidade da filtragem é tratada como um hiperparâmetro definido experimentalmente, conforme os cenários descritos a seguir. A remoção incide apenas sobre o conjunto de treinamento; o conjunto de teste permanece íntegro e mantém os casos difíceis na avaliação.
-
-Inicialmente, considerou-se o conjunto de treinamento correspondente a 85\% das amostras do \textit{dataset} completo. Esse conjunto foi subdividido em duas partes: 80\% das amostras foram utilizadas para treinamento efetivo dos modelos, enquanto os 20\% restantes foram reservados para validação interna. Em seguida, quatro variantes de menor complexidade da família EfficientNet (B0, B1, B2 e B3) foram treinadas de forma independente utilizando essa divisão. Cada modelo foi treinado por 20 épocas, com taxa de aprendizado inicial de $3 \times 10^{-4}$, critério de parada antecipada (\textit{early stopping}) com paciência de 7 épocas, e função de perda baseada em \textit{Binary Cross-Entropy} (BCE).
-
-Após o treinamento, cada modelo foi utilizado para gerar probabilidades preditas para todas as amostras dos conjuntos de treinamento e validação. Essas predições foram posteriormente empregadas para estimar a incerteza e identificar amostras potencialmente ruidosas.
-A incerteza de cada decisão foi quantificada usando a entropia de Shannon \cite{ali2023entropy}, definida para a classe $c$ como:
-
-\begin{equation}
-	H = \frac{1}{C} \sum_{c=1}^{C} -\big[p_c \log(p_c) + (1-p_c)\log(1-p_c)\big],
-\end{equation}
-
-Onde $p_c$ é a probabilidade predita para a classe positiva e $C$ é o número de classes. Valores de $p_c$ próximos de 0 ou 1 indicam baixa entropia (alta confiança), enquanto valores próximos de 0.5 refletem alta incerteza.  
-
-A entropia foi calculada para cada amostra em cada modelo e, em seguida, foi obtida a média das predições das quatro redes. Com base nessa estimativa, foram selecionadas as 10\% amostras com maior entropia média, calculadas exclusivamente sobre o conjunto de treinamento, ou seja, correspondentes a 10\% das amostras pertencentes a esse conjunto (85\% do dataset total), formando um subconjunto denominado \textit{hard samples}.
-
-A partir desse conjunto, avaliou-se o impacto da remoção dessas amostras apenas no conjunto de treinamento, considerando quatro cenários experimentais:
-
-\begin{itemize}
-	\item (i) utilização de todo o conjunto de dados (sem remoção de \textit{hard samples});
-	\item (ii) remoção de 100\% das \textit{hard samples};
-	\item (iii) remoção de 50\% das \textit{hard samples};
-	\item (iv) remoção de 20\% das \textit{hard samples}.
-\end{itemize}
-
-A Figura~\ref{fig:fluxo-entropia} sintetiza o encadeamento completo do procedimento, desde a divisão do conjunto até a obtenção do conjunto de treino filtrado, e o Algoritmo~\ref{alg:filtragem-entropia} formaliza os passos correspondentes. Na implementação, a ordenação das amostras não usa apenas a entropia média. Ela é combinada, por soma ponderada de atributos normalizados por min-max, à variância entre as predições do comitê e à taxa de erro dos modelos, formando um escore de dificuldade $d_i$ com peso $0{,}4$ para a entropia e $0{,}3$ para cada um dos demais termos. A entropia mede a incerteza \textit{intra}-modelo, a variância mede a discordância \textit{inter}-modelos e a taxa de erro incorpora o rótulo de referência, penalizando as amostras que o comitê erra de forma sistemática.
+O conjunto de dados foi dividido em treinamento (85\%) e teste (15\%), garantindo
+independência entre o processo de ajuste e a avaliação final dos modelos. Após essa
+divisão, o conjunto de treinamento passou a conter 9.024 instâncias, enquanto o
+conjunto de teste, utilizado na avaliação de todos os modelos deste trabalho, ficou
+composto por 1.592 instâncias. Essa divisão é anterior a qualquer outra etapa e
+permanece inalterada ao longo de toda a campanha experimental: nenhuma lâmina do
+conjunto de teste participa da filtragem por entropia, da busca de hiperparâmetros,
+da seleção de pontos de verificação, da escolha de arquitetura ou da escolha da
+estratégia de \textit{ensemble}. O conjunto de treinamento é ainda subdividido
+em 80\% para ajuste dos pesos e 20\% para validação, como resume a
+Figura~\ref{fig:divisao-dados}. 
 
 \begin{figure}[H]
-	\caption{Fluxograma da filtragem de ruído baseada em entropia.}
+	\caption{Divisão do conjunto de dados.}
+	\label{fig:divisao-dados}
 	\centering
-	\includegraphics[width=\linewidth]{figuras/fluxograma-filtragem-entropia.pdf}
-	\\ \footnotesize Fonte: Elaborado pelo autor.
-	\label{fig:fluxo-entropia}
+	% Paleta
+	\definecolor{cTotal}{HTML}{5F6B7A}
+	\definecolor{cTreino}{HTML}{2F6DB5}
+	\definecolor{cAjuste}{HTML}{1F4E8C}
+	\definecolor{cVal}{HTML}{9CC3EC}
+	\definecolor{cTeste}{HTML}{E08A3C}
+	\begin{tikzpicture}[font=\scriptsize, x=1cm, y=1cm,
+		bloco/.style={rounded corners=3pt, draw=white, line width=1.5pt},
+		rotulo/.style={align=center, text width=#1, inner sep=0pt,
+			font=\scriptsize\linespread{0.9}\selectfont},
+		rotulo/.default=3cm,
+		fluxo/.style={opacity=0.35}]
+		\def\W{13}   % largura total
+		\def\H{1.1}  % altura dos blocos
+		\def\G{0.5}  % espaço entre níveis
+		\pgfmathsetmacro{\xT}{0.85*\W}
+		\pgfmathsetmacro{\xA}{0.68*\W}
+		% larguras úteis para o texto (caixa menos margem)
+		\pgfmathsetmacro{\wTeste}{\W-\xT-0.25}
+		\pgfmathsetmacro{\wVal}{\xT-\xA-0.25}
+		% coordenadas verticais
+		\pgfmathsetmacro{\yA}{-\G}          % topo do nível 2
+		\pgfmathsetmacro{\yB}{-\G-\H}       % base do nível 2
+		\pgfmathsetmacro{\yC}{-2*\G-\H}     % topo do nível 3
+		\pgfmathsetmacro{\yD}{-2*\G-2*\H}   % base do nível 3
+		
+		% ---------- Nível 1: conjunto completo ----------
+		\filldraw[bloco, fill=cTotal] (0,0) rectangle (\W,\H);
+		\node[rotulo=10cm, text=white] at (\W/2,\H/2)
+		{\textbf{PANDA, versão pública}\\10.616 lâminas};
+		
+		% ---------- Fluxo 1 -> 2 ----------
+		\shade[fluxo, top color=cTotal, bottom color=cTreino] (0,0) rectangle (\xT,\yA);
+		\shade[fluxo, top color=cTotal, bottom color=cTeste]  (\xT,0) rectangle (\W,\yA);
+		
+		% ---------- Nível 2: treino / teste ----------
+		\filldraw[bloco, fill=cTreino] (0,\yB) rectangle (\xT,\yA);
+		\node[rotulo=9cm, text=white] at (\xT/2,{(\yA+\yB)/2})
+		{\textbf{Treinamento}\\85\% 	};
+		
+		\filldraw[bloco, fill=cTeste] (\xT,\yB) rectangle (\W,\yA);
+		\node[rotulo=\wTeste cm, text=white] at ({(\xT+\W)/2},{(\yA+\yB)/2})
+		{\textbf{Teste}\\15\%};
+		
+		% ---------- Fluxo 2 -> 3 ----------
+		\shade[fluxo, top color=cTreino, bottom color=cVal] (0,\yB) rectangle (\xT,\yC);
+		\shade[fluxo, top color=cTeste, bottom color=white] (\xT,\yB) rectangle (\W,\yC);
+		
+		% ---------- Nível 3: ajuste / validação ----------
+		\filldraw[bloco, fill=cAjuste] (0,\yD) rectangle (\xA,\yC);
+		\node[rotulo=7cm, text=white] at (\xA/2,{(\yC+\yD)/2})
+		{\textbf{Ajuste dos pesos}\\80\% do treinamento};
+		
+		\filldraw[bloco, fill=cVal] (\xA,\yD) rectangle (\xT,\yC);
+		\node[rotulo=\wVal cm, text=cAjuste] at ({(\xA+\xT)/2},{(\yC+\yD)/2})
+		{\textbf{Validação}\\20\%};
+		
+		% Teste reservado (coluna tracejada)
+		\draw[rounded corners=3pt, draw=cTeste, dashed, line width=0.8pt]
+		(\xT+0.08,\yD+0.06) rectangle (\W-0.08,\yC-0.06);
+		\node[rotulo=\wTeste cm, text=cTeste!85!black] at ({(\xT+\W)/2},{(\yC+\yD)/2})
+		{\textit{reservado}};
+		
+		% ---------- Anotações ----------
+		\draw[decorate, decoration={brace, mirror, amplitude=5pt},
+		line width=0.6pt, draw=cAjuste]
+		(0.05,\yD-0.15) -- (\xT-0.05,\yD-0.15)
+		node[midway, below=7pt, rotulo=8cm, text=cAjuste]
+		{filtragem por entropia, busca de hiperparâmetros\\
+			e seleção de pontos de verificação};
+		
+		\draw[decorate, decoration={brace, mirror, amplitude=5pt},
+		line width=0.6pt, draw=cTeste]
+		(\xT+0.05,\yD-0.15) -- (\W-0.05,\yD-0.15)
+		node[midway, below=7pt, rotulo=\wTeste cm, text=cTeste!85!black]
+		{avaliação final};
+	\end{tikzpicture}
+	\\[2pt] \footnotesize Fonte: Elaborado pelo autor.
 \end{figure}
 
-\begin{algorithm}[H]
-	\caption{Filtragem de ruído baseada em entropia preditiva}
-	\label{alg:filtragem-entropia}
-	\begin{algorithmic}[1]
-		\Require $\mathcal{D}_{treino} = \{(x_i, y_i)\}_{i=1}^{N}$, $N = 9.024$; comitê $\mathcal{M} = \{\text{B0}, \text{B1}, \text{B2}, \text{B3}\}$; número de limiares ordinais $C = 5$; quantil $q = 0{,}90$; pesos $w = (0{,}4;\ 0{,}3;\ 0{,}3)$; fração de remoção $\rho \in \{0;\ 0{,}2;\ 0{,}5;\ 1{,}0\}$
-		\Ensure Conjunto de treino filtrado $\mathcal{D}^{\,filtrado}_{treino}$
-		\Statex
-		\For{cada modelo $m \in \mathcal{M}$}
-			\State treinar $m$ em $\mathcal{D}_{treino}$ (perda BCE, 20 épocas, \textit{early stopping} com paciência 7)
-		\EndFor
-		\Statex
-		\For{cada amostra $i = 1, \dots, N$}
-			\For{cada modelo $m \in \mathcal{M}$}
-				\State $p_i^{(m)} \gets \sigma\!\left(f_m(x_i)\right)$ \Comment{probabilidades dos $C$ limiares ordinais}
-				\State $\hat{y}_i^{(m)} \gets \sum_{c=1}^{C} \mathbf{1}\!\left[p_{i,c}^{(m)} > 0{,}5\right]$ \Comment{decodificação do grau ISUP}
-				\State $H_i^{(m)} \gets -\dfrac{1}{C}\displaystyle\sum_{c=1}^{C}\left[p_{i,c}^{(m)}\log p_{i,c}^{(m)} + \left(1 - p_{i,c}^{(m)}\right)\log\left(1 - p_{i,c}^{(m)}\right)\right]$
-			\EndFor
-			\State $\bar{H}_i \gets \frac{1}{|\mathcal{M}|}\sum_{m} H_i^{(m)}$ \Comment{incerteza média (\textit{intra}-modelo)}
-			\State $V_i \gets \mathrm{Var}_{m}\!\left(\hat{y}_i^{(m)}\right)$ \Comment{discordância entre modelos}
-			\State $E_i \gets \frac{1}{|\mathcal{M}|}\sum_{m} \mathbf{1}\!\left[\hat{y}_i^{(m)} \neq y_i\right]$ \Comment{taxa de erro do comitê}
-		\EndFor
-		\Statex
-		\State $\tilde{H}, \tilde{V}, \tilde{E} \gets$ normalização min--max de $\bar{H}, V, E$ para o intervalo $[0,1]$
-		\State $d_i \gets 0{,}4\,\tilde{H}_i + 0{,}3\,\tilde{V}_i + 0{,}3\,\tilde{E}_i$, \quad $\forall i$ \Comment{escore de dificuldade}
-		\State $\tau \gets$ quantil de ordem $q$ da distribuição de $d$
-		\State $\mathcal{H} \gets \{i : d_i \geq \tau\}$ ordenado por $d_i$ decrescente \Comment{\textit{hard samples}: 903 amostras}
-		\State $k \gets \lfloor \rho \cdot |\mathcal{H}| \rfloor$
-		\State $\mathcal{H}_{\rho} \gets$ os $k$ primeiros elementos de $\mathcal{H}$
-		\State \Return $\mathcal{D}^{\,filtrado}_{treino} \gets \mathcal{D}_{treino} \setminus \mathcal{H}_{\rho}$ \Comment{o conjunto de teste não é alterado}
-	\end{algorithmic}
-\end{algorithm}
 
+\section{Pré-processamento}
+\label{sec:pre}
+
+Sobre o conjunto de treinamento definido na Seção~\ref{sub:divisao}, o pré-processamento foi estruturado em três etapas sequenciais: a extração e composição dos \textit{patches}, que gera a imagem de entrada dos modelos; a transformação dos dados por aumento; e a identificação das amostras difíceis por entropia, que filtra o ruído nos rótulos.
 
 \subsection{Extração e Composição dos \textit{Patches}}
 \label{sub:patches}
 
-Definidas as amostras de treinamento, a etapa final do pré-processamento gera as imagens de entrada dos modelos. O tecido histológico ocupa apenas uma fração da WSI (Figura~\ref{fig:original-panda}), e processar a lâmina completa teria custo computacional elevado, gasto em grande parte com áreas de fundo.
+A primeira etapa do pré-processamento gera as imagens de entrada dos modelos a partir das WSIs. O tecido histológico ocupa apenas uma fração da WSI (Figura~\ref{fig:original-panda}), e processar a lâmina completa teria custo computacional elevado, gasto em grande parte com áreas de fundo.
 
 \begin{figure}[H]
 	\centering
@@ -150,55 +183,218 @@ Para extrair regiões informativas das imagens, adotou-se uma abordagem baseada 
 \subsubsection{Configuração de Referência}
 \label{subsub:grade-referencia}
 
-Fixado o critério de ordenação, resta definir quantos recortes reter por lâmina. Essa quantidade determina a resolução da imagem de entrada da rede, pois os \textit{patches} selecionados são reorganizados em uma grade quadrada que forma uma única imagem composta. Uma grade $n \times n$ de recortes de $256 \times 256$ \textit{pixels} produz, portanto, uma entrada de $256n \times 256n$ \textit{pixels}. A definição de $n$ foi tratada experimentalmente, avaliando-se as configurações 5$\times$5, 6$\times$6 e 7$\times$7 (Figura~\ref{fig:tiles-original}). A configuração 5$\times$5 (25 \textit{patches}, entrada de $1280 \times 1280$) descartava regiões com tecido em lâminas mais extensas, omitindo padrões lesionais sutis; a 7$\times$7 (49 \textit{patches}, entrada de $1792 \times 1792$) elevava o custo de memória em cerca de 96\% em relação à 5$\times$5 e, na maioria das lâminas, as posições adicionais eram ocupadas por recortes de baixa densidade tecidual ou por preenchimento. Adotou-se a configuração intermediária de 6$\times$6, com 36 \textit{patches} e imagem de entrada de $1536 \times 1536$ \textit{pixels}, que equilibra cobertura do tecido e custo computacional. Essa é a configuração de referência utilizada em toda a campanha de otimização de hiperparâmetros e na comparação entre famílias de arquiteturas; as variantes descritas nas Seções~\ref{subsub:overlap} e~\ref{subsub:resize} são avaliadas separadamente, na Seção~\ref{sec:composicao-metodo}.
+Fixado o critério de ordenação, resta definir quantos recortes reter por lâmina. Essa quantidade determina a resolução da imagem de entrada da rede, pois os \textit{patches} selecionados são reorganizados em uma grade quadrada que forma uma única imagem composta. Uma grade $n \times n$ de recortes de $256 \times 256$ \textit{pixels} produz, portanto, uma entrada de $256n \times 256n$ \textit{pixels}. A definição de $n$ foi tratada experimentalmente, avaliando-se as configurações 5$\times$5, 6$\times$6 e 7$\times$7 (Figura~\ref{fig:tiles-original}).
 
-Como o número de recortes é fixo e a quantidade de tecido varia entre as lâminas, há dois casos-limite. Quando a WSI tem mais regiões com tecido do que as 36 posições disponíveis, retêm-se os 36 \textit{patches} de maior densidade tecidual e descartam-se os demais. Isso supõe que as regiões com menor proporção de tecido são as menos informativas, hipótese razoável para o fundo da lâmina, mas que não distingue tecido benigno de tumoral. Quando a WSI tem menos regiões do que o necessário, as posições restantes são preenchidas com \textit{patches} brancos, garantindo um número fixo de entradas por amostra. Esse preenchimento é uma limitação da representação, discutida no Capítulo~\ref{cap:conclusao}, pois cria na imagem composta transições abruptas entre tecido e fundo sem correspondência biológica.
+A configuração 5$\times$5, com 25 \textit{patches} e entrada de $1280 \times 1280$ \textit{pixels}, restringia a cobertura espacial, levando à exclusão de regiões de tecido em lâminas mais extensas. Por outro lado, a configuração 7$\times$7, com 49 \textit{patches} e entrada de $1792 \times 1792$ \textit{pixels}, aumentava substancialmente a dimensão da entrada e, consequentemente, o custo computacional e o consumo de memória. Adotou-se, portanto, a configuração intermediária de 6$\times$6, com 36 \textit{patches} e imagem de entrada de $1536 \times 1536$ \textit{pixels}, como configuração de referência para preservar a resolução nativa dos recortes e, simultaneamente, manter uma cobertura espacial superior à obtida com 5$\times$5. As alterações dessa montagem e seus efeitos sobre as fronteiras entre recortes, a cobertura espacial e a resolução são investigados na Seção~\ref{sec:composicao-metodo}.
+
+Como o número de recortes é fixo e a quantidade de tecido varia entre as lâminas, há dois casos-limite. Quando a WSI apresenta mais regiões com tecido do que as 36 posições disponíveis, retêm-se os 36 \textit{patches} de maior densidade tecidual e descartam-se os demais. Esse procedimento privilegia regiões com maior proporção de tecido, embora o critério não permita distinguir, por si só, tecido benigno de tecido tumoral. Quando a WSI apresenta menos regiões do que o necessário, as posições restantes são preenchidas com \textit{patches} brancos, garantindo um número fixo de entradas por amostra. Esse preenchimento constitui uma limitação da representação, pois introduz na imagem composta regiões sem correspondência com o tecido da lâmina e transições entre conteúdo histológico e fundo. Essa limitação é discutida no Capítulo~\ref{cap:conclusao}.
+
+Na Figura~\ref{fig:tiles-original}, as grades de 5$\times$5, 6$\times$6 e 7$\times$7 aparecem, respectivamente, à esquerda, ao centro e à direita.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=0.9\textwidth]{figuras/tiles-original.png}	
-	\caption{Ilustração da extração de \textit{patches} em diferentes tamanhos: 5$\times$5 (à esquerda), 6$\times$6 (no centro) e 7$\times$7 (à direita).}
+	\includegraphics[width=0.9\textwidth]{figuras/tiles-original.png}
+	\caption{Composição da entrada com grades de diferentes dimensões.}
 	\label{fig:tiles-original}
 \end{figure}
 
-\subsubsection{Variante com Sobreposição entre Recortes}
-\label{subsub:overlap}
+\subsection{Transformação dos Dados}
+\label{sub:transformacao}
 
-A grade descrita anteriormente justapõe os recortes lado a lado, sem sobreposição. As fronteiras entre recortes adjacentes na imagem composta são descontinuidades abruptas, e recortes vizinhos na grade não são necessariamente vizinhos na lâmina original: como a ordenação é feita por densidade tecidual, dois recortes justapostos podem vir de regiões distantes. As camadas convolucionais, cujos campos receptivos atravessam essas fronteiras, calculam ativações sobre junções sem correspondência biológica.
+Durante o treinamento, as imagens de entrada passam por transformações de aumento de dados: transposição, espelhamento vertical e horizontal, e perturbação aleatória de brilho e contraste. As transformações são aplicadas no nível do recorte, antes da montagem do mosaico descrito na Seção~\ref{sub:patches}, e apenas no treinamento; na validação e no teste, os recortes são usados sem perturbação. As transformações geométricas são apropriadas ao domínio, uma vez que a orientação de um fragmento de biópsia na lâmina é arbitrária e não carrega informação diagnóstica. As variações de brilho e contraste simulam parte da variabilidade de coloração e de escaneamento entre os dois centros de origem das lâminas (Seção~\ref{sec:method_materiais}).
 
-A primeira variante de composição procura atenuar esse efeito com a sobreposição entre recortes vizinhos no momento da montagem da imagem composta. Adotou-se uma sobreposição de 10\% da aresta do recorte, isto é, $\lfloor 0{,}1 \times 256 \rfloor = 25$ \textit{pixels}. Ao posicionar cada recorte na grade, as faixas superior e esquerda que se sobrepõem ao conteúdo já depositado no mosaico não substituem esse conteúdo: os dois valores são combinados pela média aritmética simples, com peso $0{,}5$ para cada um. O resultado é uma transição gradual entre recortes adjacentes, em lugar de uma descontinuidade abrupta.
+\subsection{Filtragem de Ruído Baseada em Entropia}
+\label{sub:entropia}
 
-A sobreposição tem uma consequência dimensional direta. Para uma grade $G \times G$ de recortes de aresta $h$ com sobreposição $ov$, a imagem composta passa a ter aresta $G \cdot h - (G-1) \cdot ov$. Com $G = 6$, $h = 256$ e $ov = 25$, a entrada da rede reduz-se de $1536 \times 1536$ para $1411 \times 1411$ \textit{pixels}, uma redução de aproximadamente 15,6\% na área da imagem. O experimento combina, portanto, dois efeitos: a suavização das fronteiras e uma redução moderada da resolução de entrada. A avaliação usa a melhor arquitetura da família EfficientNet com os hiperparâmetros selecionados pela busca na configuração de referência, para que a diferença observada possa ser atribuída à composição da entrada.
+Conforme discutido na Seção~\ref{sec:method_materiais}, o conjunto PANDA apresenta inconsistências nos rótulos, associadas a anotações manuais e a laudos patológicos inconclusivos. Para investigar o impacto dessas inconsistências no processo de aprendizado, adotou-se uma estratégia de filtragem do conjunto de treinamento baseada na incerteza preditiva de um comitê de modelos. A hipótese subjacente é que, quando o rótulo é consistente com a evidência visual, modelos treinados independentemente tendem a produzir predições semelhantes. Em contrapartida, divergências ou incertezas nas predições podem indicar inconsistências na anotação, artefatos de aquisição ou ambiguidades inerentes ao caso. Essa abordagem utiliza exclusivamente os rótulos globais disponíveis, dispensando anotações adicionais em nível de \textit{pixel}.
 
-\subsubsection{Variante com Redimensionamento e Ampliação da Grade}
-\label{subsub:resize}
+Entretanto, a incerteza preditiva não constitui, por si só, evidência de ruído. Amostras raras, casos situados próximos à fronteira entre graus adjacentes ou lâminas com padrões histológicos heterogêneos também podem produzir predições incertas, embora sejam relevantes para o aprendizado e para a avaliação do modelo. Por esse motivo, a proporção de amostras removidas é tratada como um hiperparâmetro, cuja seleção ocorre em duas etapas. Inicialmente, realiza-se uma triagem de diferentes proporções por meio de treinamentos reduzidos e repetidos, mantendo-se os casos difíceis no conjunto de validação. Em seguida, as configurações que não apresentam prejuízo de desempenho são submetidas a treinamentos completos, permitindo selecionar a proporção com melhor resultado de validação. A filtragem é aplicada exclusivamente ao conjunto de treinamento, preservando integralmente o conjunto de teste e, consequentemente, a presença de casos difíceis na avaliação final.
 
-A segunda variante investiga o compromisso entre cobertura espacial e resolução por recorte, que a configuração de referência resolve em favor da resolução. Reter 36 recortes em resolução nativa preserva o detalhe morfológico de cada região, como o contorno glandular e a textura nuclear, mas descarta regiões com tecido em lâminas extensas. A alternativa é reter mais regiões da lâmina, cada uma representada com menos detalhe.
+O comitê é composto por quatro variantes de menor complexidade da família EfficientNet (B0, B1, B2 e B3), treinadas independentemente segundo a subdivisão de ajuste e validação apresentada na Seção~\ref{sub:divisao}. Para isso, foram utilizadas as imagens compostas descritas na Seção~\ref{sub:patches}, submetidas às transformações apresentadas na Seção~\ref{sub:transformacao}. Cada modelo foi treinado por até 20 épocas, com taxa de aprendizado inicial de $3 \times 10^{-4}$, utilizando a função de perda \textit{Binary Cross-Entropy} (BCE) e o mecanismo de parada antecipada (\textit{early stopping}), com paciência de 7 épocas. Após o treinamento, cada modelo produziu, para as $N = 9.024$ amostras do conjunto de treinamento, probabilidades $p_c$ associadas aos $C = 5$ limiares ordinais utilizados na codificação dos graus ISUP.
 
-Para avaliar esse compromisso, cada recorte foi redimensionado para 25\% de sua aresta original, isto é, de $256 \times 256$ para $64 \times 64$ \textit{pixels}, e o número de recortes retidos por lâmina foi elevado de 36 para 49, organizados em uma grade $7 \times 7$. A imagem composta resultante tem $448 \times 448$ \textit{pixels}. O redimensionamento é aplicado a cada recorte individualmente, antes da montagem do mosaico, e de forma determinística no treinamento e na inferência. Ele precede as transformações estocásticas de aumento de dados, para que a interpolação não seja aplicada sobre imagens já perturbadas.
+A incerteza preditiva de cada amostra é quantificada por meio da entropia de Shannon~\cite{shannon1948mathematical}. Como a representação ordinal é composta por $C$ decisões binárias, a entropia de cada amostra corresponde à média das entropias binárias calculadas para esses limiares:
 
-A entrada de $448 \times 448$ tem cerca de 8,5\% da área da entrada de $1536 \times 1536$, o que reduz o consumo de memória e o tempo de treinamento. O experimento verifica quanto desempenho se perde, se algum, ao trocar detalhe local por cobertura da lâmina com custo computacional uma ordem de grandeza menor. Como na variante anterior, usa-se a melhor arquitetura da família EfficientNet com os hiperparâmetros herdados da configuração de referência.
+\begin{equation}
+	H = -\frac{1}{C} \sum_{c=1}^{C}
+	\big[p_c \ln p_c + (1-p_c)\ln(1-p_c)\big],
+	\label{eq:entropia}
+\end{equation}
+
+\noindent em que $p_c$ representa a probabilidade predita de o grau ISUP superar o limiar ordinal $c$. Probabilidades próximas de 0 ou 1 indicam maior confiança na decisão e, consequentemente, menor entropia. Por outro lado, probabilidades próximas de $0{,}500$ representam maior incerteza, atingindo o valor máximo de $\ln 2 \approx 0{,}690$ por limiar, conforme ilustrado na Figura~\ref{fig:exemplo-incerteza}.
+
+\begin{figure}[H]
+	\caption{Exemplos de predições ordinais com baixa e alta entropia.}
+	\label{fig:exemplo-incerteza}
+	\centering
+	\pgfplotsset{
+		painel/.style={
+			width=0.42\linewidth, height=4.6cm,
+			ybar, bar width=12pt,
+			ymin=0, ymax=1.08,
+			ytick={0,0.5,1},
+			yticklabel style={/pgf/number format/use comma, font=\scriptsize},
+			xticklabel style={font=\scriptsize},
+			xlabel style={font=\scriptsize},
+			ylabel style={font=\scriptsize},
+			title style={font=\footnotesize\bfseries, align=center},
+			axis x line*=bottom, axis y line*=left,
+			enlarge x limits=0.150,
+			nodes near coords,
+			nodes near coords style={font=\tiny, /pgf/number format/use comma,
+				/pgf/number format/fixed, /pgf/number format/precision=2,
+				/pgf/number format/fixed zerofill},
+		},
+	}
+	\begin{tikzpicture}
+		% (a) baixa incerteza
+		\begin{axis}[painel, name=a,
+			title={(a) Baixa entropia},
+			symbolic x coords={$c_1$,$c_2$,$c_3$,$c_4$,$c_5$}, xtick=data,
+			xlabel={limiar ordinal}, ylabel={$p_c$}]
+			\addplot[fill=blue!55, draw=blue!70!black]
+			coordinates {($c_1$,0.98) ($c_2$,0.95) ($c_3$,0.05) ($c_4$,0.02) ($c_5$,0.01)};
+			\draw[dashed, gray] (rel axis cs:0,0.463) -- (rel axis cs:1,0.463);
+		\end{axis}
+		\node[font=\scriptsize, align=center, anchor=north] at ([yshift=-0.95cm]a.south)
+		{$H = 0{,}13$};
+		
+		% (b) alta incerteza
+		\begin{axis}[painel, name=b, at={(a.east)}, anchor=west, xshift=1.6cm,
+			title={(b) Alta entropia},
+			symbolic x coords={$c_1$,$c_2$,$c_3$,$c_4$,$c_5$}, xtick=data,
+			xlabel={limiar ordinal}]
+			\addplot[fill=red!55, draw=red!70!black]
+			coordinates {($c_1$,0.51) ($c_2$,0.49) ($c_3$,0.50) ($c_4$,0.48) ($c_5$,0.52)};
+			\draw[dashed, gray] (rel axis cs:0,0.463) -- (rel axis cs:1,0.463);
+		\end{axis}
+		\node[font=\scriptsize, align=center, anchor=north] at ([yshift=-0.95cm]b.south)
+		{$H = 0{,}69$ \quad (máximo: $\ln 2 \approx 0{,}69$)};
+	\end{tikzpicture}
+	\\[2pt] \footnotesize Fonte: Elaborado pelo autor.
+\end{figure}
+
+A entropia é calculada individualmente para cada modelo do comitê. Em seguida, os valores obtidos são promediados, resultando na entropia média $\bar{H}_i$ de cada amostra, conforme ilustrado na Figura~\ref{fig:filtragem-comite}.
+
+\begin{figure}[H]
+	\caption{Cálculo da entropia média de uma amostra pelo comitê. Valores ilustrativos.}
+	\label{fig:filtragem-comite}
+	\centering
+	\begin{tikzpicture}[font=\scriptsize,
+		modelo/.style={draw, rounded corners=2pt, fill=blue!15, minimum width=1.9cm,
+			minimum height=0.75cm, align=center},
+		seta/.style={-latex, thick, gray!70!black}]
+		% amostra de entrada (mosaico de patches)
+		\foreach \i in {0,1,2} \foreach \j in {0,1,2}
+		\draw[fill=magenta!\the\numexpr 15+10*\i+8*\j\relax, draw=white]
+		(\i*0.42,\j*0.42-2.1) rectangle ++(0.42,0.42);
+		\node[below] at (0.63,-2.1) {amostra $x_i$};
+		\coordinate (entrada) at (1.35,-1.47);
+		
+		% modelos e vetores
+		\foreach \m/\y/\va/\vb/\vc/\vd/\ve/\h in {
+			B0/0/0.96/0.88/0.35/0.06/0.02/0{,}30,
+			B1/-1/0.93/0.71/0.52/0.10/0.03/0{,}40,
+			B2/-2/0.97/0.80/0.44/0.08/0.02/0{,}34,
+			B3/-3/0.90/0.62/0.58/0.15/0.05/0{,}46}{
+			\node[modelo] (m\m) at (3.4,\y) {EfficientNet-\m};
+			\draw[seta] (entrada) -- (m\m.west);
+			
+			% mini-gráfico das 5 probabilidades
+			\begin{scope}[shift={(5.1,\y-0.33)}]
+				\draw[gray!60] (0,0) -- (2.1,0);
+				\draw[gray!60, dashed] (0,0.33) -- (2.1,0.33);
+				\foreach \p [count=\k from 0] in {\va,\vb,\vc,\vd,\ve}
+				\fill[orange!75] (0.12+\k*0.4,0) rectangle ++(0.26,0.66*\p);
+			\end{scope}
+			\draw[seta] (m\m.east) -- (5.0,\y);
+			\draw[seta] (7.3,\y) -- (7.9,\y);
+			\node[anchor=west] (h\m) at (7.9,\y) {$H_i^{(\m)} = \h$};
+		}
+		\node[above] at (6.15,0.45) {$p_{i,1}, \dots, p_{i,5}$};
+		\node[above] at (8.75,0.45) {Equação~\ref{eq:entropia}};
+		
+		% média
+		\draw[decorate, decoration={brace, amplitude=6pt}]
+		(10.1,0.35) -- (10.1,-3.35);
+		\node[draw, rounded corners=2pt, fill=red!12, align=center, anchor=west]
+		at (10.45,-1.5) {entropia média\\[2pt] $\bar{H}_i = 0{,}38$};
+	\end{tikzpicture}
+	\\[2pt] \footnotesize Fonte: Elaborado pelo autor.
+\end{figure}
+
+Com base na entropia média, as amostras são ordenadas em ordem decrescente, e aquelas situadas acima do percentil 90 são identificadas como \textit{hard samples}. Esse procedimento resulta em 903 amostras, correspondentes a 10\% do conjunto de treinamento. A partir desse subconjunto, são definidos quatro cenários experimentais, diferenciados pela proporção $\rho$ de amostras removidas, sempre começando pelas amostras de maior entropia: nenhuma remoção ($\rho = 0$) e remoções de 20\%, 50\% e 100\% das \textit{hard samples}. A Figura~\ref{fig:filtragem-selecao} apresenta o processo de identificação e os respectivos cenários de remoção.
+
+A proporção $\rho$ é definida no estudo preliminar, conduzido em duas etapas. Na campanha experimental principal, aplica-se exclusivamente a proporção selecionada, sem reutilizar os hiperparâmetros de treinamento do estudo preliminar. Cada arquitetura mantém sua própria busca de hiperparâmetros, conforme descrito na Seção~\ref{sec:hpo-metodo}.
+
+\textit{Triagem.} Cada proporção candidata é avaliada por meio de execuções independentes. A comparação considera a média e o desvio padrão do melhor QWK obtido na validação. Nessa etapa, a remoção é restrita aos folds de ajuste, nos quais há 707 \textit{hard samples}. O conjunto de validação permanece integralmente preservado, contendo 1.805 lâminas, das quais 195 pertencem ao subconjunto de \textit{hard samples}. Essa separação permite avaliar os modelos sob as mesmas condições, evitando que a remoção de amostras difíceis torne a avaliação artificialmente mais favorável. As configurações que apresentam redução de desempenho são descartadas.
+
+\textit{Desempate.} As proporções remanescentes após a triagem são submetidas a treinamentos completos, utilizando a configuração experimental definida no estudo preliminar. A seleção final considera o desempenho de validação, adotando-se a proporção com melhor resultado. Na campanha principal, a filtragem selecionada é aplicada ao conjunto de treinamento completo, abrangendo tanto os folds de ajuste quanto os de validação. Para $\rho = 0{,}200$, são removidas 180 lâminas. Em todas as etapas, o conjunto de teste permanece integralmente preservado, sem qualquer aplicação do procedimento de filtragem.
 
 
-\section{Formulação Ordinal e Função de Perda}
+\begin{figure}[H]
+	\caption{Seleção das \textit{hard samples} e cenários de remoção.}
+	\label{fig:filtragem-selecao}
+	\centering
+	\begin{tikzpicture}[font=\scriptsize, x=1cm, y=1cm]
+		\def\W{13}
+		
+		% ranking completo
+		\node[anchor=south west] at (0,0.75)
+		{amostras do treinamento ordenadas por $\bar{H}_i$ decrescente ($N = 9.024$)};
+		\shade[left color=red!55, right color=red!25] (0,0) rectangle (0.1*\W,0.7);
+		\shade[left color=gray!30, right color=gray!8] (0.1*\W,0) rectangle (\W,0.7);
+		\draw (0,0) rectangle (\W,0.7);
+		\node[text=white, font=\scriptsize\bfseries] at (0.05*\W,0.35) {10\%};
+		\node at (0.55*\W,0.35)
+		{demais amostras (8.121), mantidas em todos os cenários};
+		\draw[thick] (0.1*\W,-0.1) -- (0.1*\W,0.8);
+		\node[anchor=north, align=center] at (0.1*\W,-0.1)
+		{$\text{percentil 90 de } \bar{H}$};
+		
+		% ampliação
+		\draw[gray, dashed] (0,0) -- (0,-1.3) (0.1*\W,0) -- (\W,-1.3);
+		\begin{scope}[shift={(0,-2.0)}]
+			\shade[left color=red!55, right color=red!25] (0,0) rectangle (\W,0.7);
+			\draw (0,0) rectangle (\W,0.7);
+			\node at (0.5*\W,0.35)
+			{\textit{hard samples} (903 amostras), da maior para a menor $\bar{H}_i$};
+			
+			\foreach \r/\n/\y in {0.2/180/-0.45, 0.5/451/-1.05, 1.0/903/-1.65}{
+				\draw[|-|, thick] (0,\y) -- (\r*\W,\y)
+				node[pos=0, anchor=south west, inner sep=1pt, yshift=1pt]
+				{$\rho = \pgfmathprintnumber[use comma,fixed,precision=1,fixed zerofill]{\r}$: \n\ removidas};
+			}
+			
+			\node[anchor=west, align=left] at (0,-2.2)
+			{$\rho = 0$: nenhuma remoção (cenário de referência)};
+		\end{scope}
+	\end{tikzpicture}
+	\\[2pt] \footnotesize Fonte: Elaborado pelo autor.
+\end{figure}
+
+
+\section{Treinamento e Validação}
 \label{sec:formulacao}
+\label{sec:treinamento}
+
+A etapa de aprendizado começa pela definição de como cada modelo é treinado e validado: a codificação ordinal dos rótulos, a função de perda e o protocolo de treinamento, no qual o desempenho é aferido na validação ao longo das épocas. Esse protocolo é comum a todas as arquiteturas e é empregado tanto nas tentativas da busca de hiperparâmetros (Seção~\ref{sec:hpo-metodo}) quanto no treinamento final de cada modelo.
 
 \subsection{Codificação Ordinal dos Rótulos}
 \label{sub:codificacao}
 
 Os graus ISUP representam uma progressão ordenada da severidade tumoral. Tratá-los como classes nominais descarta essa ordem e faz com que todos os erros recebam a mesma penalização, qualquer que seja a distância entre o grau predito e o verdadeiro. Por isso, a tarefa foi reformulada como regressão ordinal.
 
-Nessa formulação, a predição do grau ISUP é modelada como uma sequência de $K = 5$ classificações binárias cumulativas, cada uma respondendo à pergunta ``o grau desta lâmina é maior ou igual a $k$?''. Para um grau $c \in \{0, \dots, 5\}$, o rótulo é codificado como um vetor binário $\mathbf{y} \in \{0,1\}^{K}$ no qual os $c$ primeiros elementos assumem valor 1 e os demais, 0:
+Nessa formulação, a predição do grau ISUP é modelada como uma sequência de $K = 5$ classificações binárias cumulativas, cada uma respondendo à pergunta ``o grau desta lâmina é maior ou igual a $k$?''. Para um grau $c \in \{0, \dots, 5\}$, o rótulo é codificado como um vetor binário $\mathbf{y} \in \{0,100\}^{K}$ no qual os $c$ primeiros elementos assumem valor 1 e os demais, 0:
 
 \begin{equation}
 	y_k = \mathbf{1}\!\left[c \geq k\right], \qquad k = 1, \dots, K
 	\label{eq:codificacao-ordinal}
 \end{equation}
 
-Assim, o grau 0 é representado por $[0,0,0,0,0]$, o grau 3 por $[1,1,1,0,0]$ e o grau 5 por $[1,1,1,1,1]$. A rede produz $K$ \textit{logits}, convertidos em probabilidades independentes pela função sigmoide, e a decodificação da classe é obtida pela contagem de limiares cuja probabilidade excede $0{,}5$:
+Assim, o grau 0 é representado por $[0,000,0,000,0]$, o grau 3 por $[1,1,1,0,0]$ e o grau 5 por $[1,1,1,1,1]$. A rede produz $K$ \textit{logits}, convertidos em probabilidades independentes pela função sigmoide, e a decodificação da classe é obtida pela contagem de limiares cuja probabilidade excede $0{,}500$:
 
 \begin{equation}
-	\hat{c} = \sum_{k=1}^{K} \mathbf{1}\!\left[\sigma(z_k) > 0{,}5\right]
+	\hat{c} = \sum_{k=1}^{K} \mathbf{1}\!\left[\sigma(z_k) > 0{,}500\right]
 	\label{eq:decodificacao}
 \end{equation}
 
@@ -231,8 +427,77 @@ Essa formulação tem três propriedades. Primeiro, os pesos dos dois termos som
 
 Segundo, a combinação preserva a escala. Os dois termos são normalizados antes da soma: o focal é a média das contribuições sobre os limiares e sobre o lote, e o ordinal é dividido por $K^2$. Os valores de perda permanecem na mesma ordem de grandeza para qualquer $\omega$ e podem ser comparados entre configurações.
 
-Terceiro, o caso $\omega = 0$ recupera a \textit{Focal Loss} pura sobre os limiares ordinais. Com isso, a presença do termo ordinal passa a ser uma hipótese verificável: ao incluir $\omega$ no espaço de busca, a otimização decide, para cada arquitetura e com base no desempenho de validação, se o termo ordinal contribui e com que intensidade. Essa decisão é operacionalizada por meio de uma variável categórica que ativa ou desativa o termo ordinal, à qual $\omega$ é condicionado, conforme detalhado a seguir.
+Terceiro, o caso $\omega = 0$ recupera a \textit{Focal Loss} pura sobre os limiares ordinais. Com isso, a presença do termo ordinal passa a ser uma hipótese verificável: ao incluir $\omega$ no espaço de busca, a otimização decide, para cada arquitetura e com base no desempenho de validação, se o termo ordinal contribui e com que intensidade. Essa decisão é operacionalizada por meio de uma variável categórica que ativa ou desativa o termo ordinal, à qual $\omega$ é condicionado, conforme detalhado na Seção~\ref{sub:espaco-busca}.
 
+
+\subsection{Protocolo de Treinamento e Validação}
+\label{sub:protocolo-treinamento}
+
+Os pesos são ajustados sobre os folds de ajuste, e o desempenho é aferido no conjunto de validação ao final de cada época (Seção~\ref{sub:divisao}). O protocolo, comum a todas as arquiteturas, é o seguinte:
+
+\begin{itemize}
+	\item Otimizador Adam, com a taxa de aprendizado e o decaimento de pesos definidos pela busca de hiperparâmetros (Seção~\ref{sec:hpo-metodo}).
+	\item Agendamento da taxa de aprendizado com aquecimento (\textit{warm-up}) linear ao longo da primeira época, seguido de decaimento por cosseno ao longo das épocas restantes \cite{loshchilov2017sgdr}. O aquecimento evita que as camadas recém-inicializadas da cabeça ordinal produzam gradientes desestabilizadores sobre as camadas pré-treinadas nos primeiros passos.
+	\item Precisão mista automática, com representação de meia precisão e escalonamento dinâmico da perda \cite{micikevicius2018mixed}. Sem ela, as arquiteturas maiores não cabem na memória disponível na resolução de entrada adotada.
+	\item Aumento de dados com as transformações descritas na Seção~\ref{sub:transformacao}, aplicadas apenas no treinamento.
+	\item Validação e parada antecipada: ao final de cada época, calcula-se o QWK no conjunto de validação; o treinamento é interrompido quando esse valor deixa de melhorar por um número fixo de épocas consecutivas, e retém-se o ponto de verificação de melhor kappa.
+\end{itemize}
+
+
+\section{Otimização de Hiperparâmetros}
+\label{sec:hpo-metodo}
+
+A configuração de treinamento adotada na versão preliminar deste trabalho foi obtida por busca em grade sobre três variáveis (taxa de aprendizado, \textit{dropout} e extensão do ajuste fino), com o objetivo de estabelecer uma referência para os experimentos com a EfficientNet-B0. A limitação metodológica está na posterior reutilização dessa configuração em outras arquiteturas, pois os hiperparâmetros selecionados para a B0 não são necessariamente os mais adequados às demais redes. Como discutido na Seção~\ref{sec:hpo}, essa transferência compromete a comparação ao misturar capacidade representacional com a adequação da configuração de treinamento.
+
+Nesta tese, cada uma das 24 arquiteturas das cinco famílias descritas na Seção~\ref{sec:familias} (Tabela~\ref{tab:familias-arquiteturas}) recebe sua própria busca de hiperparâmetros, conduzida de forma independente, com o mesmo espaço de busca e o mesmo orçamento computacional. A busca é realizada com o \textit{framework} Optuna \cite{akiba2019optuna}, empregando o \textit{Tree-structured Parzen Estimator} como amostrador \cite{bergstra2011algorithms}.
+
+\subsection{Espaço de Busca}
+\label{sub:espaco-busca}
+
+O espaço de busca compreende oito hiperparâmetros, consolidados na Tabela~\ref{tab:espaco-busca}. Eles cobrem três dimensões do problema: a dinâmica de otimização (taxa de aprendizado, decaimento de pesos, tamanho do lote), a regularização e a extensão da adaptação ao domínio (taxa de \textit{dropout}, número de blocos descongelados, conforme o protocolo da Seção~\ref{sub:protocolo-adaptacao}) e a própria formulação da função de perda ($\alpha$, $\gamma$, ativação do termo ordinal e peso ordinal).
+
+O espaço da Tabela~\ref{tab:espaco-busca} é comum às 24 arquiteturas, exceto pelos candidatos de tamanho de lote, definidos por arquitetura em função da memória disponível.
+
+\begin{table}[htb]
+	\centering
+	\caption{Espaço de busca de hiperparâmetros.}
+	\label{tab:espaco-busca}
+	\resizebox{\linewidth}{!}{%
+		\begin{tabular}{lllp{7.2cm}}
+			\toprule
+			\textbf{Hiperparâmetro} & \textbf{Tipo} & \textbf{Domínio} & \textbf{Papel} \\
+			\midrule
+			\texttt{lr} & Contínuo (log) & $[1 \times 10^{-5};\ 1 \times 10^{-3}]$ & Taxa de aprendizado inicial do otimizador Adam. \\
+			\texttt{dropout\_rate} & Contínuo & $[0{,}10;\ 0{,}60]$ & Regularização aplicada na cabeça de regressão ordinal. \\
+			\texttt{focal\_gamma} & Contínuo & $[1{,}0;\ 4{,}0]$ & Expoente de focalização $\gamma$ da \textit{Focal Loss}. \\
+			\texttt{focal\_alpha} & Contínuo & $[0{,}100;\ 0{,}900]$ & Fator de balanceamento $\alpha$ da \textit{Focal Loss}. \\
+			\texttt{unfreeze\_blocks} & Inteiro & $\{1, 2, 3, 4, 5\}$ & Número de blocos finais do \textit{backbone} submetidos a ajuste fino. \\
+			\texttt{weight\_decay} & Contínuo (log) & $[1 \times 10^{-6};\ 1 \times 10^{-3}]$ & Regularização $L_2$ sobre os pesos. \\
+			\texttt{batch\_size} & Categórico & Definido por arquitetura & Tamanho do lote; candidatos restritos pela memória exigida por cada rede. \\
+			\texttt{use\_ordinal\_loss} & Categórico & $\{\text{verdadeiro},\ \text{falso}\}$ & Decide entre a \textit{Focal Loss} pura e a combinação com o termo ordinal. \\
+			\texttt{ordinal\_weight} ($\omega$) & Contínuo & $[0{,}050;\ 0{,}950]$ & Condicional: amostrado apenas quando \texttt{use\_ordinal\_loss} é verdadeiro. \\
+			\bottomrule
+		\end{tabular}%
+	}
+\end{table}
+
+O espaço tem dois aspectos particulares. O primeiro é a condicionalidade entre \texttt{use\_ordinal\_loss} e \texttt{ordinal\_weight}. Quando a variável categórica é falsa, o peso ordinal não é amostrado e a perda reduz-se à \textit{Focal Loss} pura (Equação~\ref{eq:perda-hibrida} com $\omega = 0$); quando é verdadeira, o peso é amostrado no intervalo $[0{,}050;\ 0{,}950]$. O TPE representa essa estrutura em árvore diretamente e não gasta avaliações em regiões inertes: um valor de $\omega$ sob o ramo desativado não teria efeito sobre o objetivo, e amostrá-lo adicionaria ruído à estimativa das densidades. Assim, a escolha entre as duas formulações da perda é um resultado da campanha, reportado no Capítulo~\ref{cap:resultados}.
+
+O segundo é a restrição do \texttt{batch\_size} por arquitetura. Com entrada de $1536 \times 1536$ \textit{pixels}, a memória exigida por amostra cresce com o tamanho do \textit{backbone}. Um conjunto único de candidatos causaria falhas de alocação nas redes maiores, e um valor único e pequeno prejudicaria as menores, que se beneficiam de lotes maiores. Adotou-se um conjunto de dois candidatos por arquitetura, ambos executáveis na GPU disponível. Este é o único componente do espaço de busca que difere entre arquiteturas, por restrição de hardware.
+
+\subsection{Protocolo de Busca}
+\label{sub:protocolo-busca}
+
+Cada tentativa (\textit{trial}) do estudo Optuna consiste em treinar a arquitetura com a configuração amostrada por um número reduzido de épocas, em um treinamento indireto (\textit{proxy}), e retornar o melhor coeficiente QWK alcançado no conjunto de validação. O amostrador TPE utiliza essa sequência de avaliações para concentrar progressivamente as tentativas seguintes nas regiões promissoras do espaço.
+
+O orçamento adotado foi de 6 tentativas por arquitetura, com 15 épocas cada. Com 24 arquiteturas, imagens de entrada de $1536 \times 1536$ \textit{pixels} e uma única GPU de uso geral, um orçamento maior tornaria a campanha inviável no tempo disponível. Esse orçamento tem duas limitações, retomadas no Capítulo~\ref{cap:conclusao}. Seis tentativas em um espaço de nove dimensões constituem uma amostragem esparsa; o TPE concentra as tentativas posteriores nas regiões promissoras, mas não garante que o ótimo global seja alcançado. Além disso, 15 épocas são um substituto imperfeito para o treinamento completo de 40 épocas, e configurações de convergência lenta podem ser subestimadas. Optou-se por cobrir 24 arquiteturas de cinco famílias sob um protocolo uniforme, em vez de otimizar exaustivamente poucas arquiteturas.
+
+A métrica de otimização é o QWK, pela natureza ordinal da tarefa: uma configuração que erra por um grau é preferível a outra que erra por três, distinção que a acurácia não captura. Como a busca seleciona a configuração com melhor desempenho de validação, o valor de validação da configuração vencedora é otimista por construção e superestimaria a generalização do método. Além disso, a validação da campanha não contém as \textit{hard samples} removidas pela filtragem (Seção~\ref{sub:entropia}), o que a torna mais fácil que o teste. Por isso, todas as métricas comparativas do Capítulo~\ref{cap:resultados} referem-se ao conjunto de teste independente (Seção~\ref{sub:divisao}).
+
+\subsection{Treinamento Final}
+\label{sub:treinamento-final}
+
+Concluída a busca, a configuração de melhor desempenho é utilizada para treinar a arquitetura por 40 épocas, seguindo o protocolo de treinamento e validação da Seção~\ref{sub:protocolo-treinamento}, com a taxa de aprendizado, o decaimento de pesos e os demais hiperparâmetros selecionados pela busca.
 
 \section{Famílias de Arquiteturas Avaliadas}
 \label{sec:familias}
@@ -267,82 +532,13 @@ Nesta tese, a escolha da arquitetura é tratada como variável experimental. For
 
 Para permitir a comparação entre famílias, todas as arquiteturas foram adaptadas à tarefa pelo mesmo protocolo.
 
-A camada final de classificação original, projetada para as 1000 classes do ImageNet, é substituída por uma cabeça de regressão ordinal composta por uma camada de \textit{dropout} seguida de uma camada totalmente conectada com $K = 5$ saídas, correspondentes aos limiares ordinais cumulativos definidos na Equação~\ref{eq:codificacao-ordinal}. A dimensão de entrada dessa camada é lida diretamente da arquitetura hospedeira, e a taxa de \textit{dropout} é um hiperparâmetro sujeito à busca.
+A camada final de classificação original, projetada para as 1000 classes do ImageNet, é substituída por uma cabeça de regressão ordinal composta por uma camada de \textit{dropout} seguida de uma camada totalmente conectada com $K = 5$ saídas, correspondentes aos limiares ordinais cumulativos definidos na Equação~\ref{eq:codificacao-ordinal}. A dimensão de entrada dessa camada é lida diretamente da arquitetura hospedeira, e a taxa de \textit{dropout} é um hiperparâmetro sujeito à busca (Tabela~\ref{tab:espaco-busca}).
 
 Para o ajuste fino, todos os parâmetros do \textit{backbone} são inicialmente congelados e, em seguida, os últimos $B$ blocos de extração de características são descongelados, sendo $B$ um hiperparâmetro sujeito à busca. A definição operacional de ``bloco'' respeita a organização de cada família: nas EfficientNet e ConvNeXt, corresponde às entradas do módulo sequencial de características; nas ResNet e DenseNet, aos estágios residuais e aos blocos densos, respectivamente; no Swin, às entradas da sequência de características, que alternam blocos de atenção e camadas de fusão de \textit{tokens}. No caso do Swin, as camadas terminais de normalização, permutação e agrupamento global são sempre descongeladas, independentemente do valor de $B$, uma vez que sua estatística é diretamente afetada pela mudança de domínio.
 
-Essa estratégia decorre de restrições do problema. As imagens de entrada têm $1536 \times 1536$ \textit{pixels} na configuração de referência, o que limita o tamanho do lote que cabe na memória da GPU e torna inviável o ajuste fino integral de arquiteturas com dezenas de milhões de parâmetros. Além disso, com cerca de nove mil lâminas de treinamento, o ajuste fino completo tenderia ao sobreajuste. Congelam-se, então, as camadas iniciais, que extraem características de baixo nível transferíveis, e adaptam-se as camadas profundas, mais específicas do domínio. A extensão desse ajuste é determinada pela busca e pode diferir entre arquiteturas.
+Essa estratégia decorre de restrições do problema. As imagens de entrada têm $1536 \times 1536$ \textit{pixels} na configuração de referência, o que limita o tamanho do lote que cabe na memória da unidade de processamento gráfico (\textit{Graphics Processing Unit}, GPU) e torna inviável o ajuste fino integral de arquiteturas com dezenas de milhões de parâmetros. Além disso, com cerca de nove mil lâminas de treinamento, o ajuste fino completo tenderia ao sobreajuste. Congelam-se, então, as camadas iniciais, que extraem características de baixo nível transferíveis, e adaptam-se as camadas profundas, mais específicas do domínio. A extensão desse ajuste é determinada pela busca e pode diferir entre arquiteturas.
 
-O restante do treinamento é uniforme. O otimizador (Adam), a política de agendamento da taxa de aprendizado (aquecimento linear seguido de decaimento por cosseno), o uso de precisão mista automática, as transformações de aumento de dados, o critério de parada antecipada e a métrica de seleção do melhor ponto de verificação são idênticos para todas as arquiteturas, conforme detalhado na Seção~\ref{sub:treinamento-final}. Os treinamentos de duas arquiteturas diferem apenas na arquitetura e nos hiperparâmetros selecionados pela busca para cada uma.
-
-
-\section{Otimização de Hiperparâmetros}
-\label{sec:hpo-metodo}
-
-A configuração de treinamento adotada na versão preliminar deste trabalho foi obtida por busca em grade sobre três variáveis (taxa de aprendizado, \textit{dropout} e extensão do ajuste fino) e reutilizada em todas as arquiteturas subsequentes. Como discutido na Seção~\ref{sec:hpo}, esse procedimento compromete a comparação, pois a diferença entre duas redes passa a misturar capacidade representacional com a adequação de uma configuração ajustada para apenas uma delas.
-
-Nesta tese, cada uma das 24 arquiteturas da Tabela~\ref{tab:familias-arquiteturas} recebe sua própria busca de hiperparâmetros, conduzida de forma independente, com o mesmo espaço de busca e o mesmo orçamento computacional. A busca é realizada com o \textit{framework} Optuna \cite{akiba2019optuna}, empregando o \textit{Tree-structured Parzen Estimator} como amostrador \cite{bergstra2011algorithms}.
-
-\subsection{Espaço de Busca}
-\label{sub:espaco-busca}
-
-O espaço de busca compreende oito hiperparâmetros, consolidados na Tabela~\ref{tab:espaco-busca}. Eles cobrem três dimensões do problema: a dinâmica de otimização (taxa de aprendizado, decaimento de pesos, tamanho do lote), a regularização e a extensão da adaptação ao domínio (taxa de \textit{dropout}, número de blocos descongelados) e a própria formulação da função de perda ($\alpha$, $\gamma$, ativação do termo ordinal e peso ordinal).
-
-\begin{table}[htb]
-	\centering
-	\caption{Espaço de busca de hiperparâmetros. O mesmo espaço é aplicado às 24 arquiteturas, com exceção do conjunto de candidatos de tamanho de lote, restrito por arquitetura em função da memória disponível.}
-	\label{tab:espaco-busca}
-	\resizebox{\linewidth}{!}{%
-		\begin{tabular}{lllp{7.2cm}}
-			\toprule
-			\textbf{Hiperparâmetro} & \textbf{Tipo} & \textbf{Domínio} & \textbf{Papel} \\
-			\midrule
-			\texttt{lr} & Contínuo (log) & $[1 \times 10^{-5};\ 1 \times 10^{-3}]$ & Taxa de aprendizado inicial do otimizador Adam. \\
-			\texttt{dropout\_rate} & Contínuo & $[0{,}10;\ 0{,}60]$ & Regularização aplicada na cabeça de regressão ordinal. \\
-			\texttt{focal\_gamma} & Contínuo & $[1{,}0;\ 4{,}0]$ & Expoente de focalização $\gamma$ da \textit{Focal Loss}. \\
-			\texttt{focal\_alpha} & Contínuo & $[0{,}10;\ 0{,}90]$ & Fator de balanceamento $\alpha$ da \textit{Focal Loss}. \\
-			\texttt{unfreeze\_blocks} & Inteiro & $\{1, 2, 3, 4, 5\}$ & Número de blocos finais do \textit{backbone} submetidos a ajuste fino. \\
-			\texttt{weight\_decay} & Contínuo (log) & $[1 \times 10^{-6};\ 1 \times 10^{-3}]$ & Regularização $L_2$ sobre os pesos. \\
-			\texttt{batch\_size} & Categórico & Definido por arquitetura & Tamanho do lote; candidatos restritos pela memória exigida por cada rede. \\
-			\texttt{use\_ordinal\_loss} & Categórico & $\{\text{verdadeiro},\ \text{falso}\}$ & Decide entre a \textit{Focal Loss} pura e a combinação com o termo ordinal. \\
-			\texttt{ordinal\_weight} ($\omega$) & Contínuo & $[0{,}05;\ 0{,}95]$ & Condicional: amostrado apenas quando \texttt{use\_ordinal\_loss} é verdadeiro. \\
-			\bottomrule
-		\end{tabular}%
-	}
-\end{table}
-
-O espaço tem dois aspectos particulares. O primeiro é a condicionalidade entre \texttt{use\_ordinal\_loss} e \texttt{ordinal\_weight}. Quando a variável categórica é falsa, o peso ordinal não é amostrado e a perda reduz-se à \textit{Focal Loss} pura (Equação~\ref{eq:perda-hibrida} com $\omega = 0$); quando é verdadeira, o peso é amostrado no intervalo $[0{,}05;\ 0{,}95]$. O TPE representa essa estrutura em árvore diretamente e não gasta avaliações em regiões inertes: um valor de $\omega$ sob o ramo desativado não teria efeito sobre o objetivo, e amostrá-lo adicionaria ruído à estimativa das densidades. Assim, a escolha entre as duas formulações da perda é um resultado da campanha, reportado no Capítulo~\ref{cap:resultados}.
-
-O segundo é a restrição do \texttt{batch\_size} por arquitetura. Com entrada de $1536 \times 1536$ \textit{pixels}, a memória exigida por amostra cresce com o tamanho do \textit{backbone}. Um conjunto único de candidatos causaria falhas de alocação nas redes maiores, e um valor único e pequeno prejudicaria as menores, que se beneficiam de lotes maiores. Adotou-se um conjunto de dois candidatos por arquitetura, ambos executáveis na GPU disponível. Este é o único componente do espaço de busca que difere entre arquiteturas, por restrição de hardware.
-
-\subsection{Protocolo de Busca}
-\label{sub:protocolo-busca}
-
-Cada tentativa (\textit{trial}) do estudo Optuna consiste em treinar a arquitetura com a configuração amostrada por um número reduzido de épocas, em um treinamento indireto (\textit{proxy}), e retornar o melhor coeficiente kappa quadrático ponderado alcançado no conjunto de validação. O amostrador TPE utiliza essa sequência de avaliações para concentrar progressivamente as tentativas seguintes nas regiões promissoras do espaço.
-
-O orçamento adotado foi de 6 tentativas por arquitetura, com 15 épocas cada. Com 24 arquiteturas, imagens de entrada de $1536 \times 1536$ \textit{pixels} e uma única GPU de uso geral, um orçamento maior tornaria a campanha inviável no tempo disponível. Esse orçamento tem duas limitações, retomadas no Capítulo~\ref{cap:conclusao}. Seis tentativas em um espaço de nove dimensões constituem uma amostragem esparsa; o TPE concentra as tentativas posteriores nas regiões promissoras, mas não garante que o ótimo global seja alcançado. Além disso, 15 épocas são um substituto imperfeito para o treinamento completo de 40 épocas, e configurações de convergência lenta podem ser subestimadas. Optou-se por cobrir 24 arquiteturas de cinco famílias sob um protocolo uniforme, em vez de otimizar exaustivamente poucas arquiteturas.
-
-A métrica de otimização é o kappa quadrático ponderado, pela natureza ordinal da tarefa: uma configuração que erra por um grau é preferível a outra que erra por três, distinção que a acurácia não captura.
-
-\subsection{Treinamento Final}
-\label{sub:treinamento-final}
-
-Concluída a busca, a configuração de melhor desempenho é utilizada para treinar a arquitetura por 40 épocas, com o seguinte protocolo, comum a todas as arquiteturas:
-
-\begin{itemize}
-	\item Otimizador Adam, com a taxa de aprendizado e o decaimento de pesos selecionados pela busca.
-	\item Agendamento da taxa de aprendizado com aquecimento (\textit{warm-up}) linear ao longo da primeira época, seguido de decaimento por cosseno ao longo das épocas restantes \cite{loshchilov2017sgdr}. O aquecimento evita que as camadas recém-inicializadas da cabeça ordinal produzam gradientes desestabilizadores sobre as camadas pré-treinadas nos primeiros passos.
-	\item Precisão mista automática, com representação de meia precisão e escalonamento dinâmico da perda \cite{micikevicius2018mixed}. Sem ela, as arquiteturas maiores não cabem na memória disponível na resolução de entrada adotada.
-	\item Aumento de dados por transposição, espelhamento vertical e horizontal, e perturbação aleatória de brilho e contraste, aplicados no nível do recorte antes da montagem do mosaico. As transformações geométricas são apropriadas ao domínio, uma vez que a orientação de um fragmento de biópsia na lâmina é arbitrária e não carrega informação diagnóstica.
-	\item Parada antecipada: o treinamento é interrompido quando o kappa quadrático de validação deixa de melhorar por um número fixo de épocas consecutivas, e retém-se o ponto de verificação de melhor kappa.
-\end{itemize}
-
-\subsection{Divisão dos Dados na Campanha}
-\label{sub:divisao-campanha}
-
-O conjunto de treinamento resultante da filtragem por entropia é particionado em cinco dobras estratificadas. Uma delas é mantida à parte e utilizada como conjunto de validação, cumprindo dois papéis: é sobre ela que o TPE avalia cada tentativa da busca, e é sobre ela que se define o ponto de verificação retido no treinamento final. O conjunto de teste, com 1.592 lâminas separadas antes de qualquer etapa de processamento e jamais submetido à filtragem por entropia, é reservado para a avaliação final e não participa da seleção de hiperparâmetros, época, arquitetura ou estratégia de \textit{ensemble}.
-
-Como a busca seleciona a configuração com melhor desempenho de validação, o valor de validação da configuração vencedora é otimista por construção e superestimaria a generalização do método. Por isso, todas as métricas comparativas do Capítulo~\ref{cap:resultados} referem-se ao conjunto de teste independente.
+O restante do treinamento é uniforme. O otimizador (Adam), a política de agendamento da taxa de aprendizado (aquecimento linear seguido de decaimento por cosseno), o uso de precisão mista automática, as transformações de aumento de dados, o critério de parada antecipada e a métrica de seleção do melhor ponto de verificação são idênticos para todas as arquiteturas, conforme o protocolo da Seção~\ref{sub:protocolo-treinamento}. Os treinamentos de duas arquiteturas diferem apenas na arquitetura e nos hiperparâmetros selecionados pela busca para cada uma.
 
 
 \section{Estudo de Espaços de Cores}
@@ -355,12 +551,18 @@ O estudo usa a melhor arquitetura de cada família, em vez das 24, por custo: av
 As cinco configurações avaliadas, além do RGB de referência, são:
 
 \begin{enumerate}
-	\item XYZ: conversão colorimétrica linear para o espaço CIE 1931, no qual o canal $Y$ isola a luminância percebida.
+	\item XYZ: conversão colorimétrica linear para o espaço CIE 1931 \cite{smith1931cie}, no qual o canal $Y$ isola a luminância percebida.
 	\item HED: deconvolução de coloração \cite{ruifrok2001quantification}, que decompõe cada \textit{pixel} nas contribuições estimadas de hematoxilina, eosina e diaminobenzidina. É a única codificação específica do domínio entre as avaliadas e a única com motivação biológica direta, pois os canais aproximam a concentração de cada corante e separam a informação nuclear da estromal.
-	\item HSV: decomposição em matiz, saturação e valor, que concentra a intensidade em um único canal e a informação cromática nos demais.
-	\item LUV: espaço CIE 1976 $L^{*}u^{*}v^{*}$, perceptualmente uniforme, no qual distâncias euclidianas aproximam diferenças de cor percebidas.
-	\item LUV com CLAHE no canal $L^{*}$: a codificação anterior com equalização adaptativa de histograma com limitação de contraste, aplicada apenas ao canal de luminância \cite{zuiderveld1994contrast}, com limite de recorte $2{,}0$ e vizinhanças de $8 \times 8$ \textit{tiles}.
+	\item HSV: decomposição em matiz, saturação e valor \cite{smith1978color}, que concentra a intensidade em um único canal e a informação cromática nos demais.
+	\item LUV: espaço CIE 1976 $L^{*}u^{*}v^{*}$ \cite{cie2004colorimetry}, perceptualmente uniforme, no qual distâncias euclidianas aproximam diferenças de cor percebidas.
+	\item CLAHE no canal $L^{*}$: equalização adaptativa de histograma com limitação de contraste \cite{pizer1987adaptive, zuiderveld1994contrast}, com limite de recorte $2{,}0$ e vizinhanças de $8 \times 8$ \textit{tiles}, aplicada apenas ao canal de luminância $L^{*}$ após a conversão para o espaço CIELAB, seguida do retorno a RGB. Diferentemente das demais, essa variante não muda a codificação dos canais recebidos pela rede, que permanecem em RGB: é um realce de contraste local que preserva a cromaticidade.
 \end{enumerate}
+
+A Figura~\ref{fig:espacos-cores} mostra um mesmo recorte nas seis codificações. A primeira coluna exibe os três canais codificados como se fossem vermelho, verde e azul (falsa cor), que é o tensor efetivamente recebido pela rede; as demais exibem cada canal isoladamente. No XYZ, os três canais são quase idênticos entre si, pois a conversão é uma combinação linear dos canais RGB. No HED, o canal de hematoxilina concentra-se nos núcleos, e o de eosina, no estroma e no citoplasma, o que ilustra a separação entre informação nuclear e estromal que motiva essa codificação. No HSV, o canal de matiz é praticamente constante sobre o tecido, porque as cores de uma lâmina H\&E ocupam uma faixa estreita de matizes, e a informação estrutural passa aos canais de saturação e valor. No LUV, a estrutura concentra-se no canal $L^{*}$, enquanto $u^{*}$ e $v^{*}$ variam pouco; o CLAHE amplia o contraste local da luminância e realça contornos glandulares e nucleares sem alterar a cromaticidade.
+
+A Figura~\ref{fig:espacos-cores} utiliza um mesmo recorte de $256 \times 256$ \textit{pixels}, de uma lâmina ISUP 5 do teste. Em cada linha, a primeira coluna reúne os três canais em falsa cor, e as demais mostram os canais em escala de cinza (0--255). As densidades ópticas do HED foram reescaladas para esse intervalo apenas para visualização, com uma escala única por canal.
+
+
 
 Três decisões de protocolo isolam o efeito do espaço de cores. A primeira diz respeito ao momento da conversão: a transformação cromática é aplicada a cada recorte individualmente, antes da montagem do mosaico e antes das transformações estocásticas de aumento de dados. Aplicá-la após o aumento faria com que a perturbação de brilho e contraste, definida em RGB, interagisse de maneira distinta com cada codificação, contaminando a comparação.
 
@@ -373,19 +575,55 @@ Quanto aos hiperparâmetros, mantêm-se os selecionados pela busca na configura�
 \section{Estudo da Composição da Imagem de Entrada}
 \label{sec:composicao-metodo}
 
-O segundo estudo de representação incide sobre a geometria da imagem composta, mantendo fixos a arquitetura, os hiperparâmetros e o espaço de cores. Duas variantes são contrastadas com a configuração de referência de 36 recortes em resolução nativa, justapostos em grade $6 \times 6$:
+O segundo estudo de representação avalia como a geometria da imagem composta influencia a classificação dos graus ISUP. A configuração de referência é a grade de 36 recortes em resolução nativa descrita na Seção~\ref{sub:patches}. A partir dos recortes extraídos e ordenados pelo mesmo procedimento, investigam-se duas alterações na montagem: a sobreposição entre recortes e o redimensionamento com ampliação da grade.
 
-\begin{itemize}
-	\item Sobreposição de 10\% (Seção~\ref{subsub:overlap}): os recortes são posicionados com sobreposição de 25 \textit{pixels} nas faixas de contato, cujos valores são combinados pela média aritmética. A imagem composta reduz-se a $1411 \times 1411$ \textit{pixels}. O experimento verifica se a suavização das fronteiras entre recortes, que constituem descontinuidades sem correspondência biológica, beneficia a extração de características.
-	\item Redimensionamento a 25\% com 49 recortes (Seção~\ref{subsub:resize}): cada recorte é reduzido de $256 \times 256$ para $64 \times 64$ \textit{pixels} e o número de posições da grade é ampliado para $7 \times 7$, resultando em uma entrada de $448 \times 448$ \textit{pixels}. O experimento contrasta cobertura espacial e resolução por recorte a um custo computacional aproximadamente uma ordem de grandeza inferior.
-\end{itemize}
+Ambas as variantes são avaliadas sobre a melhor arquitetura da família EfficientNet, mantendo fixos o espaço de cores e os hiperparâmetros selecionados para a configuração de referência. O estudo fica restrito a essa família; a extensão às demais famílias é prevista como trabalho futuro.
 
-Ambas as variantes são avaliadas sobre a melhor arquitetura da família EfficientNet, com os hiperparâmetros herdados da configuração de referência. Diferentemente do estudo de espaços de cores, usa-se uma única família porque o efeito investigado é geométrico e, em princípio, depende menos do paradigma arquitetural do que o efeito cromático. A extensão às demais famílias fica como trabalho futuro.
+\subsection{Variante com Sobreposição entre Recortes}
+\label{subsub:overlap}
+
+A grade de referência descrita na Seção~\ref{sub:patches} justapõe os recortes lado a lado, sem sobreposição. As fronteiras entre recortes adjacentes na imagem composta constituem descontinuidades abruptas, e recortes vizinhos na grade não são necessariamente vizinhos na lâmina original, uma vez que a ordenação é realizada segundo a densidade tecidual. Dessa forma, dois recortes posicionados lado a lado podem ter sido extraídos de regiões espacialmente distantes da WSI. As camadas convolucionais, cujos campos receptivos podem atravessar essas fronteiras, processam também as junções entre recortes sem correspondência espacial na lâmina original.
+
+A primeira variante de composição investiga a redução desse efeito por meio da sobreposição entre recortes vizinhos durante a montagem da imagem composta. Adotou-se uma sobreposição de 10\% da aresta do recorte, isto é, $\lfloor 0{,}1 \times 256 \rfloor = 25$ \textit{pixels}. Ao posicionar cada recorte na grade, as regiões superior e esquerda que se sobrepõem ao conteúdo previamente depositado no mosaico não substituem esse conteúdo. Nesses pontos, os valores dos dois recortes são combinados por média aritmética simples, com peso $0{,}500$ para cada um. O procedimento produz uma transição gradual entre recortes adjacentes, em vez de uma fronteira abrupta.
+
+A sobreposição também modifica a dimensão da imagem composta. Para uma grade $G \times G$ de recortes de aresta $h$, com sobreposição $ov$, a aresta da imagem resultante é dada por
+
+$$
+G \cdot h - (G-1) \cdot ov.
+$$
+
+Com $G = 6$, $h = 256$ e $ov = 25$, a entrada da rede passa de $1536 \times 1536$ para $1411 \times 1411$ \textit{pixels}. Essa configuração corresponde a uma redução de aproximadamente 15,6\% na área da imagem em relação à configuração de referência. O experimento combina, portanto, a modificação das fronteiras entre recortes com uma redução da dimensão da entrada.
+
+\subsection{Variante com Redimensionamento dos Recortes}
+\label{subsub:resize}
+
+A segunda variante investiga o compromisso entre cobertura espacial e resolução dos recortes. A configuração de referência utiliza 36 \textit{patches} de $256 \times 256$ \textit{pixels}, preservando a resolução nativa de cada região, mas limitando o número de regiões representadas na imagem composta. Uma alternativa é ampliar o número de recortes retidos por lâmina e, simultaneamente, reduzir a resolução individual dos \textit{patches}, de modo a aumentar a cobertura espacial sem produzir um crescimento proporcional na dimensão da entrada e no custo computacional.
+
+Para avaliar esse compromisso, cada recorte foi redimensionado para 75\% de sua aresta original, passando de $256 \times 256$ para $192 \times 192$ \textit{pixels} (interpolação por área), e o conjunto de candidatos lidos por lâmina foi ampliado de 36 para 49 recortes. Na montagem, mantém-se a grade $6 \times 6$ da referência, preenchida com os 36 candidatos de maior proporção de tecido. A imagem composta resultante possui $1152 \times 1152$ \textit{pixels}, cerca de 56\% da área da configuração de referência. O redimensionamento é aplicado individualmente a cada recorte antes da montagem do mosaico e de forma determinística tanto no treinamento quanto na inferência. Ele precede as transformações estocásticas de aumento de dados, evitando que a interpolação seja aplicada sobre imagens já modificadas.
+
+A variante representa o mesmo número de regiões da referência, escolhidas em um conjunto maior de candidatos, com resolução individual menor. O experimento avalia, portanto, principalmente o efeito da perda de resolução por recorte, e se a seleção entre mais candidatos a compensa, em troca da redução da dimensão da entrada e do custo computacional.
+
+
+\subsection{Comparação Visual das Composições}
+\label{subsub:comparacao-composicoes}
+
+A Figura~\ref{fig:composicao-entrada} mostra a mesma lâmina (ISUP 5, conjunto de teste) na configuração de referência e nas duas variantes, montadas com a mesma rotina usada no treinamento e desenhadas na mesma escala de \textit{pixels}. A linha inferior amplia, em cada composição, uma janela em torno da junção das quatro primeiras posições da grade.
+
+A Figura~\ref{fig:composicao-entrada} mostra a mesma lâmina e mantém a escala de \textit{pixels} entre painéis. A referência usa 36 recortes de $256 \times 256$ justapostos; a sobreposição combina pela média faixas de 25 \textit{pixels}; o redimensionamento reduz os recortes a $192 \times 192$. O contorno pontilhado delimita a entrada de referência, e o retângulo amarelo indica a ampliação da linha inferior, com as fronteiras entre recortes tracejadas.
+
+
+
+Na composição justaposta (Figura~\ref{fig:composicao-entrada}a), a fronteira entre recortes é uma aresta nítida. Com a sobreposição (Figura~\ref{fig:composicao-entrada}b), essa aresta é substituída por uma faixa de 25 \textit{pixels} em que os dois recortes aparecem simultaneamente, com metade da intensidade cada um. Como recortes vizinhos na grade não são vizinhos na lâmina, a faixa não é uma transição entre regiões contíguas, e sim a superposição de duas regiões distintas. Quando um dos recortes contém fundo, a média produz bandas claras de tecido esmaecido, visíveis no mosaico completo como uma grade de linhas pálidas. Pela geometria da montagem, $1 - (1411 - 5 \cdot 25)^2 / 1411^2 \approx 16{,}9\%$ dos \textit{pixels} da entrada pertencem a alguma faixa mesclada, independentemente da lâmina. Um recorte em posição interior da grade preserva sem mescla apenas $(256 - 2 \cdot 25)^2 / 256^2 \approx 64{,}8\%$ de seus \textit{pixels}.
+
+Na variante redimensionada (Figura~\ref{fig:composicao-entrada}c), as fronteiras voltam a ser arestas nítidas, mas cada estrutura ocupa 75\% da extensão linear que tinha na referência: na ampliação, a mesma glândula e os mesmos núcleos aparecem visivelmente menores, e cada \textit{pixel} da entrada condensa cerca de $1{,}78$ \textit{pixel} do recorte original.
+
+\pendente{regenerar o painel (c) da Figura~\ref{fig:composicao-entrada}: a figura atual mostra uma grade $7 \times 7$ com 49 recortes, mas a variante executada usa grade $6 \times 6$ com os 36 recortes de maior proporção de tecido entre 49 candidatos ($1152 \times 1152$ \textit{pixels}).}
+
 
 \section{Avaliação do \textit{Ensemble}}
 \label{sec:ensemble}
 
-As predições de múltiplos modelos são combinadas por técnicas de \textit{ensemble}. Cada modelo produz um vetor de $K = 5$ \textit{logits}, convertidos em probabilidades ordinais pela função sigmoide; para um conjunto de $N$ lâminas, cada membro do \textit{ensemble} fornece, portanto, uma matriz de probabilidades de dimensão $N \times 5$. A partir dela, a classe individual é decodificada pela contagem de limiares com probabilidade superior a $0{,}5$, conforme a Equação~\ref{eq:decodificacao}, resultando em uma matriz de predições discretas de dimensão $N \times |\mathcal{E}|$, onde $\mathcal{E}$ denota o conjunto de membros.
+As predições de múltiplos modelos são combinadas por técnicas de \textit{ensemble}. Cada modelo produz um vetor de $K = 5$ \textit{logits}, convertidos em probabilidades ordinais pela função sigmoide; para um conjunto de $N$ lâminas, cada membro do \textit{ensemble} fornece, portanto, uma matriz de probabilidades de dimensão $N \times 5$. A partir dela, a classe individual é decodificada pela contagem de limiares com probabilidade superior a $0{,}500$, conforme a Equação~\ref{eq:decodificacao}, resultando em uma matriz de predições discretas de dimensão $N \times |\mathcal{E}|$, onde $\mathcal{E}$ denota o conjunto de membros.
 
 As probabilidades contínuas e as predições discretas são os insumos das estratégias de combinação, e o insumo usado distingue os grupos de estratégias avaliados.
 
@@ -393,6 +631,13 @@ As probabilidades contínuas e as predições discretas são os insumos das estr
 \label{sub:composicao-ensemble-metodo}
 
 Na versão preliminar, o \textit{ensemble} era fixado \textit{a priori} com as variantes B0, B3 e B7 da EfficientNet. Nesta tese, sua composição é definida a partir dos resultados da campanha. Consideram-se duas composições: a intrafamília, que combina as melhores variantes de uma mesma família, e a interfamílias, que combina os melhores modelos de famílias distintas. A eficácia de um \textit{ensemble} depende da diversidade dos erros dos modelos combinados, e modelos de paradigmas distintos, como os convolucionais e os baseados em atenção, tendem a errar em amostras diferentes com mais frequência do que variantes de uma mesma família, que compartilham o mesmo viés indutivo.
+
+\subsection{Busca Exaustiva de Comitês}
+\label{sub:busca-comites}
+
+Além das composições pré-definidas, realizou-se uma busca exaustiva sobre todos os subconjuntos de quatro a oito membros do conjunto de 24 modelos da campanha, o que totaliza 1.269.301 comitês. Cada comitê foi avaliado por cinco regras de combinação, definidas sobre um número arbitrário de membros: \texttt{mean}, \texttt{weighted\_mean}, \texttt{majority\_vote}, \texttt{weighted\_vote} e \texttt{median}. A regra \texttt{max} não entrou na busca por ter desempenho inferior nas composições anteriores, e os meta-aprendizes, por exigirem um meta-modelo treinado para cada comitê.
+
+O comitê é escolhido pelo maior kappa de validação, com desempate pelo menor número de membros e, por fim, pelo menor identificador binário do subconjunto. Os pesos das regras ponderadas são os kappas de validação dos membros, como nas composições anteriores. O conjunto de teste não participa da escolha e é usado apenas para reportar o comitê selecionado. Para não armazenar todos os resultados, mantêm-se os 20 melhores comitês de cada regra; esses candidatos são reavaliados do zero em validação, para conferir a precisão numérica da enumeração incremental, e só então avaliados em teste. As métricas macro de precisão, revocação e F1 têm intervalo de confiança de 95\% por \textit{bootstrap}, como nas demais análises.
 
 \subsection{Estratégias de Combinação}
 \label{sub:estrategias-combinacao}
@@ -428,12 +673,12 @@ Foram avaliadas oito estratégias, organizadas em três grupos segundo o insumo 
 
 \subsubsection{Estratégias \textit{Soft}}
 
-As estratégias \textit{soft} combinam as probabilidades de cada limiar ordinal e só então decodificam a classe final, aplicando o limiar de $0{,}5$ sobre o vetor combinado. Dessa forma, a informação de confiança é preservada até a agregação.
+As estratégias \textit{soft} combinam as probabilidades de cada limiar ordinal e só então decodificam a classe final, aplicando o limiar de $0{,}500$ sobre o vetor combinado. Dessa forma, a informação de confiança é preservada até a agregação.
 
 \begin{itemize}
 	\item \texttt{mean}: a probabilidade combinada de cada limiar é a média aritmética simples das probabilidades dos membros. É a regra de referência, trata todos os membros como igualmente competentes e não exige informação além das próprias predições.
 
-	\item \texttt{weighted\_mean}: a média é ponderada pela competência estimada de cada membro, medida pelo coeficiente kappa quadrático no conjunto de validação. Sendo $\kappa_m$ o kappa de validação do membro $m$, o peso normalizado é $\pi_m = \kappa_m / \sum_{m' \in \mathcal{E}} \kappa_{m'}$, e a probabilidade combinada do limiar $k$ é $\sum_{m} \pi_m \, p_{k}^{(m)}$. Os pesos são estimados na validação porque ponderar pelo desempenho no teste incorporaria à regra informação do próprio conjunto de avaliação, produzindo uma estimativa otimista.
+	\item \texttt{weighted\_mean}: a média é ponderada pela competência estimada de cada membro, medida pelo coeficiente QWK no conjunto de validação. Sendo $\kappa_m$ o kappa de validação do membro $m$, o peso normalizado é $\pi_m = \kappa_m / \sum_{m' \in \mathcal{E}} \kappa_{m'}$, e a probabilidade combinada do limiar $k$ é $\sum_{m} \pi_m \, p_{k}^{(m)}$. Os pesos são estimados na validação porque ponderar pelo desempenho no teste incorporaria à regra informação do próprio conjunto de avaliação, produzindo uma estimativa otimista.
 
 	\item \texttt{max}: a probabilidade de cada limiar é o valor máximo entre as dos membros. A regra é assimétrica: basta que um membro esteja confiante em um limiar para ativá-lo, o que desloca as predições para os graus mais altos. Ela foi incluída para caracterizar o comportamento do conjunto sob a hipótese de que qualquer detecção isolada de padrão agressivo deve prevalecer, sem expectativa de bom desempenho agregado.
 \end{itemize}
@@ -462,29 +707,29 @@ O terceiro grupo aprende a regra de combinação a partir dos dados, no método 
 
 Os dois meta-modelos são treinados apenas sobre o conjunto de validação e aplicados, sem novo ajuste, ao conjunto de teste. Treiná-los sobre as amostras em que os membros foram ajustados os exporia a probabilidades otimistas, não representativas de dados não vistos, e treiná-los sobre o teste invalidaria a avaliação.
 
-Há duas ressalvas na leitura dos resultados desse grupo. A primeira é o risco de sobreajuste ao conjunto de validação, que é finito e cujas amostras difíceis são aquelas em que a regra aprendida mais se afasta das regras fixas. A segunda é que ambos os meta-modelos são classificadores nominais: tratam os seis graus como categorias independentes e descartam, na combinação, a estrutura ordinal que o restante do método preserva. Um meta-modelo pode obter acurácia superior às regras fixas e, ao mesmo tempo, produzir erros mais distantes; a leitura conjunta do kappa quadrático e da acurácia adjacente permite detectar esse comportamento.
+Há duas ressalvas na leitura dos resultados desse grupo. A primeira é o risco de sobreajuste ao conjunto de validação, que é finito e cujas amostras difíceis são aquelas em que a regra aprendida mais se afasta das regras fixas. A segunda é que ambos os meta-modelos são classificadores nominais: tratam os seis graus como categorias independentes e descartam, na combinação, a estrutura ordinal que o restante do método preserva. Um meta-modelo pode obter acurácia superior às regras fixas e, ao mesmo tempo, produzir erros mais distantes; a leitura conjunta do QWK e da acurácia adjacente permite detectar esse comportamento.
 
 \subsection{Exemplo Numérico}
 \label{sub:exemplo-ensemble}
 
-Um exemplo ilustra a diferença entre as regras. A Tabela~\ref{tab:exemplo_ensemble} apresenta os vetores de probabilidade produzidos por três membros para uma mesma lâmina, em que cada posição $t_k$ corresponde à probabilidade estimada de que o grau da amostra seja maior ou igual a $k$. A decodificação individual conta quantos limiares excedem $0{,}5$: o membro A ativa quatro limiares e prediz ISUP 4; o B ativa dois e prediz ISUP 2; o C ativa três e prediz ISUP 3. Trata-se de um caso de discordância total, o cenário mais difícil para uma regra de combinação. Supõem-se kappas de validação de $0{,}85$, $0{,}88$ e $0{,}86$ para A, B e C, o que corresponde a pesos normalizados de aproximadamente $0{,}328$, $0{,}340$ e $0{,}332$.
+Um exemplo ilustra a diferença entre as regras. A Tabela~\ref{tab:exemplo_ensemble} apresenta os vetores de probabilidade produzidos por três membros para uma mesma lâmina, em que cada posição $t_k$ corresponde à probabilidade estimada de que o grau da amostra seja maior ou igual a $k$. A decodificação individual conta quantos limiares excedem $0{,}500$: o membro A ativa quatro limiares e prediz ISUP 4; o B ativa dois e prediz ISUP 2; o C ativa três e prediz ISUP 3. Trata-se de um caso de discordância total, o cenário mais difícil para uma regra de combinação. Supõem-se kappas de validação de $0{,}850$, $0{,}880$ e $0{,}860$ para A, B e C, o que corresponde a pesos normalizados de aproximadamente $0{,}328$, $0{,}340$ e $0{,}332$.
 
 \begin{table}[htb]
 	\centering
-	\caption{Exemplo numérico das estratégias de combinação para uma mesma amostra, sob discordância total entre os três membros. Cada coluna $t_k$ contém a probabilidade estimada de que o grau seja maior ou igual a $k$; a classe final das regras \textit{soft} é o número de limiares com probabilidade superior a 0,5.}
+	\caption{Exemplo numérico das estratégias de combinação sob discordância entre membros.}
 	\label{tab:exemplo_ensemble}
 	\resizebox{\linewidth}{!}{%
 	\begin{tabular}{lccccc|c}
 		\toprule
 		\textbf{Membro / Estratégia} & $t_1$ & $t_2$ & $t_3$ & $t_4$ & $t_5$ & \textbf{Classe} \\
 		\midrule
-		Membro A ($\kappa_{val} = 0{,}85$) & 0,99 & 0,95 & 0,55 & 0,52 & 0,10 & ISUP 4 \\
-		Membro B ($\kappa_{val} = 0{,}88$) & 0,98 & 0,91 & 0,47 & 0,12 & 0,03 & ISUP 2 \\
-		Membro C ($\kappa_{val} = 0{,}86$) & 0,99 & 0,93 & 0,51 & 0,20 & 0,05 & ISUP 3 \\
+		Membro A ($\kappa_{val} = 0{,}850$) & 0,990 & 0,950 & 0,550 & 0,520 & 0,100 & ISUP 4 \\
+		Membro B ($\kappa_{val} = 0{,}880$) & 0,980 & 0,910 & 0,470 & 0,120 & 0,030 & ISUP 2 \\
+		Membro C ($\kappa_{val} = 0{,}860$) & 0,990 & 0,930 & 0,510 & 0,200 & 0,050 & ISUP 3 \\
 		\midrule
-		\texttt{mean}           & 0,99 & 0,93 & \textbf{0,51} & 0,28 & 0,06 & \textbf{ISUP 3} \\
-		\texttt{weighted\_mean} & 0,99 & 0,93 & \textbf{0,51} & 0,28 & 0,06 & \textbf{ISUP 3} \\
-		\texttt{max}            & 0,99 & 0,95 & 0,55 & \textbf{0,52} & 0,10 & \textbf{ISUP 4} \\
+		\texttt{mean}           & 0,990 & 0,930 & \textbf{0,510} & 0,280 & 0,060 & \textbf{ISUP 3} \\
+		\texttt{weighted\_mean} & 0,990 & 0,930 & \textbf{0,510} & 0,280 & 0,060 & \textbf{ISUP 3} \\
+		\texttt{max}            & 0,990 & 0,950 & 0,550 & \textbf{0,520} & 0,100 & \textbf{ISUP 4} \\
 		\midrule
 		\texttt{majority\_vote} & \multicolumn{5}{c|}{votos 4, 2, 3: empate tríplice; mediana $= 3$} & \textbf{ISUP 3} \\
 		\texttt{weighted\_vote} & \multicolumn{5}{c|}{massas: ISUP 4 (0,328), ISUP 2 (0,340), ISUP 3 (0,332)} & \textbf{ISUP 2} \\
@@ -494,7 +739,7 @@ Um exemplo ilustra a diferença entre as regras. A Tabela~\ref{tab:exemplo_ensem
 	}
 \end{table}
 
-A média aritmética por limiar produz o vetor $(0{,}99;\ 0{,}93;\ 0{,}51;\ 0{,}28;\ 0{,}06)$, no qual três posições superam $0{,}5$, resultando em ISUP 3. A decisão do terceiro limiar ($0{,}51$) é sustentada por dois membros, e a discordância isolada do membro A no quarto limiar ($0{,}52$ contra $0{,}12$ e $0{,}20$) é diluída pela média, que resulta em $0{,}28$. A média ponderada produz o mesmo resultado: como os kappas de validação são próximos, os pesos são quase uniformes e a regra se aproxima da média simples. A ponderação só faz diferença quando os membros têm competências bem distintas.
+A média aritmética por limiar produz o vetor $(0{,}990;\ 0{,}930;\ 0{,}510;\ 0{,}280;\ 0{,}060)$, no qual três posições superam $0{,}500$, resultando em ISUP 3. A decisão do terceiro limiar ($0{,}510$) é sustentada por dois membros, e a discordância isolada do membro A no quarto limiar ($0{,}520$ contra $0{,}120$ e $0{,}200$) é diluída pela média, que resulta em $0{,}280$. A média ponderada produz o mesmo resultado: como os kappas de validação são próximos, os pesos são quase uniformes e a regra se aproxima da média simples. A ponderação só faz diferença quando os membros têm competências bem distintas.
 
 A regra do máximo preserva o valor isolado do membro A e eleva a predição para ISUP 4, o que mostra por que essa estratégia tende a superestimar o grau.
 
@@ -506,13 +751,13 @@ Entre as regras \textit{hard}, o voto majoritário encontra um empate tríplice,
 Embora as oito regras sejam comparadas experimentalmente no Capítulo~\ref{cap:resultados}, uma aplicação prática exige que uma delas seja fixada, uma vez que não é possível escolher a estratégia caso a caso sem conhecer o rótulo verdadeiro. Os critérios adotados para essa fixação, em ordem de precedência, são:
 
 \begin{enumerate}
-	\item desempenho no conjunto de teste, aferido principalmente pelo kappa quadrático e verificado quanto à sobreposição dos intervalos de confiança, pois diferenças que não sobrevivem à incerteza amostral não fundamentam a escolha;
+	\item desempenho no conjunto de validação, aferido principalmente pelo QWK e verificado quanto à sobreposição dos intervalos de confiança, pois diferenças que não sobrevivem à incerteza amostral não fundamentam a escolha;
 	\item coerência ordinal, verificada pela acurácia adjacente: entre estratégias de kappa equivalente, prefere-se a que produz menor proporção de erros não adjacentes;
 	\item ausência de caso indefinido, isto é, a regra deve produzir uma decisão para qualquer configuração de entradas;
 	\item parcimônia, entendida como a ausência de dependência de um estágio adicional de treinamento. Entre uma regra fixa e um meta-aprendiz de desempenho estatisticamente indistinguível, prefere-se a regra fixa, por não introduzir um segundo modelo a ser ajustado, versionado e revalidado, nem o risco de sobreajuste ao conjunto de validação.
 \end{enumerate}
 
-\pendente{fixar a estratégia de operação à luz dos resultados da Seção~\ref{sec:ensemble-resultados}, justificando a escolha pelos quatro critérios acima e explicitando quais deles foram decisivos. Caso um meta-aprendiz supere as regras fixas de forma que sobreviva aos intervalos de confiança, o critério de parcimônia cede, mas a dependência do conjunto de validação deve ser registrada como limitação operacional.}
+Aplicados aos resultados da Seção~\ref{sub:estrategia-selecionada}, os critérios levaram à média das probabilidades (\texttt{mean}) sobre a composição intrafamília. O primeiro critério eliminou as regras que não superaram o melhor membro na validação (regra do máximo, \textit{Gradient Boosting} e voto ponderado), e as demais ficaram em uma faixa de $0{,}002$ em kappa; o segundo não as distinguiu; o terceiro e o quarto foram decisivos, por dispensarem regra de desempate e estágio adicional de treinamento.
 
 Os resultados das demais estratégias são mantidos no texto para caracterizar o comportamento do método em casos de discordância entre os membros.
 
@@ -521,12 +766,37 @@ Os resultados das demais estratégias são mantidos no texto para caracterizar o
 
 O desempenho de todos os modelos é aferido por seis métricas, definidas na Seção~\ref{sec:metricas}. Como a tarefa é ordinal, as classes são desbalanceadas e a gravidade dos erros é assimétrica, nenhum indicador isolado descreve adequadamente o comportamento do modelo.
 
-A métrica principal é o coeficiente kappa quadrático ponderado ($\kappa_{\text{quad}}$), usado como objetivo da busca de hiperparâmetros e como critério de seleção do ponto de verificação durante o treinamento. Enquanto a acurácia trata todos os erros como equivalentes, o kappa quadrático pondera cada discordância pelo quadrado da distância entre o grau predito e o verdadeiro, o que reflete a diferença de gravidade clínica entre os erros.
+A métrica principal é o coeficiente QWK ($\kappa_{\text{quad}}$), usado como objetivo da busca de hiperparâmetros e como critério de seleção do ponto de verificação durante o treinamento. Enquanto a acurácia trata todos os erros como equivalentes, o QWK pondera cada discordância pelo quadrado da distância entre o grau predito e o verdadeiro, o que reflete a diferença de gravidade clínica entre os erros.
+
+No conjunto de teste, todo resultado apresentado informa as seis métricas: $\kappa_{\text{quad}}$, acurácia, $\text{Acc}_{\pm 1}$, macro-precision, macro-recall e macro-F1. Quando uma métrica não se aplica a um resultado, a ausência é justificada no texto ou na legenda. Na validação, reporta-se apenas o $\kappa_{\text{quad}}$, usado como critério de seleção. A sensitivity e a specificity são a exceção a essa regra: não são métricas da graduação em seis classes, mas da decisão binária em cada limiar clínico (ISUP $\geq 1$ e ISUP $\geq 2$). Por isso aparecem apenas na tabela de limiares clínicos, com a justificativa exposta no Capítulo~\ref{cap:resultados}.
 
 A acurácia e a acurácia adjacente ($\text{Acc}_{\pm 1}$) são reportadas em conjunto e medem, respectivamente, a proporção de predições exatamente corretas e a proporção de predições a no máximo um grau do rótulo verdadeiro. O complemento da acurácia adjacente é a proporção de erros não adjacentes, isto é, de predições que diferem em dois ou mais graus, quantidade estabelecida como critério (ii) do objetivo geral no Capítulo~\ref{cap:introducao}. Na versão anterior deste trabalho, esse critério era discutido apenas qualitativamente, por inspeção das matrizes de confusão.
 
-A macro-precisão, a macro-revocação e o macro-F1 são calculados para cada um dos seis graus e promediados com pesos iguais, de modo que a classe ISUP 5, minoritária no conjunto PANDA, contribua tanto quanto a classe ISUP 0. Essas métricas correspondem ao critério (iii) do objetivo geral, referente ao acerto nas classes minoritárias de alto grau, e servem de controle sobre a métrica principal: um modelo com kappa elevado apoiado nas classes frequentes e com baixo desempenho nos graus altos é identificado pela queda das métricas macro. O reporte separado da precisão e da revocação indica a direção do viés. Macro-revocação bem inferior à macro-precisão caracteriza um modelo conservador, que subestima os graus mais altos, comportamento clinicamente mais grave do que o inverso.
+A macro-precision, o macro-recall e o macro-F1 são calculados para cada um dos seis graus e promediados com pesos iguais, de modo que a classe ISUP 5, minoritária no conjunto PANDA, contribua tanto quanto a classe ISUP 0. Essas métricas correspondem ao critério (iii) do objetivo geral, referente ao acerto nas classes minoritárias de alto grau, e servem de controle sobre a métrica principal: um modelo com kappa elevado apoiado nas classes frequentes e com baixo desempenho nos graus altos é identificado pela queda das métricas macro. O reporte separado da precision e do recall indica a direção do viés. Macro-recall bem inferior à macro-precision caracteriza um modelo conservador, que subestima os graus mais altos, comportamento clinicamente mais grave do que o inverso.
 
 As seis métricas são acompanhadas de intervalos de confiança de 95\% estimados por \textit{bootstrap} não paramétrico \cite{efron1979bootstrap}, com 1.000 reamostragens com reposição do conjunto de teste. Com 24 arquiteturas comparadas, além das variantes de espaço de cores, de composição da entrada e de \textit{ensemble}, diferenças pontuais entre médias podem ser flutuação amostral. As conclusões do Capítulo~\ref{cap:resultados} restringem-se às diferenças que sobrevivem a essa incerteza.
 
-Por fim, reportam-se as matrizes de confusão normalizadas por linha. A análise considera a distribuição dos erros em torno da diagonal principal, que as métricas agregadas não localizam: quais pares de graus concentram as confusões e se o deslocamento predominante é para cima ou para baixo na escala.
+Por fim, reportam-se as matrizes de confusão normalizadas por linha, apenas para o conjunto de teste. A análise considera a distribuição dos erros em torno da diagonal principal, que as métricas agregadas não localizam: quais pares de graus concentram as confusões e se o deslocamento predominante é para cima ou para baixo na escala.
+
+
+\section{Protocolo dos Estudos de Ablação}
+\label{sec:ablacao-metodo}
+
+Os estudos de ablação serão usados para estimar a contribuição de cada componente e documentar alternativas que não tragam ganhos consistentes. A configuração de referência será fixada com base na validação antes da avaliação final. Cada contraste modificará um componente por vez, mantendo arquitetura, partições, inicialização, sementes, orçamento de treinamento e demais hiperparâmetros. Serão previstas três sementes pareadas por contraste; eventuais execuções inviabilizadas por recursos computacionais serão identificadas como limitações. Os ensaios sem nova otimização medirão o efeito da intervenção sob a configuração fixada, e não o melhor desempenho possível de cada variante.
+
+Serão comparados: treinamento com e sem filtragem por entropia; perda híbrida com e sem o termo de distância ordinal; perda com e sem focalização, mantendo a codificação cumulativa; entrada RGB frente às codificações alternativas; composição de referência frente à sobreposição e ao redimensionamento; e melhor modelo individual frente ao \textit{ensemble}. Na retirada do termo ordinal, será usado $\omega=0$; na retirada da focalização, será usado $\gamma=0$, mantendo os demais parâmetros. A codificação cumulativa continuará ordinal mesmo sem o termo de distância, de modo que esse contraste não será descrito como remoção de toda a ordinalidade. A classificação nominal constituirá um contraste separado, pois exige alterar também a saída e a perda. No caso da cor, como o CLAHE é aplicado sobre o $L^{*}$ do CIELAB com retorno a RGB, seu efeito é isolado pela comparação direta com a entrada RGB sem realce.
+
+Serão reportadas as seis métricas do protocolo, as diferenças em relação à referência, a variabilidade entre sementes. Para estimar a incerteza das diferenças, será aplicado \textit{bootstrap} pareado sobre as mesmas lâminas de teste; essa incerteza amostral será distinguida da variabilidade de treinamento. Se houver identificação de múltiplas lâminas do mesmo paciente, a reamostragem será agrupada por paciente. Intervalos que incluam zero serão interpretados como evidência inconclusiva de ganho, sem afirmar equivalência entre métodos. Ganhos pequenos serão discutidos em relação à frequência de erros não adjacentes.
+
+Os resultados serão consolidados na Seção~\ref{sec:ablacao-resultados}, incluindo variantes inferiores ou sem benefício demonstrado. A seleção continuará restrita à validação; os resultados no teste servirão para avaliação e discussão, sem orientar novos ajustes.
+
+\section{Protocolo de Explicabilidade nos Estudos de Caso}
+\label{sec:xai-metodo}
+
+A aplicação de XAI integrará os estudos de caso da Seção~\ref{sec:estudos-caso}. Serão examinados os quatro modos de comportamento já previstos: erro não adjacente, erro adjacente, acerto por consenso e discordância entre modelos. As predições serão recalculadas com os modelos finais, e serão registrados o identificador da lâmina, o grau de referência, as saídas individuais e a decisão da regra de agregação fixada na validação.
+
+Para os modelos convolucionais, serão produzidos mapas Grad-CAM, técnica já discutida nos trabalhos relacionados \cite{kosoko2024xai_prostate}. Como a saída é cumulativa, os mapas serão calculados para os escores dos limiares ordinais relevantes ao caso, em vez de pressupor uma saída nominal de seis classes. Serão registrados a camada analisada, o limiar-alvo e o procedimento de normalização. Para arquiteturas cuja adaptação espacial não seja diretamente comparável, a análise será complementada por oclusão de recortes: cada região será substituída por uma referência fixa, definida na validação, e será medida a alteração nas probabilidades cumulativas e no grau predito. O mesmo procedimento permitirá examinar a decisão final do \textit{ensemble}, inclusive quando a agregação não for diferenciável.
+
+Os mapas serão apresentados sobre a imagem composta e relacionados às coordenadas dos recortes na lâmina original, preservando o vínculo com as máscaras do Radboud. Serão comparadas as regiões destacadas com tecido benigno, estroma e padrões de Gleason, distinguindo focos não selecionados no pré-processamento de focos presentes na entrada, mas pouco associados à predição. Essas máscaras serão usadas apenas na análise posterior, sem participação no treinamento ou na escolha dos modelos.
+
+A interpretação verificará se as regiões associadas às decisões coincidem com os focos de alto grau, se há destaque em fundo ou bordas artificiais e se os membros discordantes se apoiam em regiões diferentes. Mapas de atribuição e respostas à oclusão serão tratados como evidências exploratórias do comportamento do modelo, sem atribuir causalidade clínica ou validade diagnóstica às visualizações. A análise registrará também casos em que a explicação não seja estável ou não permita sustentar uma hipótese sobre o erro.

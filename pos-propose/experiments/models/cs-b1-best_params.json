@@ -1,0 +1,15 @@
+{
+  "use_ordinal_loss": true,
+  "lr": 0.00010869797004677294,
+  "dropout_rate": 0.10528859252483509,
+  "focal_gamma": 3.0235490879690055,
+  "focal_alpha": 0.1126045253361395,
+  "unfreeze_blocks": 5,
+  "weight_decay": 0.0009483004018338738,
+  "batch_size": 4,
+  "ordinal_weight": 0.07329726162959471,
+  "aug_sigma": 0.05,
+  "aug_bias": 0.02,
+  "aug_p": 1.0,
+  "color_space": "lab"
+}

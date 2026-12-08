@@ -1,0 +1,52 @@
+Best overall model: EfficientNet-B1  (colour space: clahe_l)
+Selected because it was the TEST-set winner in the b0-b7 family (test QWK=0.8921)
+========================================================================
+
+Backbone hyperparameters:
+{
+  "use_ordinal_loss": true,
+  "lr": 0.00010869797004677294,
+  "dropout_rate": 0.10528859252483509,
+  "focal_gamma": 3.0235490879690055,
+  "focal_alpha": 0.1126045253361395,
+  "unfreeze_blocks": 5,
+  "weight_decay": 0.0009483004018338738,
+  "batch_size": 8,
+  "ordinal_weight": 0.07329726162959471
+}
+
+Validation-set results (bootstrap 1000, 95% CI):
+  Accuracy              :  73.06% ± 1.04%  [71.08%-75.04%]
+  Balanced Accuracy     :  67.76% ± 1.18%  [65.44%-69.87%]
+  Adjacent Acc (±1)     :  94.28% ± 0.54%  [93.21%-95.36%]
+  QW Kappa              :  0.8827 ± 0.0100  [0.8640-0.9013]
+  Linear Kappa          :  0.8054 ± 0.0093  [0.7873-0.8227]
+  Macro F1              :  0.6838 ± 0.0118  [0.6600-0.7052]
+  Macro Precision       :  0.6934 ± 0.0118  [0.6705-0.7152]
+  Macro Recall          :  0.6776 ± 0.0118  [0.6544-0.6987]
+  MCC                   :  0.6637 ± 0.0126  [0.6394-0.6870]
+  MAE                   :  0.3645 ± 0.0171  [0.3311-0.3967]
+  RMSE                  :  0.8200 ± 0.0343  [0.7515-0.8812]
+
+Test-set results (bootstrap 1000, 95% CI):
+  Accuracy              :  72.78% ± 1.10%  [70.45%-74.73%]
+  Balanced Accuracy     :  67.38% ± 1.26%  [64.87%-69.71%]
+  Adjacent Acc (±1)     :  94.08% ± 0.58%  [92.94%-95.15%]
+  QW Kappa              :  0.8797 ± 0.0102  [0.8579-0.8984]
+  Linear Kappa          :  0.8020 ± 0.0097  [0.7816-0.8192]
+  Macro F1              :  0.6792 ± 0.0125  [0.6542-0.7024]
+  Macro Precision       :  0.6884 ± 0.0125  [0.6639-0.7118]
+  Macro Recall          :  0.6738 ± 0.0126  [0.6487-0.6971]
+  MCC                   :  0.6615 ± 0.0133  [0.6335-0.6854]
+  MAE                   :  0.3718 ± 0.0180  [0.3403-0.4115]
+  RMSE                  :  0.8310 ± 0.0348  [0.7643-0.9033]
+
+Checkpoint: models/best-overall-b1-clahe_l.pth
+
+All colour spaces compared (sorted by val QWK):
+colorspace  val_kappa  val_acc  val_balanced_acc  val_adjacent_acc   val_f1  val_mcc  val_mae  test_kappa  test_acc  test_balanced_acc  test_adjacent_acc  test_f1  test_mcc  test_mae
+   clahe_l   0.882739 0.730617          0.677633          0.942841 0.683810 0.663670 0.364460    0.879686  0.727788           0.673777           0.940769 0.679166  0.661525  0.371771
+       luv   0.882595 0.720430          0.668616          0.936616 0.671714 0.651476 0.378042    0.873164  0.702583           0.651408           0.928796 0.653679  0.630148  0.407687
+       xyz   0.878005 0.705716          0.647302          0.936050 0.652398 0.632005 0.395020    0.871769  0.693132           0.629592           0.933207 0.633175  0.617785  0.415249
+       hsv   0.864800 0.690436          0.639130          0.932654 0.645254 0.614399 0.418789    0.870658  0.686830           0.635579           0.936358 0.640656  0.611442  0.416509
+       hed   0.861476 0.662705          0.616107          0.926995 0.614397 0.580367 0.453877    0.850165  0.643982           0.596131           0.916194 0.594053  0.559464  0.487083

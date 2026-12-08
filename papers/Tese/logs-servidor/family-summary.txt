@@ -1,0 +1,13 @@
+EfficientNet family (b0-b7) — Ordinal Focal Loss + Optuna HPO
+Validation-set comparison (noise-cleaned, entropy filter 20%)
+========================================================================
+
+          model  study_best  best_epoch      acc   acc_lo   acc_hi  balanced_acc  balanced_acc_lo  balanced_acc_hi  adjacent_acc  adjacent_acc_lo  adjacent_acc_hi    kappa  kappa_lo  kappa_hi  kappa_linear  kappa_linear_lo  kappa_linear_hi       f1    f1_lo    f1_hi  precision  precision_lo  precision_hi   recall  recall_lo  recall_hi      mcc   mcc_lo   mcc_hi      mae   mae_lo   mae_hi     rmse  rmse_lo  rmse_hi
+EfficientNet-b7    0.849756          33 0.719864 0.698925 0.740252      0.670940         0.645510         0.693282      0.949066         0.938314         0.959253 0.885710  0.865898  0.903767      0.804046         0.784788         0.821390 0.675152 0.649106 0.696775   0.681253      0.655922      0.704240 0.670940   0.645510   0.693282 0.650862 0.624283 0.675569 0.366723 0.333899 0.401811 0.807436 0.742059 0.874083
+EfficientNet-b6    0.850527          37 0.740238 0.720430 0.759479      0.691217         0.669723         0.713651      0.948500         0.937733         0.958121 0.882495  0.861527  0.901806      0.811295         0.792792         0.828164 0.696883 0.674224 0.718866   0.705441      0.682773      0.728432 0.691217   0.669723   0.713651 0.675552 0.652271 0.699074 0.354273 0.322015 0.388229 0.823399 0.752641 0.898027
+EfficientNet-b5    0.846397          10 0.659875 0.638936 0.681947      0.613433         0.590793         0.636774      0.930956         0.919638         0.942275 0.868459  0.849164  0.886783      0.766022         0.747129         0.783833 0.611460 0.588476 0.635557   0.615802      0.592560      0.640569 0.613433   0.590793   0.636774 0.578734 0.553936 0.604252 0.445388 0.413115 0.479924 0.878273 0.813997 0.943224
+
+Best hyperparameters per model:
+  b5: {"use_ordinal_loss": false, "lr": 5.7328757996312314e-05, "dropout_rate": 0.300477984841022, "focal_gamma": 2.9340210558042568, "focal_alpha": 0.3788047929381997, "unfreeze_blocks": 4, "weight_decay": 1.1502864226398218e-05, "batch_size": 8}
+  b6: {"use_ordinal_loss": true, "lr": 0.00010869797004677294, "dropout_rate": 0.10528859252483509, "focal_gamma": 3.0235490879690055, "focal_alpha": 0.1126045253361395, "unfreeze_blocks": 5, "weight_decay": 0.0009483004018338738, "batch_size": 4, "ordinal_weight": 0.07329726162959471}
+  b7: {"use_ordinal_loss": false, "lr": 2.304525419065278e-05, "dropout_rate": 0.35072850771118336, "focal_gamma": 1.786408599668473, "focal_alpha": 0.4258806716166087, "unfreeze_blocks": 5, "weight_decay": 0.0004966557873034798, "batch_size": 4}

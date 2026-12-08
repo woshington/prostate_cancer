@@ -1,0 +1,9 @@
+Swin Transformer family (tiny/small/base) — Ordinal Focal Loss + Optuna HPO
+Validation-set comparison (noise-cleaned, entropy filter 20%)
+========================================================================
+
+    model      qwk      acc  macro_f1   qwk_lo   qwk_hi  study_best  best_epoch
+Swin-base 0.880369 0.715337  0.662461 0.861722 0.897008     0.82183          36
+
+Best hyperparameters per model:
+  base: {"use_ordinal_loss": false, "lr": 1.9441067676350207e-05, "dropout_rate": 0.4594150454410604, "focal_gamma": 3.0224785726382954, "focal_alpha": 0.29580042715430777, "unfreeze_blocks": 5, "weight_decay": 2.549718259555171e-05, "batch_size": 4}

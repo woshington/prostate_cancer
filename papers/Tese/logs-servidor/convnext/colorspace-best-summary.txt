@@ -1,0 +1,52 @@
+Best overall model: ConvNeXt-Tiny  (colour space: clahe_l)
+Selected because it was the TEST-set winner in the ConvNeXt family (test QWK=0.8694)
+========================================================================
+
+Backbone hyperparameters:
+{
+  "use_ordinal_loss": true,
+  "lr": 0.00012172847081122418,
+  "dropout_rate": 0.17046211248738133,
+  "focal_gamma": 3.406590942262119,
+  "focal_alpha": 0.15964051494381667,
+  "unfreeze_blocks": 6,
+  "weight_decay": 0.00020736445177905034,
+  "batch_size": 8,
+  "ordinal_weight": 0.7839152856093508
+}
+
+Validation-set results (bootstrap 1000, 95% CI):
+  Accuracy              :  70.18% ± 1.05%  [68.08%-72.16%]
+  Balanced Accuracy     :  64.91% ± 1.16%  [62.55%-67.12%]
+  Adjacent Acc (±1)     :  94.17% ± 0.54%  [93.15%-95.19%]
+  QW Kappa              :  0.8783 ± 0.0100  [0.8570-0.8971]
+  Linear Kappa          :  0.7915 ± 0.0090  [0.7735-0.8084]
+  Macro F1              :  0.6486 ± 0.0118  [0.6246-0.6710]
+  Macro Precision       :  0.6509 ± 0.0123  [0.6263-0.6748]
+  Macro Recall          :  0.6491 ± 0.0116  [0.6255-0.6712]
+  MCC                   :  0.6283 ± 0.0127  [0.6021-0.6527]
+  MAE                   :  0.3967 ± 0.0169  [0.3650-0.4318]
+  RMSE                  :  0.8481 ± 0.0341  [0.7829-0.9149]
+
+Test-set results (bootstrap 1000, 95% CI):
+  Accuracy              :  67.86% ± 1.16%  [65.60%-70.07%]
+  Balanced Accuracy     :  61.93% ± 1.26%  [59.51%-64.37%]
+  Adjacent Acc (±1)     :  93.32% ± 0.62%  [92.00%-94.39%]
+  QW Kappa              :  0.8650 ± 0.0114  [0.8401-0.8860]
+  Linear Kappa          :  0.7737 ± 0.0103  [0.7519-0.7917]
+  Macro F1              :  0.6184 ± 0.0127  [0.5924-0.6423]
+  Macro Precision       :  0.6198 ± 0.0130  [0.5944-0.6449]
+  Macro Recall          :  0.6193 ± 0.0126  [0.5951-0.6437]
+  MCC                   :  0.6009 ± 0.0139  [0.5740-0.6275]
+  MAE                   :  0.4329 ± 0.0194  [0.3989-0.4732]
+  RMSE                  :  0.8956 ± 0.0372  [0.8295-0.9732]
+
+Checkpoint: models/best-overall-tiny-clahe_l.pth
+
+All colour spaces compared (sorted by val QWK):
+colorspace  val_kappa  val_acc  val_balanced_acc  val_adjacent_acc   val_f1  val_mcc  val_mae  test_kappa  test_acc  test_balanced_acc  test_adjacent_acc  test_f1  test_mcc  test_mae
+   clahe_l   0.878266 0.701754          0.649092          0.941709 0.648649 0.628332 0.396718    0.865024  0.678639           0.619308           0.933207 0.618425  0.600947  0.432892
+       hed   0.875649 0.664403          0.601754          0.941143 0.599558 0.581442 0.432371    0.875591  0.684310           0.625304           0.938878 0.623198  0.608339  0.417139
+       xyz   0.873001 0.679117          0.618758          0.936616 0.619104 0.599562 0.421619    0.872028  0.687461           0.623061           0.933207 0.623588  0.610681  0.420290
+       luv   0.861172 0.635540          0.566724          0.918506 0.558753 0.546073 0.486701    0.846580  0.627599           0.557766           0.913043 0.550077  0.537743  0.512917
+       hsv   0.856169 0.654216          0.588891          0.919638 0.586213 0.567759 0.471986    0.846020  0.643982           0.573695           0.919975 0.570791  0.555745  0.490863

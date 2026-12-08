@@ -1,0 +1,9 @@
+ConvNeXt family (tiny/small/base/large) — Ordinal Focal Loss + Optuna HPO
+Validation-set comparison (noise-cleaned, entropy filter 20%)
+========================================================================
+
+         model      qwk      acc  macro_f1   qwk_lo   qwk_hi  study_best  best_epoch
+ConvNeXt-large 0.870865 0.696095  0.637688 0.850096 0.888742    0.846557          31
+
+Best hyperparameters per model:
+  large: {"use_ordinal_loss": true, "lr": 3.0400644677722014e-05, "dropout_rate": 0.10397531142591361, "focal_gamma": 2.959009480432641, "focal_alpha": 0.5327775591809591, "unfreeze_blocks": 4, "weight_decay": 1.3679014540015272e-06, "batch_size": 2, "ordinal_weight": 0.08022729644102494}

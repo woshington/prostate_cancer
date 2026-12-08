@@ -1,0 +1,12 @@
+origem,k,val_qwk,membros
+busca exaustiva k=7,7,0.9220728278160095,densenet-201 + eff-b0 + eff-b1-resize + eff-b2 + eff-b6 + eff-b7 + resnet-101
+busca exaustiva k=5,5,0.9215606451034546,eff-b0 + eff-b1-resize + eff-b6 + eff-b7 + resnet-18
+busca exaustiva k=6,6,0.9215011596679688,convnext-base + eff-b0 + eff-b2 + eff-b6 + eff-b7 + resnet-101
+busca exaustiva k=8,8,0.9214714765548706,densenet-201 + eff-b0 + eff-b1 + eff-b6 + eff-b7 + resnet-101 + resnet-18 + swin-base
+heuristica: df_greedy,6,0.9180897773882893,eff-b6 + eff-b0 + eff-b2 + densenet-161 + eff-b7 + eff-b1
+heuristica: top_qwk,6,0.9176370071933393,eff-b6 + eff-b7 + eff-b1 + densenet-201 + eff-b0 + densenet-161
+heuristica: all,25,0.914588996787173,convnext-base + convnext-large + convnext-small + convnext-tiny + densenet-121 + densenet-161 + densenet-169 + densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b2 + eff-b3 + eff-b4 + eff-b5 + eff-b6 + eff-b7 + resnet-101 + resnet-152 + resnet-18 + resnet-34 + resnet-50 + swin-base + swin-small + swin-tiny
+heuristica: pareto,2,0.9124559554786849,eff-b0 + eff-b6
+heuristica: one_per_family,5,0.9106463014046215,convnext-tiny + densenet-201 + eff-b6 + resnet-18 + swin-base
+melhor individual,1,0.9011131516753133,eff-b6
+heuristica: cluster_best,5,0.9005173905250341,eff-b6 + densenet-121 + resnet-34 + convnext-small + swin-small

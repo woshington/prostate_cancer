@@ -1,0 +1,6 @@
+ensemble corrigiu 116 predições da B1 e errou 102 que ela acertava (saldo +14, 0.9%)
+apenas um membro acerta: 213 lâminas; o ensemble acerta 46
+os três erram: 216; o ensemble acerta 3
+os três acertam: 883; o ensemble erra 0
+das 102 que a B1 acertava e o ensemble errou: 74 com B7 e B6 errando, 58 reproduzindo a predição comum da B7 e da B6
+erros de 2+ graus: B1 88  ensemble 81

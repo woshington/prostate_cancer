@@ -40,7 +40,7 @@ A Tabela \ref{tab:risk_factors_prostate} apresenta um resumo dos principais fato
 		
 		\hline
 		
-		Fatores genéticos & Mutações em genes como \textit{BRCA1}, \textit{BRCA2} e \textit{HOXB13} estão associadas ao aumento do risco. \\
+		Fatores genéticos & Mutações em genes como \textit{BRCA1} (\textit{BRCA1 DNA Repair Associated}), \textit{BRCA2} (\textit{BRCA2 DNA Repair Associated}) e \textit{HOXB13} (\textit{Homeobox B13}) estão associadas ao aumento do risco. \\
 		
 		\hline
 		
@@ -123,10 +123,8 @@ A Figura~\ref{fig:gleason_patterns} apresenta uma representação esquemática d
 \begin{figure}[htbp]
 	\centering
 	\includegraphics[width=1\textwidth]{figuras/gleason_pattern_and_grade_group.png}
-	\caption{
-		Representação esquemática dos padrões arquiteturais do sistema de Gleason e sua correspondência aos grupos prognósticos (Grade Groups). \\ 
-		Adaptado de \cite{hossain2025}.
-	}
+	\caption{Padrões de Gleason e correspondência aos grupos prognósticos.}
+	\fonte{Adaptado de \cite{hossain2025}.}
 	\label{fig:gleason_patterns}
 \end{figure}
 
@@ -196,7 +194,7 @@ Para um conjunto de $N$ amostras, a função de perda média é dada por:
 	\label{eq:ordinal-loss}
 \end{equation}
 
-Essa formulação penaliza a distância entre a classe prevista e a classe real, de modo que erros mais distantes na escala ordinal recebem penalizações maiores. Como a penalização é quadrática, ela cresce com o quadrado da distância, a mesma ponderação empregada pelo coeficiente kappa quadrático usado na avaliação. A normalização por $K^2$ tem uma função prática: sem ela, o termo ordinal cresceria com o número de classes e dominaria o termo de classificação na soma, exigindo uma recalibração dos pesos a cada mudança de escala do problema. Abordagens como a \textit{Ordinal Focal Loss} estendem essa ideia ao incorporar mecanismos de reponderação dinâmica inspirados na \textit{Focal Loss}, permitindo lidar simultaneamente com a estrutura ordinal e o desbalanceamento de classes \cite{focal_loss_iot,ma2025ordinal}.
+Essa formulação penaliza a distância entre a classe prevista e a classe real, de modo que erros mais distantes na escala ordinal recebem penalizações maiores. Como a penalização é quadrática, ela cresce com o quadrado da distância, a mesma ponderação empregada pelo coeficiente QWK usado na avaliação. A normalização por $K^2$ tem uma função prática: sem ela, o termo ordinal cresceria com o número de classes e dominaria o termo de classificação na soma, exigindo uma recalibração dos pesos a cada mudança de escala do problema. Abordagens como a \textit{Ordinal Focal Loss} estendem essa ideia ao incorporar mecanismos de reponderação dinâmica inspirados na \textit{Focal Loss}, permitindo lidar simultaneamente com a estrutura ordinal e o desbalanceamento de classes \cite{focal_loss_iot,ma2025ordinal}.
 	
 \subsection{Redes Neurais Convolucionais}
 
@@ -250,77 +248,52 @@ Especificamente, o método considera três dimensões principais da rede: profun
 
 onde $\alpha$, $\beta$ e $\gamma$ são constantes positivas determinadas empiricamente por meio de uma busca em um pequeno espaço de arquiteturas, sujeitas à restrição $\alpha \cdot \beta^2 \cdot \gamma^2 \approx 2$, garantindo que o custo computacional aumente de forma controlada a cada incremento de $\phi$.
 
-Como ilustrado na Figura \ref{fig:efficientnet_scaling}, esse mecanismo de escalonamento composto ajusta a largura (número de canais), a profundidade (número de camadas) e a resolução (dimensão da entrada) de forma proporcional. Em comparação com o escalonamento de uma única dimensão, essa abordagem obtém melhor desempenho preditivo com menos parâmetros e menor custo computacional.
+A Figura \ref{fig:efficientnet_scaling} compara as estratégias de escalonamento. A partir de uma rede de referência (a), o escalonamento de largura (b) aumenta o número de canais de cada camada; o de profundidade (c) acrescenta camadas; e o de resolução (d) amplia a dimensão $H \times W$ da imagem de entrada. Ampliar apenas uma dessas dimensões tende a saturar rapidamente: redes mais profundas tornam-se difíceis de treinar, redes mais largas capturam padrões pouco refinados e resoluções maiores exigem campos receptivos e canais compatíveis para serem aproveitadas. O escalonamento composto (e) amplia as três dimensões de forma uniforme, com proporções fixadas pelos coeficientes $\alpha$, $\beta$ e $\gamma$.
+
+Na Figura~\ref{fig:efficientnet_scaling}, os painéis apresentam (a) a rede de referência e o escalonamento por (b) largura, (c) profundidade, (d) resolução e (e) composição das três dimensões.
 
 \begin{figure}[htbp]
 	\centering
 	\includegraphics[width=1\textwidth]{figuras/compound_scale.png}
-	\caption{Comparação entre diferentes métodos de escalonamento. \\
-	Adaptado de \cite{ref-tan2019}.}
+	\caption{Estratégias de escalonamento de redes neurais convolucionais.}
+	\fonte{Adaptado de \cite{ref-tan2019}.}
 	\label{fig:efficientnet_scaling}
 \end{figure}
 
-A arquitetura base, denominada EfficientNet-B0, foi obtida por meio de \textit{Neural Architecture Search} (NAS). A partir dessa arquitetura inicial, modelos maiores, EfficientNet-B1 até EfficientNet-B7, são gerados aplicando-se progressivamente o coeficiente de escalonamento $\phi$, resultando em redes com diferentes compromissos entre precisão e custo computacional. A Tabela \ref{tab:efficientnet_full} reproduz os resultados reportados por \citeonline{ref-tan2019} no conjunto ImageNet, comparando as variantes da EfficientNet a arquiteturas clássicas. Esses dados não foram medidos neste trabalho e são apresentados para caracterizar o compromisso entre acurácia e custo que motivou a inclusão desta família. A EfficientNet-B0 supera a ResNet-50 em acurácia com cerca de cinco vezes menos parâmetros e uma ordem de magnitude menos operações de ponto flutuante, o que é conveniente quando as imagens de entrada são de alta resolução e o orçamento computacional é limitado. Esses números, porém, referem-se ao ImageNet, e sua transferência para a graduação ISUP em histopatologia é avaliada pela comparação entre famílias descrita na Seção~\ref{sec:familias}.
-	
-\begin{table*}[htbp]
+A vantagem do escalonamento composto é verificada empiricamente na Figura \ref{fig:efficientnet_metodos}, que mostra a acurácia Top-1 no ImageNet em função do custo computacional, medido em bilhões de operações de ponto flutuante (FLOPS), quando a mesma rede de referência é ampliada por cada estratégia. As curvas de escalonamento de uma única dimensão crescem rapidamente no início, mas estagnam em torno de 79--80\% de acurácia, mesmo com custos próximos de 5 bilhões de FLOPS. O escalonamento composto, por sua vez, mantém ganhos consistentes e ultrapassa 82\% com cerca de 4 bilhões de FLOPS, ou seja, obtém maior acurácia com custo inferior ao das demais estratégias. Esse resultado confirma que equilibrar profundidade, largura e resolução é mais eficiente do que ampliar qualquer uma delas isoladamente.
+
+A Figura~\ref{fig:efficientnet_metodos} compara o escalonamento isolado por largura, profundidade e resolução com o escalonamento composto, aplicado à mesma rede de referência.
+
+\begin{figure}[htbp]
 	\centering
-	\begin{tabular}{lcccc}
-		\toprule
-		\textbf{Modelo} & \textbf{Top-1 (\%)} & \textbf{Top-5 (\%)} & \textbf{\#Params (M)} & \textbf{FLOPs (B)} \\
-		\midrule
-		
-		\textbf{EfficientNet-B0} & \textbf{77.1} & \textbf{93.3} & \textbf{5.3} & \textbf{0.39} \\
-		ResNet-50                & 76.0 & 93.0 & 26  & 4.1 \\
-		DenseNet-169             & 76.2 & 93.2 & 14  & 3.5 \\
-		
-		\midrule
-		\textbf{EfficientNet-B1} & \textbf{79.1} & \textbf{94.4} & \textbf{7.8} & \textbf{0.70} \\
-		ResNet-152               & 77.8 & 93.8 & 60  & 11.0 \\
-		DenseNet-264             & 77.9 & 93.9 & 34  & 6.0 \\
-		Inception-v3             & 78.8 & 94.4 & 24  & 5.7 \\
-		Xception                 & 79.0 & 94.5 & 23  & 8.4 \\
-		
-		\midrule
-		\textbf{EfficientNet-B2} & \textbf{80.1} & \textbf{94.9} & \textbf{9.2} & \textbf{1.0} \\
-		Inception-v4             & 80.0 & 95.0 & 48  & 13 \\
-		Inception-ResNet-v2      & 80.1 & 95.1 & 56  & 13 \\
-		
-		\midrule
-		\textbf{EfficientNet-B3} & \textbf{81.6} & \textbf{95.7} & \textbf{12} & \textbf{1.8} \\
-		ResNeXt-101              & 80.9 & 95.6 & 84  & 32 \\
-		PolyNet                  & 81.3 & 95.8 & 92  & 35 \\
-		
-		\midrule
-		\textbf{EfficientNet-B4} & \textbf{82.9} & \textbf{96.4} & \textbf{19} & \textbf{4.2} \\
-		SENet                    & 82.7 & 96.2 & 146 & 42 \\
-		NASNet-A                 & 82.7 & 96.2 & 89  & 24 \\
-		AmoebaNet-A              & 82.8 & 96.1 & 87  & 23 \\
-		PNASNet                  & 82.9 & 96.2 & 86  & 23 \\
-		
-		\midrule
-		\textbf{EfficientNet-B5} & \textbf{83.6} & \textbf{96.7} & \textbf{30} & \textbf{9.9} \\
-		AmoebaNet-C              & 83.5 & 96.5 & 155 & 41 \\
-		
-		\midrule
-		\textbf{EfficientNet-B6} & \textbf{84.0} & \textbf{96.8} & \textbf{43} & \textbf{19} \\
-		
-		\midrule
-		\textbf{EfficientNet-B7} & \textbf{84.3} & \textbf{97.0} & \textbf{66} & \textbf{37} \\
-		GPipe                    & 84.3 & 97.0 & 557 & - \\
-		
-		\bottomrule
-	\end{tabular}
-	\caption{Resultados de desempenho do EfficientNet no ImageNet. Todos os modelos EfficientNet são derivados do EfficientNet-B0 utilizando escalonamento composto. \\
-	Adaptado de \cite{ref-tan2019}.}
-	\label{tab:efficientnet_full}
-\end{table*}
+	\includegraphics[width=0.7\textwidth]{figuras/efficientnet_metodos_escalonamento.png}
+	\caption{Acurácia Top-1 e FLOPS nas estratégias de escalonamento no ImageNet.}
+	\fonte{Adaptado de \cite{ref-tan2019}.}
+	\label{fig:efficientnet_metodos}
+\end{figure}
+
+A arquitetura base, denominada EfficientNet-B0, foi obtida por meio de \textit{Neural Architecture Search} (NAS). A partir dela, as variantes EfficientNet-B1 a EfficientNet-B7 são geradas aplicando-se valores crescentes do coeficiente $\phi$, o que produz uma família de redes com diferentes compromissos entre capacidade e custo. Nos extremos e no ponto intermediário dessa família, a EfficientNet-B0 possui cerca de 5,3 milhões de parâmetros e é a variante mais leve e rápida; a EfficientNet-B3, com cerca de 12 milhões, representa um ponto de equilíbrio; e a EfficientNet-B7, com cerca de 66 milhões, oferece a maior capacidade, ao custo de maior demanda de memória e processamento \cite{ref-tan2019}.
+
+A Figura \ref{fig:efficientnet_flops} posiciona essa família em relação a outras arquiteturas convolucionais de referência no ImageNet-1K. A curva da EfficientNet (em vermelho) situa-se acima e à esquerda das demais, o que indica maior acurácia para um mesmo custo computacional. A tabela inserida no gráfico evidencia essa diferença: a EfficientNet-B1 supera a ResNet-152 (79,1\% contra 77,8\%) com cerca de 16 vezes menos FLOPS (0,700 contra 11 bilhões); a EfficientNet-B3 supera a ResNeXt-101 (81,6\% contra 80,9\%) com 1,8 contra 32 bilhões de FLOPS; e a EfficientNet-B5 alcança 83,6\%, acurácia equivalente à da AmoebaNet-C (83,5\%), com aproximadamente um quarto do custo (9,9 contra 41 bilhões de FLOPS).
+
+Na Figura~\ref{fig:efficientnet_flops}, a curva da EfficientNet abrange B0 a B6. A tabela inserida compara variantes dessa família com redes de acurácia semelhante.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=0.8\textwidth]{figuras/efficientnet_comparacao_flops.png}
+	\caption{Acurácia Top-1 e FLOPS de arquiteturas convolucionais no ImageNet-1K.}
+	\fonte{Adaptado de \cite{ref-tan2019}.}
+	\label{fig:efficientnet_flops}
+\end{figure}
+
+Essa eficiência é conveniente quando as imagens de entrada são de alta resolução e o orçamento computacional é limitado, como em histopatologia. Como os ganhos reportados pelos autores referem-se ao ImageNet, a transferência desse compromisso para a graduação ISUP é avaliada pela comparação entre famílias descrita na Seção~\ref{sec:familias}.
 
 \subsubsection{ConvNeXt e a Modernização das Redes Convolucionais}
 \label{subsub:convnext}
 
 A ascensão dos transformadores de visão a partir de 2020 deslocou o estado da arte em classificação de imagens e sugeriu que a vantagem observada decorreria do mecanismo de autoatenção. A \textit{ConvNeXt}, proposta por \citeonline{liu2022convnet}, testa essa interpretação. Partindo de uma ResNet-50 convencional, os autores aplicam progressivamente ao seu projeto as escolhas arquiteturais e o receituário de treinamento que caracterizam os transformadores hierárquicos, medindo o ganho de cada modificação isoladamente e sem introduzir nenhum mecanismo de atenção.
 
-As modificações incidem sobre cinco eixos. O primeiro é a proporção de estágios, ajustada da distribuição $(3,4,6,3)$ da ResNet-50 para $(3,3,9,3)$, replicando a alocação de blocos dos transformadores hierárquicos. O segundo é a substituição da haste convolucional inicial por uma camada de \textit{patchify}, isto é, uma convolução $4 \times 4$ com passo 4 que particiona a imagem em blocos não sobrepostos, análoga à tokenização dos transformadores. O terceiro é a adoção de convoluções separáveis por profundidade (\textit{depthwise}) com núcleos maiores, de $7 \times 7$, ampliando o campo receptivo de cada camada em direção ao alcance da atenção por janelas. O quarto é a reorganização do bloco em um formato de gargalo invertido, no qual a dimensão interna é expandida em vez de comprimida. O quinto compreende substituições pontuais: normalização em lote por normalização por camada, ReLU por GELU, e a redução do número de camadas de normalização e de ativação por bloco.
+As modificações incidem sobre cinco eixos. O primeiro é a proporção de estágios, ajustada da distribuição $(3,4,6,3)$ da ResNet-50 para $(3,3,9,3)$, replicando a alocação de blocos dos transformadores hierárquicos. O segundo é a substituição da haste convolucional inicial por uma camada de \textit{patchify}, isto é, uma convolução $4 \times 4$ com passo 4 que particiona a imagem em blocos não sobrepostos, análoga à tokenização dos transformadores. O terceiro é a adoção de convoluções separáveis por profundidade (\textit{depthwise}) com núcleos maiores, de $7 \times 7$, ampliando o campo receptivo de cada camada em direção ao alcance da atenção por janelas. O quarto é a reorganização do bloco em um formato de gargalo invertido, no qual a dimensão interna é expandida em vez de comprimida. O quinto compreende substituições pontuais: normalização em lote por normalização por camada, unidade linear retificada (\textit{Rectified Linear Unit}, ReLU) por unidade linear de erro gaussiano (\textit{Gaussian Error Linear Unit}, GELU), e a redução do número de camadas de normalização e de ativação por bloco.
 
 O resultado é uma rede puramente convolucional que iguala ou supera transformadores hierárquicos de custo equivalente, o que indica que boa parte do ganho atribuído à atenção provinha de decisões de projeto e de protocolo de treinamento transferíveis a arquiteturas convolucionais. Na comparação entre famílias desta tese, a ConvNeXt, convolucional em sua mecânica e moderna em seu projeto, permite separar o efeito do paradigma (convolução \textit{versus} atenção) do efeito do receituário arquitetural. As variantes avaliadas são ConvNeXt-Tiny, Small, Base e Large, que diferem na largura dos canais e no número de blocos por estágio.
 
@@ -338,7 +311,7 @@ O \textit{Swin Transformer} (\textit{Shifted Window Transformer}), proposto por 
 
 A primeira é o cômputo da atenção restrito a janelas locais não sobrepostas (\textit{Window Multi-head Self-Attention}, W-MSA). Em vez de relacionar todos os \textit{tokens} da imagem, a atenção é calculada apenas entre os \textit{tokens} contidos em cada janela de tamanho fixo $M \times M$. Como o número de janelas cresce linearmente com o número de \textit{tokens} e o custo interno de cada janela é constante, a complexidade total torna-se linear na resolução da imagem.
 
-A segunda construção corrige um efeito colateral da primeira. Janelas fixas e não sobrepostas impedem qualquer troca de informação entre regiões vizinhas que estejam em janelas distintas, o que reintroduz uma localidade estrita. A solução consiste em alternar, entre blocos consecutivos, a partição em janelas com uma partição deslocada de $\lfloor M/2 \rfloor$ \textit{pixels} em ambas as direções (\textit{Shifted Window Multi-head Self-Attention}, SW-MSA). Um \textit{token} situado na fronteira de uma janela no bloco $\ell$ encontra-se no interior de outra janela no bloco $\ell+1$, de modo que a informação se propaga entre janelas ao longo da profundidade sem que a atenção global precise ser calculada em nenhum momento. Dois blocos consecutivos são, assim, definidos como:
+A segunda construção corrige um efeito colateral da primeira. Janelas fixas e não sobrepostas impedem qualquer troca de informação entre regiões vizinhas que estejam em janelas distintas, o que reintroduz uma localidade estrita. A solução consiste em alternar, entre blocos consecutivos, a partição em janelas com uma partição deslocada de $\lfloor M/2 \rfloor$ \textit{pixels} em ambas as direções (\textit{Shifted Window Multi-head Self-Attention}, SW-MSA). Um \textit{token} situado na fronteira de uma janela no bloco $\ell$ encontra-se no interior de outra janela no bloco $\ell+1$, de modo que a informação se propaga entre janelas ao longo da profundidade sem que a atenção global precise ser calculada em nenhum momento. Nas equações, LN designa a normalização por camada (\textit{Layer Normalization}) e MLP, o perceptron de múltiplas camadas (\textit{Multilayer Perceptron}). Dois blocos consecutivos são, assim, definidos como:
 
 \begin{equation}
 	\begin{aligned}
@@ -402,17 +375,17 @@ A informação diagnóstica em uma lâmina corada por hematoxilina e eosina (H\&
 
 \subsection{Espaços Avaliados}
 
-O espaço XYZ, definido pela \textit{Commission Internationale de l'Éclairage} em 1931, é uma transformação linear do RGB para um sistema de primárias imaginárias no qual o canal $Y$ corresponde exatamente à luminância percebida, enquanto $X$ e $Z$ carregam a informação cromática. Por ser independente de dispositivo, funciona como espaço intermediário canônico para as demais conversões colorimétricas.
+O espaço de coordenadas triestímulo $X$, $Y$ e $Z$ (XYZ), definido pela \textit{Commission Internationale de l'Éclairage} (CIE) em 1931, é uma transformação linear do RGB para um sistema de primárias imaginárias no qual o canal $Y$ corresponde exatamente à luminância percebida, enquanto $X$ e $Z$ carregam a informação cromática. Por ser independente de dispositivo, funciona como espaço intermediário canônico para as demais conversões colorimétricas.
 
-O espaço HED decorre da deconvolução de coloração proposta por \citeonline{ruifrok2001quantification} e é o único entre os avaliados específico do domínio. Partindo da lei de Beer--Lambert, que relaciona a densidade óptica à concentração do corante, a transformação decompõe cada \textit{pixel} nas contribuições de três vetores de coloração: hematoxilina, eosina e diaminobenzidina (DAB). Aplicada a lâminas de H\&E, ela produz canais que aproximam a concentração de cada corante, separando a informação nuclear da informação estromal em canais distintos.
+O espaço de hematoxilina, eosina e diaminobenzidina (\textit{Hematoxylin--Eosin--Diaminobenzidine}, HED) decorre da deconvolução de coloração proposta por \citeonline{ruifrok2001quantification} e é o único entre os avaliados específico do domínio. Partindo da lei de Beer--Lambert, que relaciona a densidade óptica à concentração do corante, a transformação decompõe cada \textit{pixel} nas contribuições de três vetores de coloração: hematoxilina, eosina e diaminobenzidina (DAB). Aplicada a lâminas de H\&E, ela produz canais que aproximam a concentração de cada corante, separando a informação nuclear da informação estromal em canais distintos.
 
-O espaço HSV decompõe a cor em matiz (\textit{hue}), saturação e valor, separando a informação cromática, concentrada no matiz, da informação de intensidade, isolada no canal de valor. Como boa parte da variabilidade entre laboratórios aparece como diferença de intensidade e de saturação, mais do que de matiz, essa decomposição confina parte da variação de aquisição a canais específicos.
+O espaço de matiz, saturação e valor (\textit{Hue--Saturation--Value}, HSV) decompõe a cor em matiz (\textit{hue}), saturação e valor, separando a informação cromática, concentrada no matiz, da informação de intensidade, isolada no canal de valor. Como boa parte da variabilidade entre laboratórios aparece como diferença de intensidade e de saturação, mais do que de matiz, essa decomposição confina parte da variação de aquisição a canais específicos.
 
 O espaço LUV, ou CIE 1976 $L^{*}u^{*}v^{*}$, é uma transformação não linear do XYZ projetada para perceptibilidade aproximadamente uniforme: distâncias euclidianas nesse espaço correspondem, de forma aproximada, a diferenças de cor percebidas por um observador humano. O canal $L^{*}$ representa a luminância, enquanto $u^{*}$ e $v^{*}$ codificam a cromaticidade.
 
 \subsection{Realce Adaptativo de Contraste}
 
-A última configuração avaliada combina o espaço LUV com a equalização adaptativa de histograma com limitação de contraste (\textit{Contrast Limited Adaptive Histogram Equalization}, CLAHE), aplicada exclusivamente ao canal de luminância $L^{*}$ \cite{pizer1987adaptive,zuiderveld1994contrast}.
+A última configuração avaliada aplica a equalização adaptativa de histograma com limitação de contraste (\textit{Contrast Limited Adaptive Histogram Equalization}, CLAHE) exclusivamente ao canal de luminância $L^{*}$, obtido pela conversão para o espaço CIELAB, com retorno posterior a RGB \cite{pizer1987adaptive,zuiderveld1994contrast}.
 
 A equalização de histograma convencional redistribui globalmente os níveis de intensidade da imagem, o que, em lâminas nas quais o tecido ocupa apenas parte do campo, é dominado pela vasta área de fundo e produz pouco efeito sobre as regiões de interesse. A equalização adaptativa contorna esse problema operando sobre vizinhanças locais (\textit{tiles}), equalizando o histograma de cada região independentemente e interpolando os resultados nas fronteiras. Essa operação local, porém, amplifica o ruído em regiões de baixo contraste, uma vez que pequenas flutuações passam a ocupar toda a faixa dinâmica. A limitação de contraste corrige esse efeito: antes da equalização, o histograma local é truncado em um valor máximo (\textit{clip limit}) e a massa excedente é redistribuída uniformemente, o que restringe a inclinação da função de transformação e, com ela, o fator de amplificação do ruído.
 
@@ -428,10 +401,12 @@ Outra forma de construir o conjunto é treinar classificadores com diferentes ar
 
 A Figura~\ref{fig:ensemble} compara esses dois fluxos. No primeiro, a diversidade decorre da especialização dos classificadores por classe; no segundo, decorre das diferenças entre modelos treinados para o mesmo problema de classificação. Em ambos os casos, a regra de combinação transforma as respostas individuais em uma decisão final. A escolha dessa regra e a avaliação do conjunto devem ser feitas com dados separados daqueles usados para ajustar os modelos-base, evitando estimativas excessivamente otimistas de desempenho.
 
+Na Figura~\ref{fig:ensemble}, o fluxo A combina especialistas de uma classe pela comparação de escores. O fluxo B agrega predições de modelos treinados para o mesmo problema de classificação.
+
 \begin{figure}[htbp]
 	\centering
 	\includegraphics[width=\textwidth]{figuras/figura_ensemble.png}
-	\caption{Fluxos de decisão em conjuntos de classificadores: (A) especialistas de uma classe, com comparação dos escores; e (B) modelos com diferentes estratégias de treinamento, seguidos por uma regra de combinação.}
+	\caption{Fluxos de decisão em conjuntos de classificadores.}
 	\label{fig:ensemble}
 \end{figure}
 
@@ -474,9 +449,9 @@ A justificativa para essa métrica é clínica. A discordância entre patologist
 
 O complemento dessa métrica, $1 - \text{Acc}_{\pm 1}$, corresponde à proporção de erros não adjacentes, isto é, de predições que diferem do rótulo verdadeiro em dois ou mais graus. Esse complemento mede o critério (ii) do objetivo geral formulado no Capítulo~\ref{cap:introducao}. A leitura conjunta de $\text{Acc}$ e $\text{Acc}_{\pm 1}$ separa o desempenho em duas parcelas: quanto o modelo acerta exatamente e quanto ele erra de forma clinicamente tolerável.
 
-\subsection{Kappa Quadrático Ponderado}
+\subsection{Quadratic Weighted Kappa (QWK)}
 
-O coeficiente Kappa Quadrático Ponderado mede o grau de concordância entre as classes preditas e as reais, descontada a concordância esperada ao acaso \cite{ref-cohen1968}. Essa métrica é expressa como:
+O coeficiente Quadratic Weighted Kappa (QWK) mede o grau de concordância entre as classes preditas e as reais, descontada a concordância esperada ao acaso \cite{ref-cohen1968}. Essa métrica é expressa como:
 
 \begin{equation}
 	\kappa = 1 - \frac{\sum_{i=1}^{N}\sum_{j=1}^{N} w_{ij} O_{ij}}
@@ -484,7 +459,7 @@ O coeficiente Kappa Quadrático Ponderado mede o grau de concordância entre as 
 	\label{eq:kappa}
 \end{equation}
 
-Onde \(O_{ij}\) representa a matriz de confusão observada, \(E_{ij}\) corresponde à matriz de concordância esperada ao acaso, \(N\) é o número de categorias e \(w_{ij}\) é o peso atribuído à discordância entre as classes \(i\) e \(j\). No caso do Kappa Quadrático Ponderado, os pesos são definidos como:
+Onde \(O_{ij}\) representa a matriz de confusão observada, \(E_{ij}\) corresponde à matriz de concordância esperada ao acaso, \(N\) é o número de categorias e \(w_{ij}\) é o peso atribuído à discordância entre as classes \(i\) e \(j\). No caso do Quadratic Weighted Kappa (QWK), os pesos são definidos como:
 
 \begin{equation}
 	w_{ij} = \frac{(i - j)^2}{(N - 1)^2}
@@ -493,41 +468,41 @@ Onde \(O_{ij}\) representa a matriz de confusão observada, \(E_{ij}\) correspon
 
 Essa ponderação penaliza mais os erros entre classes distantes: confundir ISUP 0 com ISUP 5 recebe peso vinte e cinco vezes maior do que confundi-lo com ISUP 1. Por essa propriedade, a métrica é adequada a problemas de classificação ordinal e foi adotada como métrica principal deste trabalho, tanto na avaliação final quanto como objetivo da busca de hiperparâmetros.
 
-Por ser uma medida agregada sobre toda a matriz de confusão, o kappa quadrático pondera implicitamente cada classe por sua frequência. Um modelo que acerte as classes majoritárias e falhe nas minoritárias pode exibir kappa elevado, desde que os erros nas classes raras não sejam muito distantes. As métricas macro, descritas a seguir, cobrem essa lacuna.
+Por ser uma medida agregada sobre toda a matriz de confusão, o QWK pondera implicitamente cada classe por sua frequência. Um modelo que acerte as classes majoritárias e falhe nas minoritárias pode exibir kappa elevado, desde que os erros nas classes raras não sejam muito distantes. As métricas macro, descritas a seguir, cobrem essa lacuna.
 
-\subsection{Precisão, Revocação e F1 com Média Macro}
+\subsection{Precision, Recall e F1 com Média Macro}
 
-A precisão e a revocação (\textit{recall}) caracterizam o desempenho do modelo sobre uma classe específica, sob perspectivas complementares. Para uma classe $c$, definem-se:
+A precision e o recall caracterizam o desempenho do modelo sobre uma classe específica, sob perspectivas complementares. Para uma classe $c$, definem-se:
 
 \begin{equation}
-	\text{Precisão}_c = \frac{TP_c}{TP_c + FP_c}, \qquad
-	\text{Revocação}_c = \frac{TP_c}{TP_c + FN_c}
+	\text{Precision}_c = \frac{TP_c}{TP_c + FP_c}, \qquad
+	\text{Recall}_c = \frac{TP_c}{TP_c + FN_c}
 	\label{eq:precisao-revocacao}
 \end{equation}
 
-onde $TP_c$ é o número de amostras da classe $c$ corretamente identificadas, $FP_c$ o número de amostras de outras classes atribuídas incorretamente a $c$, e $FN_c$ o número de amostras de $c$ atribuídas a outras classes. A precisão responde à pergunta ``dentre as lâminas que o modelo classificou como grau $c$, quantas de fato o eram?''; a revocação responde a ``dentre as lâminas que de fato eram de grau $c$, quantas o modelo identificou?''. As duas quantidades estão em tensão: um modelo pode elevar a revocação de uma classe atribuindo-a liberalmente, ao custo de precisão, e vice-versa.
+onde $TP_c$ é o número de amostras da classe $c$ corretamente identificadas, $FP_c$ o número de amostras de outras classes atribuídas incorretamente a $c$, e $FN_c$ o número de amostras de $c$ atribuídas a outras classes. A precision responde à pergunta ``dentre as lâminas que o modelo classificou como grau $c$, quantas de fato o eram?''; o recall responde a ``dentre as lâminas que de fato eram de grau $c$, quantas o modelo identificou?''. As duas quantidades estão em tensão: um modelo pode elevar o recall de uma classe atribuindo-a liberalmente, ao custo de precision, e vice-versa.
 
-O escore F1 resolve essa tensão pela média harmônica das duas:
+O F1-score resolve essa tensão pela média harmônica das duas métricas:
 
 \begin{equation}
-	\text{F1}_c = 2 \cdot \frac{\text{Precisão}_c \cdot \text{Revocação}_c}{\text{Precisão}_c + \text{Revocação}_c}
+	\text{F1}_c = 2 \cdot \frac{\text{Precision}_c \cdot \text{Recall}_c}{\text{Precision}_c + \text{Recall}_c}
 	\label{eq:f1}
 \end{equation}
 
-A média harmônica penaliza o desequilíbrio entre os dois termos: um modelo com precisão $1{,}0$ e revocação $0{,}1$ obtém F1 de aproximadamente $0{,}18$, enquanto a média aritmética seria $0{,}55$.
+A média harmônica penaliza o desequilíbrio entre os dois termos: um modelo com precision $1{,}0$ e recall $0{,}100$ obtém F1 de aproximadamente $0{,}180$, enquanto a média aritmética seria $0{,}550$.
 
 A agregação das medidas por classe em um valor único admite formas distintas. Na média micro, as contagens de TP, FP e FN são somadas sobre todas as classes antes do cálculo, o que faz a métrica convergir para a acurácia e reintroduzir a dominância das classes majoritárias. Na média ponderada, cada classe contribui proporcionalmente à sua frequência, com o mesmo efeito. Adotou-se, portanto, a média macro, na qual a métrica é calculada independentemente para cada classe e as $N$ resultantes são promediadas com peso idêntico:
 
 \begin{equation}
 	\text{Macro-F1} = \frac{1}{N} \sum_{c=1}^{N} \text{F1}_c, \qquad
-	\text{Macro-P} = \frac{1}{N} \sum_{c=1}^{N} \text{Precisão}_c, \qquad
-	\text{Macro-R} = \frac{1}{N} \sum_{c=1}^{N} \text{Revocação}_c
+	\text{Macro-P} = \frac{1}{N} \sum_{c=1}^{N} \text{Precision}_c, \qquad
+	\text{Macro-R} = \frac{1}{N} \sum_{c=1}^{N} \text{Recall}_c
 	\label{eq:macro}
 \end{equation}
 
 Com isso, a classe ISUP 5, minoritária no conjunto PANDA, pesa tanto quanto a classe ISUP 0 na métrica final. Um modelo que falhe nas classes de alto grau, as de maior relevância clínica, sofre queda acentuada nas métricas macro, ainda que sua acurácia e seu kappa permaneçam elevados. Por essa razão, as três métricas macro medem o critério (iii) do objetivo geral, referente ao acerto nas classes minoritárias de alto grau.
 
-Reportar a macro-precisão e a macro-revocação, além do macro-F1, permite identificar a direção do viés do modelo. Macro-revocação bem inferior à macro-precisão indica um modelo conservador, que subnotifica as classes minoritárias; o padrão inverso indica um modelo que as atribui em excesso. Essa distinção é clinicamente assimétrica, pois subestimar o grau de um tumor agressivo é mais grave do que superestimar o de uma lesão indolente, e ficaria oculta se apenas o F1 fosse reportado.
+Reportar a macro-precision e o macro-recall, além do macro-F1, permite identificar a direção do viés do modelo. Macro-recall bem inferior à macro-precision indica um modelo conservador, que subnotifica as classes minoritárias; o padrão inverso indica um modelo que as atribui em excesso. Essa distinção é clinicamente assimétrica, pois subestimar o grau de um tumor agressivo é mais grave do que superestimar o de uma lesão indolente, e ficaria oculta se apenas o F1 fosse reportado.
 
 \subsection{Síntese e Complementaridade}
 
@@ -544,10 +519,10 @@ A Tabela~\ref{tab:metricas-resumo} resume o conjunto adotado, com a pergunta a q
 			\midrule
 			Acurácia & Com que frequência o grau predito é exatamente o correto? & Cega à distância entre graus e dominada pelas classes majoritárias. \\
 			Acurácia adjacente ($\pm 1$) & Com que frequência o erro permanece dentro da faixa de variação esperada entre patologistas? & Não distingue o acerto exato do erro de um grau; trata como equivalentes erros de dois e de cinco graus. \\
-			Kappa quadrático & O quanto a concordância supera o acaso, ponderada pela gravidade de cada erro? & Agregada; pode permanecer alta com desempenho fraco nas classes raras. \\
-			Macro-precisão & Quando o modelo atribui um grau, com que confiabilidade o faz, em média entre as classes? & Ignora as amostras da classe que o modelo deixou de identificar. \\
-			Macro-revocação & Que fração de cada grau o modelo consegue identificar, em média entre as classes? & Pode ser inflada por atribuição liberal da classe. \\
-			Macro-F1 & Qual o equilíbrio entre precisão e revocação, com peso igual entre as classes? & Não revela a direção do desequilíbrio entre os dois termos. \\
+			QWK & O quanto a concordância supera o acaso, ponderada pela gravidade de cada erro? & Agregada; pode permanecer alta com desempenho fraco nas classes raras. \\
+			Macro-precision & Quando o modelo atribui um grau, com que confiabilidade o faz, em média entre as classes? & Ignora as amostras da classe que o modelo deixou de identificar. \\
+			Macro-recall & Que fração de cada grau o modelo consegue identificar, em média entre as classes? & Pode ser inflado por atribuição liberal da classe. \\
+			Macro-F1 & Qual o equilíbrio entre precision e recall, com peso igual entre as classes? & Não revela a direção do desequilíbrio entre os dois termos. \\
 			\bottomrule
 		\end{tabular}%
 	}

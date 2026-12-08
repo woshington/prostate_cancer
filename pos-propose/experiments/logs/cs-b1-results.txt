@@ -1,0 +1,45 @@
+EfficientNet-B1 + Ordinal Focal Loss (Optuna HPO incl. color space)
+======================================================================
+
+Best Optuna hyperparameters:
+  use_ordinal_loss: True
+  lr: 0.00010869797004677294
+  dropout_rate: 0.10528859252483509
+  focal_gamma: 3.0235490879690055
+  focal_alpha: 0.1126045253361395
+  unfreeze_blocks: 5
+  weight_decay: 0.0009483004018338738
+  batch_size: 4
+  ordinal_weight: 0.07329726162959471
+  aug_sigma: 0.05
+  aug_bias: 0.02
+  aug_p: 1.0
+  color_space: lab
+  (study best val QWK during HPO: 0.8637)
+
+Validation-set results (bootstrap 1000, 95% CI):
+  Accuracy : 69.37% ± 1.31%  [66.75%-71.83%]
+  QW Kappa : 0.8672 ± 0.0116  [0.8444-0.8881]
+  Macro F1 : 0.6364 ± 0.0147  [0.6072-0.6638]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+      ISUP 0     0.8896    0.8588    0.8739       347
+      ISUP 1     0.6860    0.8027    0.7398       294
+      ISUP 2     0.5036    0.4636    0.4828       151
+      ISUP 3     0.5630    0.4786    0.5174       140
+      ISUP 4     0.5294    0.4884    0.5081       129
+      ISUP 5     0.6825    0.7107    0.6964       121
+
+    accuracy                         0.6937      1182
+   macro avg     0.6424    0.6338    0.6364      1182
+weighted avg     0.6905    0.6937    0.6903      1182
+
+Confusion Matrix:
+[[298  37   6   4   2   0]
+ [ 21 236  25   9   2   1]
+ [  7  56  70  11   6   1]
+ [  5   5  24  67  26  13]
+ [  2   9   9  21  63  25]
+ [  2   1   5   7  20  86]]

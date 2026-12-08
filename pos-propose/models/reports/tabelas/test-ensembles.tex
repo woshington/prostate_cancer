@@ -1,0 +1,53 @@
+\begin{longtable}{llrrrrrrr}
+\toprule
+Seleção & Técnica & $k$ & QWK & IC 95\% & Acur. & Acur.\ bal. & F1 macro & MAE \\
+\midrule
+\endfirsthead
+\toprule
+Seleção & Técnica & $k$ & QWK & IC 95\% & Acur. & Acur.\ bal. & F1 macro & MAE \\
+\midrule
+\endhead
+\texttt{top\_qwk} & \texttt{stacking\_lr} & 6 & 0,8979 & [0,8713; 0,9223] & 0,7700 & 0,7282 & 0,7335 & 0,3157 \\
+\texttt{top\_qwk} & \texttt{mediana} & 6 & 0,8965 & [0,8717; 0,9206] & 0,7493 & 0,6994 & 0,7061 & 0,3318 \\
+\texttt{df\_greedy} & \texttt{stacking\_lr} & 6 & 0,8964 & [0,8697; 0,9208] & 0,7672 & 0,7277 & 0,7324 & 0,3195 \\
+\texttt{all} & \texttt{boosting} & 25 & 0,8955 & [0,8697; 0,9175] & 0,7625 & 0,7141 & 0,7199 & 0,3261 \\
+\texttt{df\_greedy} & \texttt{mediana} & 6 & 0,8955 & [0,8699; 0,9193] & 0,7455 & 0,6966 & 0,7032 & 0,3365 \\
+\texttt{top\_qwk} & \texttt{media\_ponderada} & 6 & 0,8927 & [0,8667; 0,9171] & 0,7484 & 0,6974 & 0,7035 & 0,3374 \\
+\texttt{top\_qwk} & \texttt{media} & 6 & 0,8927 & [0,8667; 0,9171] & 0,7484 & 0,6974 & 0,7035 & 0,3374 \\
+\texttt{df\_greedy} & \texttt{media} & 6 & 0,8926 & [0,8665; 0,9164] & 0,7512 & 0,6998 & 0,7062 & 0,3355 \\
+\texttt{df\_greedy} & \texttt{media\_ponderada} & 6 & 0,8926 & [0,8665; 0,9164] & 0,7512 & 0,6998 & 0,7062 & 0,3355 \\
+\texttt{all} & \texttt{mediana} & 25 & 0,8921 & [0,8662; 0,9148] & 0,7248 & 0,6660 & 0,6730 & 0,3582 \\
+\texttt{top\_qwk} & \texttt{boosting} & 6 & 0,8919 & [0,8667; 0,9159] & 0,7559 & 0,7101 & 0,7158 & 0,3393 \\
+\texttt{one\_per\_family} & \texttt{media} & 5 & 0,8915 & [0,8637; 0,9147] & 0,7465 & 0,6963 & 0,7018 & 0,3421 \\
+\texttt{one\_per\_family} & \texttt{media\_ponderada} & 5 & 0,8913 & [0,8634; 0,9144] & 0,7474 & 0,6975 & 0,7029 & 0,3421 \\
+\texttt{all} & \texttt{media\_ponderada} & 25 & 0,8906 & [0,8629; 0,9141] & 0,7352 & 0,6810 & 0,6878 & 0,3497 \\
+\texttt{one\_per\_family} & \texttt{stacking\_lr} & 5 & 0,8904 & [0,8647; 0,9136] & 0,7691 & 0,7198 & 0,7248 & 0,3299 \\
+\texttt{all} & \texttt{media} & 25 & 0,8901 & [0,8625; 0,9139] & 0,7333 & 0,6792 & 0,6859 & 0,3516 \\
+\texttt{all} & \texttt{stacking\_lr} & 25 & 0,8894 & [0,8635; 0,9156] & 0,7681 & 0,7286 & 0,7312 & 0,3308 \\
+\texttt{pareto} & \texttt{stacking\_lr} & 2 & 0,8890 & [0,8619; 0,9131] & 0,7540 & 0,7145 & 0,7202 & 0,3412 \\
+\texttt{df\_greedy} & \texttt{voto\_majoritario} & 6 & 0,8880 & [0,8596; 0,9138] & 0,7634 & 0,7194 & 0,7266 & 0,3336 \\
+\texttt{one\_per\_family} & \texttt{mediana} & 5 & 0,8875 & [0,8590; 0,9114] & 0,7408 & 0,6904 & 0,6952 & 0,3525 \\
+\texttt{pareto} & \texttt{media} & 2 & 0,8868 & [0,8614; 0,9106] & 0,7352 & 0,6875 & 0,6931 & 0,3582 \\
+\texttt{pareto} & \texttt{media\_ponderada} & 2 & 0,8868 & [0,8614; 0,9106] & 0,7352 & 0,6875 & 0,6931 & 0,3582 \\
+\texttt{pareto} & \texttt{mediana} & 2 & 0,8868 & [0,8614; 0,9106] & 0,7352 & 0,6875 & 0,6931 & 0,3582 \\
+\texttt{top\_qwk} & \texttt{voto\_majoritario} & 6 & 0,8858 & [0,8578; 0,9110] & 0,7559 & 0,7063 & 0,7140 & 0,3412 \\
+\texttt{df\_greedy} & \texttt{boosting} & 6 & 0,8828 & [0,8557; 0,9080] & 0,7568 & 0,7120 & 0,7172 & 0,3497 \\
+\texttt{one\_per\_family} & \texttt{boosting} & 5 & 0,8824 & [0,8581; 0,9060] & 0,7304 & 0,6760 & 0,6818 & 0,3723 \\
+\texttt{pareto} & \texttt{max} & 2 & 0,8810 & [0,8549; 0,9046] & 0,7201 & 0,6863 & 0,6811 & 0,3902 \\
+\texttt{all} & \texttt{voto\_majoritario} & 25 & 0,8805 & [0,8503; 0,9054] & 0,7418 & 0,6863 & 0,6934 & 0,3600 \\
+\texttt{one\_per\_family} & \texttt{voto\_majoritario} & 5 & 0,8782 & [0,8482; 0,9038] & 0,7399 & 0,6878 & 0,6915 & 0,3666 \\
+\texttt{cluster\_best} & \texttt{boosting} & 5 & 0,8778 & [0,8503; 0,9014] & 0,7144 & 0,6628 & 0,6692 & 0,3874 \\
+\texttt{pareto} & \texttt{boosting} & 2 & 0,8737 & [0,8459; 0,8990] & 0,7201 & 0,6777 & 0,6822 & 0,3874 \\
+\texttt{pareto} & \texttt{voto\_majoritario} & 2 & 0,8729 & [0,8434; 0,8992] & 0,7370 & 0,6935 & 0,6997 & 0,3761 \\
+\texttt{one\_per\_family} & \texttt{max} & 5 & 0,8683 & [0,8456; 0,8879] & 0,6550 & 0,6232 & 0,6094 & 0,4703 \\
+\texttt{cluster\_best} & \texttt{media\_ponderada} & 5 & 0,8679 & [0,8380; 0,8928] & 0,7088 & 0,6541 & 0,6612 & 0,4025 \\
+\texttt{cluster\_best} & \texttt{media} & 5 & 0,8662 & [0,8371; 0,8907] & 0,7012 & 0,6449 & 0,6523 & 0,4109 \\
+\texttt{cluster\_best} & \texttt{stacking\_lr} & 5 & 0,8655 & [0,8368; 0,8920] & 0,7276 & 0,6719 & 0,6776 & 0,3930 \\
+\texttt{top\_qwk} & \texttt{max} & 6 & 0,8620 & [0,8370; 0,8842] & 0,6484 & 0,6274 & 0,6121 & 0,4844 \\
+\texttt{df\_greedy} & \texttt{max} & 6 & 0,8590 & [0,8330; 0,8831] & 0,6588 & 0,6395 & 0,6243 & 0,4769 \\
+\texttt{cluster\_best} & \texttt{mediana} & 5 & 0,8494 & [0,8191; 0,8762] & 0,6616 & 0,6022 & 0,6085 & 0,4618 \\
+\texttt{cluster\_best} & \texttt{voto\_majoritario} & 5 & 0,8446 & [0,8117; 0,8726] & 0,6758 & 0,6143 & 0,6196 & 0,4590 \\
+\texttt{cluster\_best} & \texttt{max} & 5 & 0,8166 & [0,7874; 0,8434] & 0,5674 & 0,5565 & 0,5398 & 0,6145 \\
+\texttt{all} & \texttt{max} & 25 & 0,7288 & [0,6950; 0,7607] & 0,4496 & 0,4498 & 0,4173 & 0,8737 \\
+\bottomrule
+\end{longtable}

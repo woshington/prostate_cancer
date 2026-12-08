@@ -1,0 +1,40 @@
+\babel@toc {brazilian}{}\relax 
+\contentsline {section}{\numberline {1}Objetivo e escopo}{2}{section.1}%
+\contentsline {paragraph}{Escopo deliberadamente restrito a RGB.}{2}{section*.2}%
+\contentsline {paragraph}{Nota de proveniência.}{2}{section*.3}%
+\contentsline {paragraph}{Um caso particular: \texttt {eff-b1-resize}.}{2}{section*.4}%
+\contentsline {section}{\numberline {2}Metodologia}{2}{section.2}%
+\contentsline {subsection}{\numberline {2.1}A medida \emph {Double-Fault}}{2}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Por que t-SNE}{3}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Dados e protocolo}{3}{subsection.2.3}%
+\contentsline {section}{\numberline {3}Resultados na validação}{4}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Desempenho individual}{4}{subsection.3.1}%
+\contentsline {paragraph}{Leitura.}{5}{section*.7}%
+\contentsline {subsection}{\numberline {3.2}Diversidade par a par}{5}{subsection.3.2}%
+\contentsline {paragraph}{O $Q$ de Yule é o número mais importante desta seção.}{5}{section*.8}%
+\contentsline {subsection}{\numberline {3.3}Clusters de redundância}{6}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Projeções t-SNE e o espaço de amostras}{7}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}Diversidade \emph {versus} acurácia: o achado central}{7}{subsection.3.5}%
+\contentsline {section}{\numberline {4}Seleção de comitês}{8}{section.4}%
+\contentsline {subsection}{\numberline {4.1}As seis heurísticas}{8}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Busca exaustiva sobre 1,79 milhão de comitês}{9}{subsection.4.2}%
+\contentsline {paragraph}{O melhor comitê.}{11}{section*.16}%
+\contentsline {paragraph}{O ganho da busca é marginal.}{11}{section*.17}%
+\contentsline {paragraph}{Núcleo estável.}{11}{section*.18}%
+\contentsline {section}{\numberline {5}Resultados no conjunto de teste}{11}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Modelos individuais}{12}{subsection.5.1}%
+\contentsline {paragraph}{Leitura.}{12}{section*.21}%
+\contentsline {subsection}{\numberline {5.2}\emph {Ensembles} das seleções heurísticas}{13}{subsection.5.2}%
+\contentsline {paragraph}{Sobre as técnicas.}{14}{section*.25}%
+\contentsline {paragraph}{Sobre as seleções.}{15}{section*.26}%
+\contentsline {subsection}{\numberline {5.3}Comitê selecionado por geometria no plano t-SNE}{15}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Finalistas da busca exaustiva}{16}{subsection.5.4}%
+\contentsline {paragraph}{O melhor resultado do relatório.}{17}{section*.30}%
+\contentsline {paragraph}{O ganho e sua significância.}{17}{section*.31}%
+\contentsline {paragraph}{Quanto do ganho de validação sobrevive.}{18}{section*.32}%
+\contentsline {section}{\numberline {6}Síntese e conclusões}{18}{section.6}%
+\contentsline {section}{\numberline {A}Reprodutibilidade}{19}{appendix.A}%
+\contentsline {paragraph}{Origem dos números.}{19}{section*.33}%
+\contentsline {paragraph}{O que foi recomputado.}{19}{section*.34}%
+\contentsline {paragraph}{Determinismo.}{19}{section*.35}%
+\contentsline {paragraph}{Artefatos do \emph {notebook}.}{19}{section*.36}%

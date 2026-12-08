@@ -1,0 +1,1533 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------
+% Pacotes
+% ---------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figuras/}}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.12}
+
+\newcommand{\best}[1]{\textbf{#1}}
+\newcommand{\qwk}{\textrm{QWK}}
+
+\title{\textbf{Graduação ISUP em Lâminas de Próstata:\\
+Avaliação Comparativa de Cinco Famílias de Redes Profundas\\
+com Perda Focal Ordinal, Otimização por Optuna,\\
+Variação de Espaço de Cores, Análise de Dissimilaridade e Ensemble}}
+\author{Relatório técnico de experimentos}
+\date{31 de agosto de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Este relatório consolida a campanha experimental de graduação ISUP (6 classes ordinais,
+$0$--$5$) sobre lâminas histológicas de próstata coradas em H\&E, conduzida sobre
+\textbf{24 backbones} distribuídos em \textbf{cinco famílias} --- EfficientNet (b0--b7),
+ResNet (18/34/50/101/152), DenseNet (121/161/169/201), ConvNeXt (tiny/small/base/large) e
+Swin Transformer (tiny/small/base). Todos os modelos compartilham o mesmo pipeline:
+mosaico $6\times6$ de \emph{patches} ordenados por razão de tecido, cabeça de regressão
+ordinal por limiares, \textbf{Ordinal Focal Loss}, busca de hiperparâmetros com
+\textbf{Optuna} (TPE + \emph{MedianPruner}, 20 \emph{trials} por backbone) e avaliação com
+\emph{bootstrap} de 1000 reamostragens. Sobre o melhor backbone de cada família foram ainda
+avaliadas cinco representações cromáticas (HSV, HED, LUV, XYZ e CLAHE-L) e estratégias de
+\emph{ensemble}. Uma \textbf{análise de dissimilaridade} baseada na discordância de um comitê
+de quatro modelos foi usada para remover as amostras mais ruidosas do corpus.
+O melhor resultado no conjunto de teste independente foi obtido pela
+\textbf{EfficientNet-B1} ($\qwk = 0{,}8921$; acurácia $73{,}09\%$), superando backbones
+até $8\times$ maiores. Duas conclusões centrais emergem: (i) neste regime de dados, \emph{a escala do
+backbone não é o fator determinante} --- as cinco famílias empatam estatisticamente no topo
+e os modelos menores frequentemente vencem; (ii) \emph{nenhuma das cinco conversões
+cromáticas superou o RGB puro}, e o \emph{ensemble}, por um defeito de execução, permaneceu
+não testado. O teto de desempenho concentra-se de forma idêntica em todos os 24 modelos no
+bloco ISUP~2--4, o que aponta o ruído de rótulo --- e não a capacidade de modelagem --- como
+o gargalo dominante.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ===============================================================
+\section{Objetivo e escopo}
+% ===============================================================
+
+O objetivo da campanha é estabelecer, sob um protocolo único e reprodutível, qual combinação
+de \emph{backbone}, função de perda e representação de entrada melhor resolve a graduação
+ISUP a partir de mosaicos de \emph{patches} de lâminas de próstata. A tarefa é
+intrinsecamente \textbf{ordinal}: confundir ISUP~2 com ISUP~3 é um erro clinicamente muito
+menos grave do que confundir ISUP~0 com ISUP~5. Por isso a métrica primária de todo o estudo
+é o \emph{quadratic-weighted kappa} (QWK), e não a acurácia.
+
+O estudo cobre cinco eixos, tratados nas seções indicadas:
+
+\begin{itemize}\itemsep2pt
+  \item \textbf{Famílias avaliadas} (Seção~\ref{sec:resultados}): EfficientNet, ResNet,
+        DenseNet, ConvNeXt e Swin Transformer --- 24 backbones no total.
+  \item \textbf{Optuna} (Seção~\ref{sec:optuna}): busca bayesiana de 8--9 hiperparâmetros
+        por backbone, incluindo a própria escolha da função de perda.
+  \item \textbf{Variação de espaço de cores} (Seção~\ref{sec:colorspace}): HSV, HED, LUV,
+        XYZ e CLAHE sobre o canal L.
+  \item \textbf{Análise de dissimilaridade} (Seção~\ref{sec:dissim}): pontuação de
+        dificuldade por discordância de comitê, usada para limpeza de ruído.
+  \item \textbf{Ordinal Focal Loss} (Seção~\ref{sec:loss}) e \textbf{Ensemble}
+        (Seção~\ref{sec:ensemble}).
+\end{itemize}
+
+% ===============================================================
+\section{Dados e pré-processamento}
+% ===============================================================
+
+\subsection{Corpus}
+
+O corpus de desenvolvimento contém \textbf{9.024} lâminas anotadas com grau ISUP
+($0$--$5$) e escore de Gleason, provenientes de dois centros (\emph{karolinska}:
+4.621 lâminas; \emph{radboud}: 4.403), particionadas em 5 \emph{folds}
+estratificados. O \emph{fold}~3 é reservado como conjunto de validação e é usado tanto
+para a seleção de hiperparâmetros quanto para o relato de métricas de validação. Um
+conjunto de \textbf{teste independente} (\texttt{data/test.csv}, 1.592 registros; 1.587
+efetivamente carregáveis) nunca participa de nenhuma decisão de modelagem.
+
+\begin{table}[H]
+\centering
+\caption{Distribuição de classes ISUP após a limpeza por dissimilaridade
+(Seção~\ref{sec:dissim}).}
+\label{tab:dados}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Partição & ISUP 0 & ISUP 1 & ISUP 2 & ISUP 3 & ISUP 4 & ISUP 5 & Total \\
+\midrule
+Corpus bruto (\emph{train\_5fold})   & 2.458 & 2.266 & 1.142 & 1.056 & 1.062 & 1.040 & 9.024 \\
+Após filtro de dificuldade           & \multicolumn{6}{c}{---} & 8.844 \\
+\quad Treino (\emph{folds} $\neq 3$) & \multicolumn{6}{c}{---} & 7.077 \\
+\quad Validação (\emph{fold} 3)      & 485 & 449 & 228 & 204 & 206 & 195 & 1.767 \\
+Teste independente                   & 434 & 400 & 201 & 186 & 187 & 184 & 1.592 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O desbalanceamento é acentuado: ISUP~0 e ISUP~1 concentram $52{,}3\%$ do corpus, enquanto
+cada uma das classes $2$--$5$ fica entre $11\%$ e $13\%$. Esse desequilíbrio motiva o uso
+do termo focal na perda e o relato sistemático de acurácia balanceada e F1 macro ao lado da
+acurácia simples.
+
+\subsection{Representação da lâmina: mosaico $6\times6$ com ordenação por tecido}
+
+Cada lâmina é representada por até \textbf{36 \emph{patches}} de $256\times256$ pixels,
+extraídos previamente e armazenados em disco. No carregamento
+(\texttt{PandasOverlapDataset}), cada \emph{patch} recebe uma pontuação de
+\textbf{razão de tecido}
+\[
+r(p) \;=\; \frac{1}{HW}\sum_{i,j}\mathbf{1}\!\left[\tfrac{1}{3}\textstyle\sum_c p_{ijc} < 240\right],
+\]
+isto é, a fração de pixels não considerados fundo branco. Os \emph{patches} são então
+\emph{ordenados por $r(p)$ decrescente} e montados em uma grade $6\times6$, produzindo um
+mosaico de $1536\times1536$ pixels. Duas consequências práticas dessa escolha:
+
+\begin{enumerate}\itemsep2pt
+  \item o tecido informativo é sempre empurrado para o canto superior esquerdo do mosaico,
+        tornando a posição espacial no mosaico um proxy de densidade de tecido;
+  \item lâminas com menos de 36 \emph{patches} têm as células restantes preenchidas com
+        branco ($255$), o que é semanticamente consistente com "ausência de tecido".
+\end{enumerate}
+
+O parâmetro \texttt{overlap} da classe permite sobreposição com mistura $50/50$ nas faixas
+de contato, mas \textbf{todos os experimentos aqui reportados usam \texttt{overlap}=0}
+(mosaico em blocos justapostos). A variante com sobreposição foi executada em um estudo
+paralelo (\texttt{logs-overlap}) e não entra nesta comparação.
+
+\subsection{Aumentação de dados}
+
+A aumentação (Albumentations) é deliberadamente conservadora e restrita a transformações
+que preservam a semântica histológica:
+
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Transformação & Probabilidade \\
+\midrule
+\texttt{Transpose}                & $0{,}5$ \\
+\texttt{VerticalFlip}             & $0{,}5$ \\
+\texttt{HorizontalFlip}           & $0{,}5$ \\
+\texttt{RandomBrightnessContrast} & $0{,}3$ \\
+\texttt{HueSaturationValue}       & $0{,}2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Não há rotação arbitrária, recorte aleatório nem \emph{cutout}: como a orientação do tecido
+não carrega informação de grau, as simetrias do grupo diedral são gratuitas, mas recortes
+poderiam remover justamente o foco tumoral que define o grau. No experimento de espaço de
+cores, essas transformações são sempre aplicadas \textbf{antes} da conversão cromática, de
+modo que a conversão permaneça determinística e idêntica em treino e avaliação.
+
+% ===============================================================
+\section{Metodologia}
+% ===============================================================
+
+\subsection{Formulação ordinal por limiares}
+
+Em vez de uma cabeça \emph{softmax} de 6 vias, todos os modelos usam uma cabeça de
+\textbf{5 saídas independentes} que codificam limiares acumulados. O rótulo do grau
+$y \in \{0,\dots,5\}$ é convertido para o vetor binário
+\[
+t_k \;=\; \mathbf{1}[\,y > k\,], \qquad k = 0,\dots,4,
+\]
+de modo que ISUP~3 vira $(1,1,1,0,0)$. A predição é decodificada por
+\[
+\hat{y} \;=\; \sum_{k=0}^{4}\mathbf{1}\!\left[\sigma(z_k) > 0{,}5\right].
+\]
+
+A cabeça é sempre \texttt{LayerNorm} $\rightarrow$ \texttt{Dropout}($p$)
+$\rightarrow$ \texttt{Linear}($d \rightarrow 5$), com $p$ otimizado pelo Optuna. Essa
+formulação é o que torna a tarefa genuinamente ordinal já no nível da arquitetura: os
+limiares compartilham a mesma representação e o erro entre classes distantes se manifesta
+em múltiplas saídas simultaneamente.
+
+\subsection{Ordinal Focal Loss}
+\label{sec:loss}
+
+A perda combina um termo focal sobre os limiares com uma penalização explícita da distância
+ordinal. Sejam $p_k = \sigma(z_k)$ e $p^{(t)}_k = p_k t_k + (1-p_k)(1-t_k)$. Então
+
+\[
+\mathcal{L}_{\text{focal}}
+= \frac{1}{K}\sum_{k} \alpha\,\bigl(1 - p^{(t)}_k\bigr)^{\gamma}\;
+  \text{BCE}\bigl(z_k, t_k\bigr),
+\]
+\[
+\mathcal{L}_{\text{ord}}
+= \frac{1}{K^2}\;\mathbb{E}\!\left[\Bigl(\textstyle\sum_k p_k - \sum_k t_k\Bigr)^{2}\right],
+\qquad K = 5,
+\]
+\[
+\boxed{\;\mathcal{L} \;=\; (1-\lambda)\,\mathcal{L}_{\text{focal}} \;+\; \lambda\,\mathcal{L}_{\text{ord}}\;}
+\]
+
+com $\lambda = $ \texttt{ordinal\_weight} $\in [0,1]$. Três pontos de projeto merecem
+destaque:
+
+\begin{itemize}\itemsep2pt
+  \item \textbf{Combinação convexa forçada.} O peso focal é sempre $1-\lambda$, computado
+        internamente; não é um hiperparâmetro livre. Isso elimina a degenerescência de
+        escala em que Optuna poderia inflar ambos os pesos e apenas mudar a taxa de
+        aprendizado efetiva.
+  \item \textbf{Chave liga/desliga.} A flag booleana \texttt{use\_ordinal\_loss} força
+        $\lambda = 0$, reduzindo a perda a focal pura. Isso permite ao Optuna
+        \emph{comparar} as duas hipóteses --- "focal apenas" e "focal + ordinal" --- dentro
+        do mesmo estudo, em vez de assumir a priori que o termo ordinal ajuda.
+  \item \textbf{Normalização de $\mathcal{L}_{\text{ord}}$.} A divisão por $K^2 = 25$
+        mantém o termo ordinal em uma escala pequena. Combinado com os valores de $\lambda$
+        efetivamente selecionados (frequentemente $\approx 0{,}073$), isso significa que a
+        contribuição ordinal é, na prática, uma \emph{regularização suave} e não o termo
+        dominante --- observação relevante para interpretar os resultados da
+        Seção~\ref{sec:disc-ordinal}.
+\end{itemize}
+
+\subsection{Optuna: como a busca de hiperparâmetros foi conduzida}
+\label{sec:optuna}
+
+O Optuna é um \emph{framework} de otimização de hiperparâmetros baseado em busca
+sequencial guiada por modelo (SMBO). A ideia central é substituir a busca em grade ou
+aleatória por um processo em que \emph{cada nova configuração testada depende de tudo o que
+já foi observado}. Neste estudo ele foi configurado da seguinte forma.
+
+\paragraph{Amostrador --- TPE.}
+Usa-se o \texttt{TPESampler} (\emph{Tree-structured Parzen Estimator}) com semente fixa
+$42$. O TPE mantém, sobre o histórico de \emph{trials} já avaliados, duas densidades sobre
+o espaço de hiperparâmetros: $\ell(x)$, ajustada aos \emph{trials} de melhor desempenho, e
+$g(x)$, ajustada ao restante. A próxima configuração é escolhida maximizando a razão
+$\ell(x)/g(x)$, o que é equivalente a maximizar a Melhoria Esperada. Em termos práticos,
+o TPE responde à pergunta "\emph{quais regiões do espaço produziram bons resultados e ainda
+foram pouco exploradas?}", e é particularmente adequado a espaços mistos
+(contínuos, log-uniformes, inteiros e categóricos) como o desta campanha.
+
+\paragraph{Podador --- MedianPruner.}
+O \texttt{MedianPruner(n\_warmup\_steps=2)} interrompe precocemente um \emph{trial} cujo
+QWK de validação, a partir da terceira época, esteja abaixo da mediana dos \emph{trials}
+anteriores no mesmo passo. Isso libera orçamento de GPU de configurações claramente
+inferiores para configurações promissoras. O relato intermediário é feito por
+\texttt{trial.report(val\_kappa, epoch)} ao final de cada época.
+
+\paragraph{Objetivo e proxy de treino.}
+Cada \emph{trial} treina um \textbf{proxy curto de 6 épocas} e retorna o
+\textbf{melhor QWK de validação} atingido nessas épocas. A direção é \texttt{maximize}.
+O uso de um proxy curto é o que torna viável varrer 24 backbones: um estudo completo custa
+20 \emph{trials} $\times$ 6 épocas em vez de 20 $\times$ 40.
+
+\paragraph{Robustez a falta de memória.}
+Estouros de VRAM (\texttt{torch.cuda.OutOfMemoryError}) são capturados e convertidos em
+\texttt{TrialPruned}, de modo que uma combinação inviável de \emph{batch} e backbone poda o
+\emph{trial} em vez de derrubar toda a varredura. Após cada \emph{trial} há liberação
+agressiva de memória (\texttt{gc.collect}, \texttt{empty\_cache}, \texttt{ipc\_collect}).
+
+\paragraph{Espaço de busca.}
+A Tabela~\ref{tab:espaco} resume o espaço. Note o \textbf{espaço condicional}:
+\texttt{ordinal\_weight} só é amostrado quando \texttt{use\_ordinal\_loss} é verdadeiro ---
+o Optuna trata isso nativamente, sem desperdiçar orçamento em um botão inativo.
+
+\begin{table}[H]
+\centering
+\caption{Espaço de busca do Optuna. O intervalo de \texttt{unfreeze\_blocks} e os candidatos
+de \emph{batch} variam por família em função da memória disponível.}
+\label{tab:espaco}
+\begin{tabular}{llll}
+\toprule
+Hiperparâmetro & Tipo & Domínio & Observação \\
+\midrule
+\texttt{lr}               & float (log) & $[10^{-5},\,10^{-3}]$ & AdamW \\
+\texttt{dropout\_rate}    & float       & $[0{,}10,\;0{,}60]$   & cabeça ordinal \\
+\texttt{focal\_gamma}     & float       & $[1{,}0,\;4{,}0]$     & foco em exemplos difíceis \\
+\texttt{focal\_alpha}     & float       & $[0{,}1,\;0{,}9]$     & balanceamento de classes \\
+\texttt{weight\_decay}    & float (log) & $[10^{-6},\,10^{-3}]$ & AdamW \\
+\texttt{unfreeze\_blocks} & int         & $[1,4]$ ResNet; $[1,5]$ EfficientNet; $[1,6]$ demais & \emph{fine-tuning} parcial \\
+\texttt{batch\_size}      & categórico  & ver Tabela~\ref{tab:batch} & limitado por VRAM \\
+\texttt{use\_ordinal\_loss} & categórico & $\{$True, False$\}$ & seleciona a perda \\
+\texttt{ordinal\_weight}  & float       & $[0{,}05,\;0{,}95]$   & \emph{condicional} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Candidatos de \emph{batch size} por backbone (definidos pelo teto de VRAM).}
+\label{tab:batch}
+\begin{tabular}{ll}
+\toprule
+Família & Candidatos \\
+\midrule
+EfficientNet & b0--b2: $\{8,16\}$; \quad b3--b7: $\{4,8\}$ \\
+ResNet       & 18/34: $\{16,32\}$; \quad 50: $\{8,16\}$; \quad 101/152: $\{4,8\}$ \\
+DenseNet     & 121: $\{8,16\}$; \quad 161/169/201: $\{4,8\}$ \\
+ConvNeXt     & tiny/small: $\{8,16\}$; \quad base: $\{4,8\}$; \quad large: $\{2,4\}$ \\
+Swin         & tiny/small: $\{8,16\}$; \quad base: $\{4,8\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Treino final.}
+A melhor configuração encontrada é então usada em um treino completo de até
+\textbf{40 épocas}, com \emph{warm-up} gradual de 1 época (fator $2$) seguido de
+\emph{cosine annealing}, precisão mista (AMP/fp16), otimizador AdamW restrito aos
+parâmetros descongelados e \emph{early stopping} com paciência de 8 épocas sobre o QWK de
+validação. O \emph{checkpoint} salvo é o da época de melhor QWK.
+
+\subsection{Análise de dissimilaridade}
+\label{sec:dissim}
+
+A análise de dissimilaridade é o mecanismo de \textbf{limpeza de rótulos} do pipeline. Em
+vez de confiar em um único modelo para julgar quais amostras são ruidosas, usa-se um
+\textbf{comitê de quatro modelos} (EfficientNet b0, b1, b2 e b3) previamente treinados. Para
+cada lâmina registram-se as quatro predições, as entropias preditivas e os acertos
+individuais, e daí derivam-se quatro indicadores de discordância:
+
+\begin{itemize}\itemsep2pt
+  \item $\sigma^2_{\text{pred}}$ --- \textbf{variância das predições} entre os quatro
+        modelos, medindo dissimilaridade \emph{inter-modelo};
+  \item $\bar{H}$ --- \textbf{entropia média} das distribuições preditivas, medindo
+        incerteza \emph{intra-modelo};
+  \item $e$ --- \textbf{taxa de erro} do comitê (fração dos quatro modelos que erram);
+  \item \texttt{all\_models\_agree} --- indicador de consenso total.
+\end{itemize}
+
+Esses indicadores são agregados em uma pontuação única de dificuldade. A recomposição da
+pontuação a partir dos dados armazenados revela a forma exata (erro máximo de reconstrução
+$1{,}6\times10^{-6}$ sobre as 903 lâminas):
+
+\[
+\text{difficulty} \;=\;
+0{,}3\cdot\underbrace{\frac{\sigma^2_{\text{pred}}}{\max \sigma^2_{\text{pred}}}}_{\text{dissimilaridade}}
+\;+\;
+0{,}4\cdot\underbrace{\frac{\bar{H}-\bar{H}_{\min}}{\bar{H}_{\max}-\bar{H}_{\min}}}_{\text{incerteza}}
+\;+\;
+0{,}3\cdot\underbrace{e}_{\text{erro}} .
+\]
+
+\paragraph{O que o comitê revelou.}
+O arquivo de dissimilaridade contém \textbf{903 lâminas} --- exatamente aquelas em que
+\emph{pelo menos um} dos quatro modelos errou (a taxa de erro mínima observada é $0{,}25$).
+A Tabela~\ref{tab:dissim} resume a estrutura dessa discordância.
+
+\begin{table}[H]
+\centering
+\caption{Estrutura da discordância do comitê nas 903 lâminas contenciosas.}
+\label{tab:dissim}
+\begin{tabular}{lrr}
+\toprule
+Situação & Lâminas & \% \\
+\midrule
+1 de 4 modelos erra ($e = 0{,}25$)            &   1 & $0{,}1\%$ \\
+2 de 4 modelos erram ($e = 0{,}50$)           &  51 & $5{,}6\%$ \\
+3 de 4 modelos erram ($e = 0{,}75$)           & 287 & $31{,}8\%$ \\
+\textbf{Todos os 4 erram} ($e = 1{,}00$)      & 564 & $62{,}5\%$ \\
+\midrule
+\quad dos quais: \textbf{os 4 concordam entre si e todos erram} & 97 & $10{,}7\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O achado mais relevante está na última linha: em \textbf{97 lâminas} os quatro modelos
+produziram \emph{a mesma} predição e essa predição diverge do rótulo. Consenso alto com erro
+total é a assinatura clássica de \textbf{ruído de rótulo}, e não de dificuldade intrínseca
+da amostra --- se a lâmina fosse apenas difícil, esperar-se-ia dispersão entre os modelos.
+
+\paragraph{Filtro aplicado.}
+Removem-se os $20\%$ de maior \texttt{difficulty\_score}, ou seja, as \textbf{180 lâminas}
+com pontuação $\geq 0{,}5855$. O corpus cai de 9.024 para 8.844 registros
+($-2{,}0\%$). A composição do que foi removido é informativa:
+
+\begin{table}[H]
+\centering
+\caption{Perfil das 180 lâminas removidas pelo filtro de dissimilaridade.}
+\label{tab:removidas}
+\begin{tabular}{lrrrrrr|rr}
+\toprule
+& ISUP 0 & ISUP 1 & ISUP 2 & ISUP 3 & ISUP 4 & ISUP 5 & \emph{radboud} & \emph{karolinska} \\
+\midrule
+Removidas & 20 & 13 & 15 & 25 & 23 & \best{84} & \best{152} & 28 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A remoção é fortemente enviesada: $46{,}7\%$ das lâminas descartadas são ISUP~5 e
+$84{,}4\%$ vêm de um único centro (\emph{radboud}). Isso é coerente com a literatura ---
+os graus altos concentram a maior discordância interobservador, e diferenças de protocolo de
+coloração entre centros produzem deslocamento de domínio. É, porém, um viés que precisa ser
+declarado: o filtro não é neutro em relação à classe nem ao centro
+(ver Seção~\ref{sec:limitacoes}).
+
+\subsection{Variação de espaço de cores}
+\label{sec:colorspace}
+
+Sobre o melhor backbone de cada família, o treino é repetido uma vez por representação
+cromática. As cinco variantes testadas são:
+
+\begin{table}[H]
+\centering
+\caption{Representações cromáticas avaliadas.}
+\label{tab:cs}
+\begin{tabular}{p{2.0cm}p{12.5cm}}
+\toprule
+Modo & Descrição \\
+\midrule
+\texttt{hsv}     & Matiz--Saturação--Valor. Separa cromaticidade de intensidade; robusto a variações globais de brilho. \\
+\texttt{hed}     & Deconvolução de coloração Hematoxilina--Eosina--DAB (\texttt{skimage.color.rgb2hed}). É o único espaço \emph{especificamente histológico}: separa o sinal nuclear (H) do sinal citoplasmático/estromal (E). \\
+\texttt{luv}     & CIE~LUV, perceptualmente aproximadamente uniforme. \\
+\texttt{xyz}     & CIE~XYZ, espaço linear independente de dispositivo. \\
+\texttt{clahe\_l} & Conversão para LAB, equalização adaptativa de histograma (CLAHE, \texttt{clipLimit}=2,0, \emph{grid} $8\times8$) apenas no canal L, retorno a RGB. Tecnicamente é realce de contraste local, não mudança de espaço; foi agrupado aqui por operar sobre o canal de luminância. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Saídas com faixa arbitrária (HED pode ser negativo) são renormalizadas por canal para
+\texttt{uint8} $[0,255]$, de modo que a normalização a jusante permaneça inalterada. A
+conversão é \textbf{determinística} e aplicada igualmente em treino, validação e teste, sempre
+\emph{depois} das aumentações em espaço RGB.
+
+\subsection{Ensemble}
+\label{sec:ensemble}
+
+Duas regras de combinação foram implementadas sobre os modelos de uma mesma família,
+avaliadas no conjunto de teste:
+
+\begin{align}
+\text{média de \emph{logits}:}\quad & \bar{z} = \tfrac{1}{M}\textstyle\sum_m z^{(m)},
+  \qquad \hat{y} = \textstyle\sum_k \mathbf{1}[\sigma(\bar{z}_k) > 0{,}5]; \\
+\text{média de probabilidades:}\quad & \bar{p} = \tfrac{1}{M}\textstyle\sum_m \sigma(z^{(m)}),
+  \qquad \hat{y} = \textstyle\sum_k \mathbf{1}[\bar{p}_k > 0{,}5].
+\end{align}
+
+A distinção importa porque $\sigma$ é não linear: a média de \emph{logits} é uma média
+geométrica nas \emph{odds} e tende a ser mais conservadora, enquanto a média de
+probabilidades é uma média aritmética no espaço de probabilidade. Os resultados obtidos
+estão na Seção~\ref{sec:res-ensemble} --- e trazem uma ressalva metodológica importante.
+
+\subsection{Protocolo de avaliação e métricas}
+
+Todas as métricas são acompanhadas de intervalo de confiança de $95\%$ e desvio-padrão
+obtidos por \textbf{\emph{bootstrap} com 1000 reamostragens} sobre as predições finais
+(percentis $2{,}5$ e $97{,}5$). O conjunto de métricas é deliberadamente amplo:
+
+\begin{itemize}\itemsep1pt
+  \item \textbf{QWK} --- métrica primária; penaliza quadraticamente a distância do erro.
+  \item \textbf{Kappa linear} --- mesma ideia com penalização linear, para checar se as
+        conclusões dependem do peso quadrático.
+  \item \textbf{Acurácia} e \textbf{acurácia balanceada} --- a segunda média por classe e é
+        imune ao desbalanceamento.
+  \item \textbf{Acurácia adjacente ($\pm 1$)} --- fração de predições dentro de um grau ISUP
+        do verdadeiro. É a métrica de leitura clínica mais direta, já que graus adjacentes
+        são também a principal fonte de discordância entre patologistas.
+  \item \textbf{F1 / precisão / \emph{recall} macro} e \textbf{MCC}.
+  \item \textbf{MAE} e \textbf{RMSE} sobre o grau --- tratam ISUP como escala ordinal.
+\end{itemize}
+
+% ===============================================================
+\section{Resultados}
+\label{sec:resultados}
+% ===============================================================
+
+\subsection{Hiperparâmetros selecionados}
+
+A Tabela~\ref{tab:hp} lista a configuração vencedora de cada um dos 24 estudos Optuna.
+Ela é a principal saída reutilizável da campanha.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\caption{Hiperparâmetros selecionados pelo Optuna (20 \emph{trials}/backbone).
+$\lambda$ = \texttt{ordinal\_weight}; "---" indica perda focal pura
+(\texttt{use\_ordinal\_loss}=False). \emph{unf.} = blocos descongelados;
+$\qwk_{\text{proxy}}$ = melhor QWK no proxy de 6 épocas.}
+\label{tab:hp}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Família & Modelo & \texttt{lr} & \texttt{dropout} & $\gamma$ & $\alpha$ & \texttt{wd} & unf. & \emph{bs} & $\lambda$ \\
+\midrule
+\multirow{8}{*}{EfficientNet}
+ & b0  & $1{,}09\!\times\!10^{-4}$ & 0,105 & 3,02 & 0,113 & $9{,}5\!\times\!10^{-4}$ & 5 & 8 & 0,073 \\
+ & b1  & $1{,}09\!\times\!10^{-4}$ & 0,105 & 3,02 & 0,113 & $9{,}5\!\times\!10^{-4}$ & 5 & 8 & 0,073 \\
+ & b2  & $6{,}67\!\times\!10^{-5}$ & 0,373 & 2,95 & 0,345 & $9{,}9\!\times\!10^{-6}$ & 4 & 8 & --- \\
+ & b3  & $5{,}26\!\times\!10^{-5}$ & 0,375 & 1,00 & 0,583 & $2{,}1\!\times\!10^{-5}$ & 3 & 4 & --- \\
+ & b4  & $9{,}73\!\times\!10^{-4}$ & 0,511 & 1,65 & 0,506 & $1{,}4\!\times\!10^{-5}$ & 3 & 4 & --- \\
+ & b5  & $5{,}73\!\times\!10^{-5}$ & 0,300 & 2,93 & 0,379 & $1{,}2\!\times\!10^{-5}$ & 4 & 8 & --- \\
+ & b6  & $1{,}09\!\times\!10^{-4}$ & 0,105 & 3,02 & 0,113 & $9{,}5\!\times\!10^{-4}$ & 5 & 4 & 0,073 \\
+ & b7  & $2{,}30\!\times\!10^{-5}$ & 0,351 & 1,79 & 0,426 & $5{,}0\!\times\!10^{-4}$ & 5 & 4 & --- \\
+\midrule
+\multirow{5}{*}{ResNet}
+ & 18  & $1{,}52\!\times\!10^{-4}$ & 0,155 & 1,70 & 0,454 & $1{,}9\!\times\!10^{-5}$ & 3 & 16 & 0,690 \\
+ & 34  & $2{,}91\!\times\!10^{-5}$ & 0,280 & 1,97 & 0,551 & $5{,}4\!\times\!10^{-6}$ & 3 & 16 & --- \\
+ & 50  & $1{,}50\!\times\!10^{-4}$ & 0,490 & 2,15 & 0,578 & $5{,}4\!\times\!10^{-6}$ & 2 & 16 & 0,504 \\
+ & 101 & $2{,}73\!\times\!10^{-5}$ & 0,301 & 1,90 & 0,534 & $2{,}4\!\times\!10^{-6}$ & 3 & 4  & --- \\
+ & 152 & $2{,}91\!\times\!10^{-4}$ & 0,399 & 1,47 & 0,225 & $4{,}0\!\times\!10^{-4}$ & 1 & 8  & --- \\
+\midrule
+\multirow{4}{*}{DenseNet}
+ & 121 & $8{,}48\!\times\!10^{-5}$ & 0,222 & 3,97 & 0,685 & $9{,}4\!\times\!10^{-6}$ & 5 & 8 & 0,152 \\
+ & 161 & $2{,}73\!\times\!10^{-5}$ & 0,301 & 1,90 & 0,534 & $2{,}4\!\times\!10^{-6}$ & 4 & 4 & --- \\
+ & 169 & $3{,}41\!\times\!10^{-5}$ & 0,349 & 1,93 & 0,648 & $7{,}0\!\times\!10^{-6}$ & 5 & 8 & --- \\
+ & 201 & $4{,}05\!\times\!10^{-5}$ & 0,110 & 3,07 & 0,519 & $1{,}6\!\times\!10^{-6}$ & 6 & 4 & 0,073 \\
+\midrule
+\multirow{4}{*}{ConvNeXt}
+ & tiny  & $1{,}22\!\times\!10^{-4}$ & 0,170 & 3,41 & 0,160 & $2{,}1\!\times\!10^{-4}$ & 6 & 8 & 0,784 \\
+ & small & $4{,}62\!\times\!10^{-4}$ & 0,206 & 1,55 & 0,247 & $3{,}8\!\times\!10^{-5}$ & 2 & 8 & --- \\
+ & base  & $5{,}89\!\times\!10^{-5}$ & 0,337 & 2,45 & 0,749 & $9{,}2\!\times\!10^{-6}$ & 5 & 4 & 0,275 \\
+ & large & $3{,}04\!\times\!10^{-5}$ & 0,104 & 2,96 & 0,533 & $1{,}4\!\times\!10^{-6}$ & 4 & 2 & 0,080 \\
+\midrule
+\multirow{3}{*}{Swin}
+ & tiny  & $5{,}85\!\times\!10^{-5}$ & 0,107 & 2,07 & 0,605 & $1{,}4\!\times\!10^{-5}$ & 3 & 8 & 0,276 \\
+ & small & $4{,}62\!\times\!10^{-4}$ & 0,206 & 1,55 & 0,247 & $3{,}8\!\times\!10^{-5}$ & 2 & 8 & --- \\
+ & base  & $1{,}94\!\times\!10^{-5}$ & 0,459 & 3,02 & 0,296 & $2{,}5\!\times\!10^{-5}$ & 5 & 4 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Padrões nos hiperparâmetros selecionados.}
+Três regularidades emergem da Tabela~\ref{tab:hp}:
+
+\begin{enumerate}\itemsep2pt
+  \item \textbf{Taxas de aprendizado baixas dominam.} Vinte das 24 configurações escolhem
+        $\texttt{lr} < 2\times10^{-4}$, concentradas na década $10^{-5}$--$10^{-4}$. Isso é
+        esperado em \emph{fine-tuning} parcial de pesos ImageNet: taxas altas destroem a
+        representação pré-treinada. As quatro exceções são
+        $4{,}62\times10^{-4}$ (ConvNeXt-small e Swin-small),
+        $9{,}73\times10^{-4}$ (EfficientNet-B4) e $2{,}91\times10^{-4}$ (ResNet-152).
+        As três primeiras são justamente os piores modelos de suas famílias; a ResNet-152
+        é a contraexceção, combinando taxa alta com apenas 1 bloco descongelado.
+  \item \textbf{$\gamma$ alto acompanha $\alpha$ baixo.} As melhores configurações
+        (b0/b1/b6, ConvNeXt-tiny) combinam $\gamma \approx 3{,}0$--$3{,}4$ com
+        $\alpha \approx 0{,}11$--$0{,}16$: foco forte em exemplos difíceis com peso baixo
+        na classe positiva dos limiares. É a resposta natural do otimizador a um problema
+        ordinal desbalanceado codificado em limiares acumulados.
+  \item \textbf{Mais blocos descongelados ajudam.} Os melhores modelos de cada família
+        descongelam 4--6 blocos; os piores (ConvNeXt-small, Swin-small, ResNet-152)
+        descongelam 1--2. O sinal histológico está distante o suficiente do domínio ImageNet
+        para exigir adaptação profunda, não apenas uma cabeça nova.
+\end{enumerate}
+
+\paragraph{Um artefato importante da semente fixa.}
+Três conjuntos de hiperparâmetros aparecem \emph{repetidos, dígito a dígito}, em estudos de
+famílias diferentes:
+
+\begin{itemize}\itemsep1pt
+  \item $\texttt{lr}=1{,}0869797\times10^{-4}$, $\lambda = 0{,}07329726$ ---
+        EfficientNet b0, b1 e b6 (e o mesmo $\lambda$ em DenseNet-201);
+  \item $\texttt{lr}=2{,}727138\times10^{-5}$ --- ResNet-101 e DenseNet-161;
+  \item $\texttt{lr}=4{,}6225890\times10^{-4}$ --- ConvNeXt-small e Swin-small.
+\end{itemize}
+
+A causa é estrutural: o \texttt{TPESampler} é instanciado com \texttt{seed=42} em
+\emph{todos} os estudos, sobre espaços de busca idênticos. As primeiras amostras (fase de
+inicialização aleatória do TPE) são portanto \emph{as mesmas} em todos os estudos, e sempre
+que a busca não encontra nada melhor nas etapas guiadas, o "melhor" reportado é uma dessas
+amostras compartilhadas. Isso significa que, para vários backbones, \textbf{a busca
+efetivamente não convergiu} --- ela devolveu um ponto de partida comum. É a explicação mais
+provável para o colapso de ConvNeXt-small e Swin-small, que herdaram exatamente a mesma
+configuração ruim.
+
+\subsection{Desempenho na validação, por família}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Resultados de validação (\emph{fold}~3, $n = 1767$). $\qwk_{\text{proxy}}$ é o
+melhor QWK atingido durante a busca Optuna (6 épocas); \emph{ep}$^\star$ é a época do
+\emph{checkpoint} final. Melhor QWK de cada família em negrito.}
+\label{tab:val}
+\begin{tabular}{llrrrrr}
+\toprule
+Família & Modelo & $\qwk_{\text{proxy}}$ & \emph{ep}$^\star$ & Acurácia (\%) & QWK & F1 macro \\
+\midrule
+\multirow{8}{*}{EfficientNet}
+ & b0 & 0,8475 & 35 & 73,57 & 0,8821 & 0,6889 \\
+ & b1 & 0,8660 & 40 & 73,06 & \best{0,8925} & 0,6850 \\
+ & b2 & 0,8475 & 31 & 72,16 & 0,8753 & 0,6796 \\
+ & b3 & 0,8390 & 18 & 69,89 & 0,8735 & 0,6454 \\
+ & b4 & 0,8515 & 14 & 68,08 & 0,8698 & 0,6126 \\
+ & b5 & 0,8464 & 10 & 65,99 & 0,8685 & 0,6115 \\
+ & b6 & 0,8505 & 37 & \best{74,02} & 0,8825 & \best{0,6969} \\
+ & b7 & 0,8498 & 33 & 71,99 & 0,8857 & 0,6752 \\
+\midrule
+\multirow{5}{*}{ResNet}
+ & 18  & 0,8345 & 35 & 68,76 & \best{0,8758} & 0,6304 \\
+ & 34  & 0,8375 & 16 & 65,37 & 0,8617 & 0,5969 \\
+ & 50  & 0,8684 & 22 & 68,99 & 0,8757 & 0,6247 \\
+ & 101 & 0,8609 &  8 & 65,20 & 0,8741 & 0,5898 \\
+ & 152 & 0,8469 & 32 & \best{69,89} & 0,8663 & \best{0,6505} \\
+\midrule
+\multirow{4}{*}{DenseNet}
+ & 121 & 0,8442 & 30 & 67,63 & 0,8711 & 0,6104 \\
+ & 161 & 0,8485 & 40 & \best{71,19} & 0,8794 & \best{0,6665} \\
+ & 169 & 0,8560 & 17 & 68,53 & 0,8697 & 0,6316 \\
+ & 201 & 0,8460 & 34 & 68,25 & \best{0,8795} & 0,6286 \\
+\midrule
+\multirow{4}{*}{ConvNeXt}
+ & tiny  & 0,8445 & 30 & \best{70,01} & \best{0,8794} & \best{0,6415} \\
+ & small & 0,6997 & 34 & 59,37 & 0,8067 & 0,5343 \\
+ & base  & 0,8584 & 19 & 69,55 & 0,8771 & 0,6385 \\
+ & large & 0,8466 & 31 & 69,61 & 0,8709 & 0,6377 \\
+\midrule
+\multirow{3}{*}{Swin}
+ & tiny  & 0,7869 & 38 & 66,55 & 0,8645 & 0,6096 \\
+ & small & 0,6862 & 35 & 51,39 & 0,7546 & 0,4573 \\
+ & base  & 0,8218 & 36 & \best{71,53} & \best{0,8804} & \best{0,6625} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.94\textwidth, height=11.4cm,
+  xbar, bar width=5.2pt,
+  xmin=0.72, xmax=0.93,
+  enlarge y limits=0.025,
+  xlabel={QWK de valida\c{c}\~ao (\emph{fold} 3, $n=1767$)},
+  symbolic y coords={EffNet-b1,EffNet-b7,EffNet-b6,EffNet-b0,Swin-B,DenseNet-201,DenseNet-161,ConvNeXt-T,ConvNeXt-B,ResNet-18,ResNet-50,EffNet-b2,ResNet-101,EffNet-b3,DenseNet-121,ConvNeXt-L,EffNet-b4,DenseNet-169,EffNet-b5,ResNet-152,Swin-T,ResNet-34,ConvNeXt-S,Swin-S},
+  ytick=data,
+  y dir=reverse,
+  nodes near coords, nodes near coords style={font=\tiny},
+  every node near coord/.append style={/pgf/number format/.cd,fixed,precision=4},
+  tick label style={font=\footnotesize},
+  label style={font=\small},
+  grid=major, grid style={dashed,gray!25},
+]
+\addplot[fill=blue!55,draw=blue!70] coordinates {
+  (0.8925,EffNet-b1)
+  (0.8857,EffNet-b7)
+  (0.8825,EffNet-b6)
+  (0.8821,EffNet-b0)
+  (0.8804,Swin-B)
+  (0.8795,DenseNet-201)
+  (0.8794,DenseNet-161)
+  (0.8794,ConvNeXt-T)
+  (0.8771,ConvNeXt-B)
+  (0.8758,ResNet-18)
+  (0.8757,ResNet-50)
+  (0.8753,EffNet-b2)
+  (0.8741,ResNet-101)
+  (0.8735,EffNet-b3)
+  (0.8711,DenseNet-121)
+  (0.8709,ConvNeXt-L)
+  (0.8698,EffNet-b4)
+  (0.8697,DenseNet-169)
+  (0.8685,EffNet-b5)
+  (0.8663,ResNet-152)
+  (0.8645,Swin-T)
+  (0.8617,ResNet-34)
+  (0.8067,ConvNeXt-S)
+  (0.7546,Swin-S)
+};
+\end{axis}
+\end{tikzpicture}
+\caption{Ranking dos 24 backbones por QWK de validação. Excetuando os dois colapsos de
+otimização (Swin-small e ConvNeXt-small), \textbf{todos os 22 modelos restantes ficam na
+faixa estreita $0{,}862$--$0{,}893$} --- uma amplitude de apenas $0{,}031$, comparável à
+largura de um único intervalo de confiança \emph{bootstrap} ($\approx 0{,}04$).}
+\label{fig:ranking}
+\end{figure}
+
+\subsection{Métricas estendidas na validação}
+
+Para os modelos em que o conjunto completo de métricas foi registrado, a
+Tabela~\ref{tab:val-ext} permite avaliar o comportamento ordinal em profundidade.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Métricas estendidas de validação (ponto estimado; IC de $95\%$ por \emph{bootstrap}
+de 1000 reamostragens omitido por concisão). \emph{Bal.} = acurácia balanceada;
+\emph{Adj.} = acurácia adjacente ($\pm 1$); $\kappa_{\text{lin}}$ = kappa linear.}
+\label{tab:val-ext}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Modelo & Acur. & Bal. & Adj. & QWK & $\kappa_{\text{lin}}$ & MCC & MAE & RMSE \\
+\midrule
+EfficientNet-b5 & 0,6599 & 0,6134 & 0,9310 & 0,8685 & 0,7660 & 0,5787 & 0,4454 & 0,8783 \\
+EfficientNet-b6 & \best{0,7402} & \best{0,6912} & 0,9485 & 0,8825 & \best{0,8113} & \best{0,6756} & \best{0,3543} & 0,8234 \\
+EfficientNet-b7 & 0,7199 & 0,6709 & \best{0,9491} & \best{0,8857} & 0,8040 & 0,6509 & 0,3667 & \best{0,8074} \\
+\midrule
+ResNet-18  & 0,6876 & 0,6287 & 0,9360 & 0,8758 & 0,7816 & 0,6100 & 0,4143 & 0,8544 \\
+ResNet-34  & 0,6537 & 0,5941 & 0,9298 & 0,8617 & 0,7575 & 0,5687 & 0,4567 & 0,8936 \\
+ResNet-50  & 0,6899 & 0,6251 & 0,9366 & 0,8757 & 0,7842 & 0,6132 & 0,4160 & 0,8705 \\
+ResNet-101 & 0,6520 & 0,5876 & 0,9377 & 0,8741 & 0,7644 & 0,5664 & 0,4426 & 0,8524 \\
+ResNet-152 & 0,6989 & 0,6446 & 0,9287 & 0,8663 & 0,7779 & 0,6243 & 0,4148 & 0,8738 \\
+\midrule
+DenseNet-121 & 0,6763 & 0,6089 & 0,9310 & 0,8711 & 0,7723 & 0,5958 & 0,4312 & 0,8695 \\
+DenseNet-161 & 0,7119 & 0,6613 & 0,9389 & 0,8794 & 0,7943 & 0,6407 & 0,3843 & 0,8285 \\
+DenseNet-169 & 0,6853 & 0,6264 & 0,9366 & 0,8697 & 0,7762 & 0,6082 & 0,4165 & 0,8584 \\
+DenseNet-201 & 0,6825 & 0,6271 & 0,9377 & 0,8795 & 0,7821 & 0,6044 & 0,4131 & 0,8397 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{A estrutura do erro é quase inteiramente adjacente.}
+Comparando acurácia exata e acurácia adjacente, obtém-se a fração de erros que são de apenas
+um grau:
+\[
+\text{erros adjacentes} \;=\; \frac{\text{Adj.} - \text{Acur.}}{1 - \text{Acur.}}.
+\]
+Para EfficientNet-b6: $(0{,}9485-0{,}7402)/(1-0{,}7402) = 80{,}2\%$; para b7, $81{,}8\%$;
+para DenseNet-161, $78{,}8\%$; para ResNet-152, $76{,}3\%$. Em outras palavras,
+\textbf{cerca de $4$ em cada $5$ erros dos modelos são de um único grau ISUP} --- exatamente
+o tipo de erro que patologistas também cometem entre si. Erros de $\geq 2$ graus, os
+clinicamente relevantes, ficam em torno de $5\%$ do total de casos.
+
+\subsection{Curvas de treinamento}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{eff-b1-training.png}
+  \caption{EfficientNet-B1 --- melhor QWK global.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{eff-b6-training.png}
+  \caption{EfficientNet-B6 --- melhor acurácia de validação.}
+\end{subfigure}
+\vspace{4pt}
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{densenet-161-training.png}
+  \caption{DenseNet-161.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{resnet-18-training.png}
+  \caption{ResNet-18.}
+\end{subfigure}
+\caption{Curvas de treinamento dos melhores modelos convolucionais. Em todos os painéis:
+perda de treino/validação, QWK, acurácia e F1 macro de validação por época.}
+\label{fig:curvas-cnn}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{swin-base-training.png}
+  \caption{Swin-base --- melhor \emph{transformer}.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{convnext-tiny-training.png}
+  \caption{ConvNeXt-tiny --- melhor da família.}
+\end{subfigure}
+\vspace{4pt}
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{swin-small-training.png}
+  \caption{Swin-small --- \textbf{colapso de otimização}.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{convnext-small-training.png}
+  \caption{ConvNeXt-small --- \textbf{colapso de otimização}.}
+\end{subfigure}
+\caption{Curvas de treinamento das arquiteturas modernas. Os painéis (c) e (d) mostram os
+dois modelos que herdaram a mesma configuração degenerada do Optuna
+($\texttt{lr}=4{,}62\times10^{-4}$, apenas 2 blocos descongelados): ambos estagnam em
+patamares muito inferiores, e a curva de QWK nunca alcança o regime dos demais modelos.}
+\label{fig:curvas-modernas}
+\end{figure}
+
+\paragraph{Leitura das curvas.}
+Um padrão se repete em praticamente todos os modelos bem-sucedidos: a perda de treino cai
+monotonicamente enquanto a perda de validação \textbf{atinge um mínimo por volta das épocas
+$8$--$12$ e depois sobe lentamente} --- sobreajuste clássico. Contudo, QWK, acurácia e F1
+\emph{continuam melhorando} por mais 20--30 épocas. Isso não é contraditório: a perda focal
+é sensível à calibração das probabilidades, enquanto QWK depende apenas da ordenação após
+limiarização em $0{,}5$. O modelo fica progressivamente mais confiante (e pior calibrado)
+enquanto continua acertando mais a ordenação. \textbf{A consequência prática é que a
+\emph{early stopping} por perda de validação teria interrompido os treinos cedo demais};
+a escolha de monitorar QWK foi determinante para os resultados obtidos.
+
+\subsection{Matrizes de confusão e análise por classe}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.32\textwidth}
+  \includegraphics[width=\linewidth]{eff-b1-cm.png}
+  \caption{EfficientNet-B1 (val).}
+\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}
+  \includegraphics[width=\linewidth]{swin-base-cm.png}
+  \caption{Swin-base (val).}
+\end{subfigure}\hfill
+\begin{subfigure}{0.32\textwidth}
+  \includegraphics[width=\linewidth]{densenet-161-cm.png}
+  \caption{DenseNet-161 (val).}
+\end{subfigure}
+\caption{Matrizes de confusão na validação. A massa de erro concentra-se na banda
+tridiagonal, e o bloco ISUP~2--4 é visivelmente o mais difuso.}
+\label{fig:cms}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{F1 por classe ISUP na validação. A última linha mostra a amplitude entre a melhor
+e a pior classe de cada modelo.}
+\label{tab:f1-classe}
+\begin{tabular}{lrrrrrr}
+\toprule
+Modelo & ISUP 0 & ISUP 1 & ISUP 2 & ISUP 3 & ISUP 4 & ISUP 5 \\
+\midrule
+EfficientNet-b0 & 0,8882 & 0,7843 & 0,5659 & 0,5468 & 0,5789 & 0,7692 \\
+EfficientNet-b1 & 0,8943 & 0,7783 & 0,5278 & 0,5778 & 0,5860 & 0,7458 \\
+EfficientNet-b6 & 0,8851 & 0,7813 & \best{0,5654} & \best{0,5947} & 0,5781 & \best{0,7766} \\
+EfficientNet-b7 & 0,8869 & 0,7616 & 0,5523 & 0,5640 & 0,5679 & 0,7182 \\
+ResNet-152      & 0,8748 & 0,7480 & 0,4890 & 0,5259 & 0,5387 & 0,7290 \\
+DenseNet-161    & 0,8828 & 0,7699 & 0,5304 & 0,5578 & 0,5522 & 0,7359 \\
+ConvNeXt-tiny   & 0,8891 & 0,7537 & 0,4955 & 0,4962 & 0,4852 & 0,7294 \\
+Swin-base       & \best{0,9033} & \best{0,7787} & 0,5285 & 0,5276 & 0,5298 & 0,7068 \\
+\midrule
+\emph{Amplitude típica} & \multicolumn{6}{c}{$\approx 0{,}39$ entre ISUP~0 e ISUP~2/3} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O padrão é \textbf{idêntico em todos os 24 modelos}, sem exceção:
+\[
+\text{F1}(\text{ISUP }0) \;>\; \text{F1}(\text{ISUP }1) \;>\; \text{F1}(\text{ISUP }5)
+\;\gg\; \text{F1}(\text{ISUP }4) \approx \text{F1}(\text{ISUP }3) \approx \text{F1}(\text{ISUP }2).
+\]
+
+Isso tem uma leitura direta: as classes extremas são separáveis porque correspondem a
+fenótipos qualitativamente distintos (tecido benigno \emph{vs.} padrão de Gleason
+predominante 5). O bloco intermediário ISUP~2--4, ao contrário, é definido por
+\emph{proporções} de padrões de Gleason ($3+4$, $4+3$, $4+4$), uma distinção que depende de
+quantificação relativa de área e é justamente onde a concordância entre patologistas é mais
+baixa. \textbf{Nenhum backbone, de nenhuma família, e em nenhuma escala, rompeu esse teto.}
+Essa invariância é a evidência mais forte de que o limitante atual é o \emph{rótulo} e a
+\emph{representação}, não a capacidade do modelo.
+
+\subsection{Resultados no conjunto de teste independente}
+
+\begin{table}[H]
+\centering
+\small
+\caption{EfficientNet b0--b7 no conjunto de teste ($n = 1587$), \emph{checkpoints}
+recarregados do disco. Ordenado por QWK. Melhor valor de cada coluna em negrito.}
+\label{tab:test-eff}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Modelo & Acur. & Bal. & Adj. & QWK & $\kappa_{\text{lin}}$ & F1 & MCC & MAE \\
+\midrule
+EfficientNet-b1 & \best{0,7309} & \best{0,6778} & \best{0,9445} & \best{0,8921} & \best{0,8115} & \best{0,6832} & \best{0,6652} & \best{0,3560} \\
+EfficientNet-b0 & 0,7177 & 0,6683 & 0,9401 & 0,8838 & 0,8020 & 0,6696 & 0,6486 & 0,3806 \\
+EfficientNet-b7 & 0,7070 & 0,6581 & 0,9414 & 0,8835 & 0,7951 & 0,6623 & 0,6360 & 0,3863 \\
+EfficientNet-b2 & 0,7133 & 0,6674 & 0,9414 & 0,8771 & 0,7964 & 0,6696 & 0,6443 & 0,3869 \\
+EfficientNet-b6 & 0,7120 & 0,6627 & 0,9364 & 0,8732 & 0,7910 & 0,6679 & 0,6416 & 0,3945 \\
+EfficientNet-b4 & 0,6837 & 0,6116 & 0,9181 & 0,8556 & 0,7637 & 0,6141 & 0,6060 & 0,4493 \\
+EfficientNet-b3 & 0,6742 & 0,6131 & 0,9256 & 0,8547 & 0,7634 & 0,6154 & 0,5966 & 0,4512 \\
+EfficientNet-b5 & 0,6452 & 0,5968 & 0,9137 & 0,8453 & 0,7429 & 0,5923 & 0,5637 & 0,4928 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{ConvNeXt no conjunto de teste ($n = 1587$).}
+\label{tab:test-convnext}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Modelo & Acur. & Bal. & Adj. & QWK & $\kappa_{\text{lin}}$ & F1 & MCC & MAE \\
+\midrule
+ConvNeXt-tiny  & 0,6925 & 0,6348 & \best{0,9332} & \best{0,8694} & 0,7821 & 0,6337 & 0,6177 & 0,4216 \\
+ConvNeXt-large & \best{0,7032} & \best{0,6452} & 0,9307 & 0,8684 & \best{0,7830} & \best{0,6510} & \best{0,6304} & \best{0,4077} \\
+ConvNeXt-base  & 0,6925 & 0,6313 & 0,9263 & 0,8597 & 0,7719 & 0,6365 & 0,6175 & 0,4260 \\
+ConvNeXt-small & 0,5791 & 0,5123 & 0,8979 & 0,7925 & 0,6793 & 0,5172 & 0,4743 & 0,6011 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Para a família Swin apenas o modelo \emph{base} foi avaliado no teste:
+$\qwk = 0{,}8778$, acurácia $71{,}01\%$, F1 macro $0{,}6548$. As famílias ResNet e
+DenseNet não tiveram avaliação de teste no nível de família --- foram avaliadas no teste
+apenas via o experimento de espaço de cores (Seção~\ref{sec:res-cs}).
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.62\textwidth}
+  \includegraphics[width=\linewidth]{eff-test-comparison.png}
+  \caption{EfficientNet b0--b7.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.36\textwidth}
+  \includegraphics[width=\linewidth]{eff-b1-test-cm.png}
+  \caption{Matriz de confusão --- B1 no teste.}
+\end{subfigure}
+\caption{Desempenho no conjunto de teste independente. As barras de erro são intervalos
+de confiança \emph{bootstrap} de $95\%$; note a sobreposição ampla entre os cinco primeiros
+colocados.}
+\label{fig:test}
+\end{figure}
+
+\paragraph{Consistência validação $\rightarrow$ teste.}
+A ordenação não se preserva perfeitamente. Na validação o pódio é
+b1 $>$ b7 $>$ b6; no teste é b1 $>$ b0 $>$ b7, com b6 caindo para quinto. Apenas a
+EfficientNet-B1 é vencedora nos dois conjuntos --- e é justamente a que foi promovida ao
+experimento de espaço de cores. As trocas de posição envolvem diferenças de QWK menores que
+$0{,}01$, muito dentro dos intervalos de confiança, e devem ser lidas como \textbf{empate
+estatístico}, não como ranking real.
+
+\subsection{Variação de espaço de cores}
+\label{sec:res-cs}
+
+O melhor backbone de cada família foi retreinado, com seus hiperparâmetros originais, uma
+vez por representação cromática.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Comparação de espaços de cor por família. Ordenado por QWK de validação dentro de
+cada bloco. \best{Negrito} = melhor da família no respectivo conjunto.}
+\label{tab:cs-res}
+\begin{tabular}{llrrrrr|rrr}
+\toprule
+& & \multicolumn{5}{c|}{\textbf{Validação} ($n=1767$)} & \multicolumn{3}{c}{\textbf{Teste} ($n=1587$)} \\
+Backbone & Espaço & QWK & Acur. & Bal. & Adj. & F1 & QWK & Acur. & F1 \\
+\midrule
+\multirow{5}{*}{EfficientNet-B1}
+ & \texttt{clahe\_l} & \best{0,8827} & \best{0,7306} & \best{0,6776} & \best{0,9428} & \best{0,6838} & \best{0,8797} & \best{0,7278} & \best{0,6792} \\
+ & \texttt{luv}      & 0,8826 & 0,7204 & 0,6686 & 0,9366 & 0,6717 & 0,8732 & 0,7026 & 0,6537 \\
+ & \texttt{xyz}      & 0,8780 & 0,7057 & 0,6473 & 0,9360 & 0,6524 & 0,8718 & 0,6931 & 0,6332 \\
+ & \texttt{hsv}      & 0,8648 & 0,6904 & 0,6391 & 0,9327 & 0,6453 & 0,8707 & 0,6868 & 0,6407 \\
+ & \texttt{hed}      & 0,8615 & 0,6627 & 0,6161 & 0,9270 & 0,6144 & 0,8502 & 0,6440 & 0,5941 \\
+\midrule
+\multirow{5}{*}{ResNet-18}
+ & \texttt{clahe\_l} & \best{0,8696} & \best{0,6842} & \best{0,6238} & 0,9219 & \best{0,6208} & \best{0,8602} & 0,6648 & 0,5995 \\
+ & \texttt{luv}      & 0,8545 & 0,6706 & 0,6151 & 0,9185 & 0,6119 & 0,8524 & \best{0,6755} & \best{0,6134} \\
+ & \texttt{xyz}      & 0,8538 & 0,6610 & 0,6043 & \best{0,9264} & 0,6023 & 0,8559 & 0,6522 & 0,5952 \\
+ & \texttt{hsv}      & 0,8509 & 0,6503 & 0,5893 & \best{0,9264} & 0,5920 & 0,8564 & 0,6597 & 0,6066 \\
+ & \texttt{hed}      & 0,8463 & 0,6321 & 0,5685 & 0,9123 & 0,5748 & 0,8408 & 0,6049 & 0,5496 \\
+\midrule
+\multirow{5}{*}{DenseNet-201}
+ & \texttt{xyz}      & \best{0,8775} & \best{0,6938} & 0,6253 & \best{0,9377} & 0,6254 & 0,8569 & \best{0,6717} & 0,6022 \\
+ & \texttt{luv}      & 0,8698 & 0,6797 & \best{0,6266} & 0,9349 & \best{0,6311} & \best{0,8650} & 0,6673 & \best{0,6162} \\
+ & \texttt{clahe\_l} & 0,8660 & 0,6593 & 0,5961 & 0,9230 & 0,5962 & 0,8619 & 0,6497 & 0,5862 \\
+ & \texttt{hed}      & 0,8564 & 0,6282 & 0,5711 & 0,9004 & 0,5537 & 0,8435 & 0,6194 & 0,5473 \\
+ & \texttt{hsv}      & 0,8476 & 0,6344 & 0,5736 & 0,9191 & 0,5750 & 0,8407 & 0,6333 & 0,5702 \\
+\midrule
+\multirow{5}{*}{ConvNeXt-tiny}
+ & \texttt{clahe\_l} & \best{0,8783} & \best{0,7018} & \best{0,6491} & \best{0,9417} & \best{0,6486} & 0,8650 & 0,6786 & 0,6184 \\
+ & \texttt{hed}      & 0,8756 & 0,6644 & 0,6018 & 0,9411 & 0,5996 & \best{0,8756} & 0,6843 & 0,6232 \\
+ & \texttt{xyz}      & 0,8730 & 0,6791 & 0,6188 & 0,9366 & 0,6191 & 0,8720 & \best{0,6875} & \best{0,6236} \\
+ & \texttt{luv}      & 0,8612 & 0,6355 & 0,5667 & 0,9185 & 0,5588 & 0,8466 & 0,6276 & 0,5501 \\
+ & \texttt{hsv}      & 0,8562 & 0,6542 & 0,5889 & 0,9196 & 0,5862 & 0,8460 & 0,6440 & 0,5708 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{cs-eff-comparison.png}
+  \caption{EfficientNet-B1.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{cs-resnet-comparison.png}
+  \caption{ResNet-18.}
+\end{subfigure}
+\vspace{4pt}
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{cs-densenet-comparison.png}
+  \caption{DenseNet-201.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{cs-convnext-comparison.png}
+  \caption{ConvNeXt-tiny.}
+\end{subfigure}
+\caption{Comparação de espaços de cor por família.}
+\label{fig:cs}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{cs-densenet-panel.png}
+  \caption{DenseNet-201 --- painel completo de métricas.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.49\textwidth}
+  \includegraphics[width=\linewidth]{cs-resnet-panel.png}
+  \caption{ResNet-18 --- painel completo de métricas.}
+\end{subfigure}
+\caption{Painéis multi-métrica do experimento de espaço de cores. A ordenação dos espaços é
+estável entre métricas, indicando que o efeito não é um artefato do QWK.}
+\label{fig:cs-panel}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{\textbf{Confronto direto contra a linha de base RGB.} $\Delta$ = melhor variante
+cromática menos RGB. Valores negativos indicam que a conversão \emph{piorou} o resultado.
+"n.d." = a família não teve avaliação de teste em RGB.}
+\label{tab:cs-vs-rgb}
+\begin{tabular}{llrr|rrr}
+\toprule
+& & \multicolumn{2}{c|}{RGB (linha de base)} & \multicolumn{3}{c}{Melhor variante cromática} \\
+Backbone & Conjunto & QWK & Acur. & Espaço & QWK & $\Delta\qwk$ \\
+\midrule
+\multirow{2}{*}{EfficientNet-B1}
+ & Validação & \best{0,8925} & 0,7306 & \texttt{clahe\_l} & 0,8827 & $-0{,}0098$ \\
+ & Teste     & \best{0,8921} & 0,7309 & \texttt{clahe\_l} & 0,8797 & $-0{,}0124$ \\
+\midrule
+\multirow{2}{*}{ResNet-18}
+ & Validação & \best{0,8758} & 0,6876 & \texttt{clahe\_l} & 0,8696 & $-0{,}0062$ \\
+ & Teste     & \multicolumn{2}{c|}{n.d.} & \texttt{clahe\_l} & 0,8602 & --- \\
+\midrule
+\multirow{2}{*}{DenseNet-201}
+ & Validação & \best{0,8795} & 0,6825 & \texttt{xyz} & 0,8775 & $-0{,}0020$ \\
+ & Teste     & \multicolumn{2}{c|}{n.d.} & \texttt{luv} & 0,8650 & --- \\
+\midrule
+\multirow{3}{*}{ConvNeXt-tiny}
+ & Validação & \best{0,8794} & 0,7001 & \texttt{clahe\_l} & 0,8783 & $-0{,}0011$ \\
+ & Teste     & 0,8694 & 0,6925 & \texttt{clahe\_l} & 0,8650 & $-0{,}0044$ \\
+ & Teste     & 0,8694 & 0,6925 & \texttt{hed} & \best{0,8756} & $\mathbf{+0{,}0062}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Conclusões do experimento cromático.}
+
+\begin{enumerate}\itemsep3pt
+  \item \textbf{Nenhuma conversão cromática superou o RGB puro na validação.} Este é o
+        resultado central do experimento e ele é negativo. Em todas as quatro famílias, a
+        melhor variante cromática fica \emph{abaixo} da linha de base RGB em QWK de
+        validação (Tabela~\ref{tab:cs-vs-rgb}), com perdas de $-0{,}0011$ (ConvNeXt-tiny) a
+        $-0{,}0098$ (EfficientNet-B1). No teste, o padrão se mantém: a EfficientNet-B1 cai
+        de $0{,}8921$ (RGB) para $0{,}8797$ (CLAHE-L). A única exceção é a
+        \textbf{ConvNeXt-tiny com HED no teste} ($0{,}8756$ contra $0{,}8694$ em RGB,
+        $\Delta = +0{,}0062$) --- uma diferença bem dentro do intervalo de confiança e que
+        não se reproduz na validação. É importante frisar: os arquivos
+        \texttt{colorspace-best-summary.txt} elegem um "melhor modelo global" por espaço de
+        cor, mas essa eleição é feita \emph{apenas entre as cinco variantes cromáticas},
+        sem confrontá-las com o RGB. O confronto, feito aqui, inverte a conclusão.
+  \item \textbf{Entre as variantes cromáticas, CLAHE-L é a menos prejudicial}, liderando em
+        3 das 4 famílias na validação (EfficientNet, ResNet, ConvNeXt) e sendo a vencedora
+        de teste em EfficientNet e ResNet. Vale notar que CLAHE-L \emph{não é uma mudança de
+        espaço de cor}: é equalização adaptativa de contraste no canal de luminância, com
+        retorno a RGB. Ou seja, a variante que menos degrada é justamente a que menos se
+        afasta do RGB --- o que reforça a leitura do item~1.
+  \item \textbf{HED decepciona sistematicamente na validação}, ficando em último lugar em
+        EfficientNet, ResNet e DenseNet, apesar de ser o único espaço biologicamente
+        motivado para H\&E. A explicação mais plausível é a renormalização
+        \emph{min--max por canal e por imagem} aplicada à saída de \texttt{rgb2hed}: ela
+        destrói exatamente a informação de \emph{intensidade absoluta} de coloração que
+        torna a deconvolução útil, convertendo-a em uma transformação de contraste
+        dependente da imagem. O fato de o HED ser o melhor no teste da ConvNeXt-tiny sugere
+        que a hipótese merece um teste direto (ver Seção~\ref{sec:trabalhos}).
+  \item \textbf{HSV é consistentemente fraco.} A descontinuidade circular do canal H em
+        $0/360^{\circ}$ é hostil a convoluções, que tratam o canal como escala linear.
+  \item \textbf{Espaços lineares (XYZ, LUV) ficam no meio}, e o XYZ é o vencedor isolado da
+        DenseNet-201 --- o único caso em que CLAHE-L não lidera entre as variantes.
+  \item \textbf{A queda de validação para teste é maior nos espaços fracos.} Para a
+        EfficientNet-B1, o \emph{gap} $\qwk_{\text{val}} - \qwk_{\text{test}}$ é
+        $0{,}0030$ com CLAHE-L e $0{,}0113$ com HED. Representações que preservam melhor a
+        estrutura da coloração também transferem melhor entre centros.
+  \item \textbf{Uma ressalva que enfraquece o experimento.} Cada variante cromática foi
+        treinada reutilizando \emph{os hiperparâmetros otimizados para RGB}, sem nova busca
+        Optuna. Como a taxa de aprendizado e o $\alpha$ focal ótimos dependem da estatística
+        da entrada, parte da degradação observada pode ser desajuste de hiperparâmetros e
+        não inferioridade intrínseca da representação. O experimento, como executado,
+        responde "o RGB com hiperparâmetros próprios vence conversões cromáticas com
+        hiperparâmetros emprestados", que é uma pergunta mais fraca do que a pretendida.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.55\textwidth}
+  \includegraphics[width=\linewidth]{cs-b1-clahe-training.png}
+  \caption{Curvas de treinamento.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.43\textwidth}
+  \includegraphics[width=\linewidth]{cs-b1-clahe-cm.png}
+  \caption{Matriz de confusão (validação).}
+\end{subfigure}
+\caption{\textbf{EfficientNet-B1 + CLAHE-L} --- a melhor \emph{variante cromática}
+(\texttt{models/best-overall-b1-clahe\_l.pth}). Teste: $\qwk = 0{,}8797$,
+acurácia $72{,}78\%$, acurácia adjacente $94{,}08\%$, MAE $0{,}372$. Note que a
+\textbf{mesma B1 em RGB puro é superior} ($\qwk = 0{,}8921$, acurácia $73{,}09\%$) e é o
+modelo efetivamente recomendado.}
+\label{fig:melhor}
+\end{figure}
+
+\subsection{Ensemble}
+\label{sec:res-ensemble}
+
+\begin{table}[H]
+\centering
+\caption{Resultados de \emph{ensemble} no conjunto de teste.}
+\label{tab:ens}
+\begin{tabular}{llrrr}
+\toprule
+Família & Estratégia & QWK & Acurácia (\%) & F1 macro \\
+\midrule
+\multirow{3}{*}{Swin}
+ & Swin-base isolado          & 0,8778 & 71,01 & 0,6548 \\
+ & \emph{Ensemble} (média de \emph{logits})      & 0,8778 & 71,01 & 0,6548 \\
+ & \emph{Ensemble} (média de probabilidades)     & 0,8778 & 71,01 & 0,6548 \\
+\midrule
+\multirow{3}{*}{ConvNeXt}
+ & ConvNeXt-large isolado     & 0,8684 & 70,32 & 0,6510 \\
+ & \emph{Ensemble} (média de \emph{logits})      & 0,8684 & 70,32 & 0,6510 \\
+ & \emph{Ensemble} (média de probabilidades)     & 0,8684 & 70,32 & 0,6510 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Ressalva metodológica --- estes \emph{ensembles} são degenerados.}
+Os valores idênticos nas três linhas de cada bloco não são coincidência nem evidência de que
+o \emph{ensemble} "não ajuda". Eles são a consequência direta de o dicionário de resumo
+usado para montar o \emph{ensemble} conter \textbf{um único modelo} em cada execução ---
+respectivamente Swin-base e ConvNeXt-large, os únicos que sobreviveram até a etapa de
+avaliação de teste em suas varreduras. Com $M = 1$, ambas as regras de combinação reduzem-se
+à identidade:
+\[
+M = 1 \;\Longrightarrow\; \bar{z} = z^{(1)} \;\text{ e }\; \bar{p} = \sigma(z^{(1)})
+\;\Longrightarrow\; \hat{y}_{\text{ens}} \equiv \hat{y}_{\text{single}} .
+\]
+
+\textbf{Portanto, a hipótese de \emph{ensemble} permanece efetivamente não testada nesta
+campanha.} A infraestrutura está implementada e correta, mas nunca recebeu mais de um membro.
+Este é o item de maior potencial de ganho ainda não explorado, e a
+Seção~\ref{sec:trabalhos} detalha por quê.
+
+% ===============================================================
+\section{Análise de desempenho}
+\label{sec:analise}
+% ===============================================================
+
+\subsection{Escala do backbone \emph{versus} desempenho}
+
+O resultado mais consistente da campanha contraria a intuição de escala:
+
+\begin{table}[H]
+\centering
+\caption{Melhor modelo de cada família e sua posição na escala da própria família.}
+\label{tab:escala}
+\begin{tabular}{llll}
+\toprule
+Família & Melhor por QWK (val) & Posição na escala & Maior modelo da família \\
+\midrule
+EfficientNet & \best{b1}    & 2\textordfeminine{} de 8 (menor) & b7 fica em 2\textordfeminine{} \\
+ResNet       & \best{18}    & 1\textordfeminine{} de 5 (o menor) & 152 fica em 5\textordfeminine{} \\
+DenseNet     & \best{201}   & 4\textordfeminine{} de 4 (o maior) & --- \\
+ConvNeXt     & \best{tiny}  & 1\textordfeminine{} de 4 (o menor) & \emph{large} fica em 4\textordfeminine{} \\
+Swin         & \best{base}  & 3\textordfeminine{} de 3 (o maior) & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Em três das cinco famílias, \textbf{o menor ou o segundo menor backbone vence}. No conjunto
+de teste, a EfficientNet-B1 ($\approx 7{,}8$M de parâmetros) supera a B7
+($\approx 66$M) por $0{,}0086$ de QWK, com $8\times$ menos parâmetros e uma fração do custo
+de treino. Três mecanismos explicam isso:
+
+\begin{enumerate}\itemsep2pt
+  \item \textbf{Regime de dados limitado.} Com $\approx 7$k lâminas de treino, modelos
+        grandes saturam o sinal disponível e passam a memorizar. As curvas de b4/b5
+        confirmam: seus melhores \emph{checkpoints} ocorrem nas épocas $14$ e $10$,
+        respectivamente, contra $40$ e $35$ para b1 e b0 --- os modelos grandes
+        sobreajustam antes de conseguirem explorar o \emph{schedule} de aprendizado
+        completo.
+  \item \textbf{\emph{Batch size} forçadamente pequeno.} O teto de VRAM obriga
+        \emph{batches} de 2--4 para b6/b7, ConvNeXt-large e Swin-base, contra 8--16 para os
+        modelos menores. Gradientes mais ruidosos com normalização em lote e cronograma
+        cosseno de 40 épocas penalizam desproporcionalmente os modelos grandes.
+  \item \textbf{\emph{Fine-tuning} parcial.} Descongelam-se no máximo 4--6 blocos. Em um
+        backbone grande, isso é uma fração muito menor da capacidade total do que em um
+        backbone pequeno; efetivamente, os modelos grandes usam menos da sua capacidade
+        nominal.
+\end{enumerate}
+
+\subsection{Comparação entre paradigmas arquiteturais}
+
+\begin{table}[H]
+\centering
+\caption{Melhor QWK de validação por família e amplitude interna.}
+\label{tab:familias}
+\begin{tabular}{lrrrl}
+\toprule
+Família & Melhor QWK & Pior QWK & Amplitude & Paradigma \\
+\midrule
+EfficientNet & \best{0,8925} & 0,8685 & 0,0240 & CNN com escalonamento composto \\
+Swin         & 0,8804 & 0,7546 & 0,1258 & \emph{Transformer} com janelas deslizantes \\
+DenseNet     & 0,8795 & 0,8697 & \best{0,0098} & CNN com conexões densas \\
+ConvNeXt     & 0,8794 & 0,8067 & 0,0727 & CNN modernizada \\
+ResNet       & 0,8758 & 0,8617 & 0,0141 & CNN residual clássica \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{As famílias são estatisticamente indistinguíveis no topo.}
+A diferença entre a melhor EfficientNet ($0{,}8925$) e a melhor ResNet ($0{,}8758$) é de
+$0{,}0167$. O intervalo de confiança \emph{bootstrap} de $95\%$ típico tem largura
+$\approx 0{,}038$ (por exemplo, EfficientNet-B1: $[0{,}8729,\,0{,}9095]$). \textbf{Todos
+os cinco melhores modelos de família estão dentro do IC uns dos outros.} Não há evidência
+estatística de que qualquer paradigma arquitetural seja superior nesta tarefa.
+
+\paragraph{Robustez difere muito mais do que desempenho de pico.}
+A amplitude interna é o que separa as famílias: DenseNet varia apenas $0{,}0098$ entre seu
+melhor e pior membro, enquanto Swin varia $0{,}1258$ --- \textbf{treze vezes mais}.
+Praticamente qualquer DenseNet, com quase qualquer configuração razoável, entrega
+$\qwk \approx 0{,}87$. As arquiteturas modernas (ConvNeXt, Swin) são muito mais sensíveis
+à qualidade dos hiperparâmetros. Para um projeto com orçamento de HPO limitado, isso é uma
+recomendação prática direta: \emph{prefira famílias de baixa variância}.
+
+\paragraph{\emph{Transformers} não trazem vantagem aqui.}
+O Swin-base atinge $0{,}8804$ na validação, o quinto melhor resultado global, mas exige o
+maior cuidado de ajuste e é o mais custoso por época. A ausência de vantagem é consistente
+com o regime de dados: \emph{transformers} de visão tipicamente precisam de mais dados ou
+de pré-treino no domínio para superar CNNs, e nenhuma dessas condições está presente.
+
+\subsection{Eficácia da busca com Optuna}
+\label{sec:disc-optuna}
+
+\begin{table}[H]
+\centering
+\caption{Poder preditivo do proxy de 6 épocas em relação ao QWK final de 40 épocas ($n=24$).}
+\label{tab:proxy}
+\begin{tabular}{lrr}
+\toprule
+Conjunto & Pearson & Spearman \\
+\midrule
+Todos os 24 modelos                        & 0,918 & 0,455 \\
+Excluindo os 2 colapsos (ConvNeXt-S, Swin-S) & \best{0,389} & \best{0,284} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Esse é um dos achados metodológicos mais úteis da campanha. A correlação aparentemente
+excelente de $0{,}918$ é \textbf{quase inteiramente devida a dois pontos extremos}: os dois
+modelos colapsados, que são ruins no proxy \emph{e} ruins no final. Removendo-os, a
+correlação de Pearson desaba para $0{,}389$ e a de Spearman para $0{,}284$.
+
+A interpretação é clara: \textbf{o proxy de 6 épocas é um bom detector de configurações
+catastróficas, mas tem pouco poder de \emph{ranqueamento} entre configurações viáveis.} Isso
+tem consequência direta sobre o desenho do estudo: a seleção do "melhor" hiperparâmetro
+dentro da faixa boa é, em grande medida, ruído.
+
+Reforçando esse diagnóstico, o ganho médio entre proxy e treino completo é de
+$+0{,}035$ de QWK, com máximo de $+0{,}107$ (Swin-small) --- ou seja, as 6 épocas do proxy
+nem sequer alcançam o platô. Modelos como EfficientNet-B1 ainda melhoravam na época~40, o
+que sugere que \textbf{o orçamento de 40 épocas do treino final também é insuficiente} para
+os modelos menores.
+
+Somando a isso o artefato de semente fixa documentado na Seção~\ref{sec:resultados}
+(configurações idênticas replicadas entre estudos), a conclusão prática é que
+\textbf{20 \emph{trials} de 6 épocas com semente compartilhada não constituem uma busca de
+hiperparâmetros adequada} para esta tarefa. Ela funcionou como um filtro de sanidade, não
+como uma otimização.
+
+\subsection{Efeito do termo ordinal}
+\label{sec:disc-ordinal}
+
+Dos 24 estudos, \textbf{11 selecionaram \texttt{use\_ordinal\_loss}=True} e 13 escolheram
+perda focal pura. A distribuição entre os melhores modelos é reveladora:
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Modelo & Termo ordinal & $\lambda$ \\
+\midrule
+EfficientNet-B1 (melhor global) & \textbf{Sim} & 0,073 \\
+EfficientNet-B7                 & Não  & --- \\
+EfficientNet-B6                 & \textbf{Sim} & 0,073 \\
+Swin-base                       & Não  & --- \\
+DenseNet-201                    & \textbf{Sim} & 0,073 \\
+ConvNeXt-tiny                   & \textbf{Sim} & 0,784 \\
+ResNet-18                       & \textbf{Sim} & 0,690 \\
+ResNet-152                      & Não  & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Não há padrão decisivo: entre os oito melhores modelos, cinco usam o termo ordinal e três
+não. Além disso, os valores de $\lambda$ selecionados são \emph{bimodais} --- ou muito
+baixos ($\approx 0{,}073$, herança da amostra semeada compartilhada) ou muito altos
+($0{,}69$--$0{,}78$). Combinando $\lambda = 0{,}073$ com a normalização por $K^2 = 25$, a
+contribuição efetiva do termo ordinal ao gradiente é da ordem de $0{,}3\%$ da perda total:
+para esses modelos, \textbf{a perda é focal pura na prática}.
+
+A leitura correta é que \textbf{a ordinalidade já está capturada pela cabeça de limiares}, e
+não pela perda. A codificação cumulativa $t_k = \mathbf{1}[y > k]$ impõe a estrutura
+ordinal na representação; o termo $\mathcal{L}_{\text{ord}}$ é uma regularização adicional
+cujo benefício marginal, nos dados desta campanha, é indistinguível de ruído. Isso é
+consistente com a acurácia adjacente de $93$--$95\%$ observada mesmo em modelos treinados
+com perda focal pura.
+
+\subsection{Impacto da limpeza por dissimilaridade}
+
+O filtro removeu $2{,}0\%$ do corpus. Como todos os modelos foram treinados \emph{após} a
+limpeza, não há braço de controle e o efeito não pode ser quantificado diretamente. O que
+se pode afirmar com segurança:
+
+\begin{itemize}\itemsep2pt
+  \item As 97 lâminas de \emph{consenso errado} são candidatas fortes a ruído de rótulo, e
+        removê-las é defensável independentemente do ganho de métrica.
+  \item O filtro tem \textbf{alcance limitado por construção}: o arquivo de dissimilaridade
+        cobre apenas 903 das 9.024 lâminas ($10{,}0\%$). Remover os $20\%$ piores desse
+        subconjunto corresponde a remover apenas $2{,}0\%$ do corpus total. O rótulo
+        "remoção de $20\%$ do ruído" superestima o efeito real.
+  \item O viés de remoção (ISUP~5 e centro \emph{radboud} super-representados) pode ter
+        \emph{facilitado artificialmente} a classe ISUP~5 nas métricas reportadas, já que
+        removeu justamente os casos ISUP~5 mais contenciosos.
+\end{itemize}
+
+\subsection{Custo computacional}
+
+Todos os treinos usaram precisão mista (AMP/fp16), \emph{gradient accumulation} quando
+necessário e liberação agressiva de VRAM entre \emph{trials}. O orçamento nominal por
+backbone é de $20 \times 6 = 120$ épocas de busca mais até $40$ épocas de treino final,
+totalizando \textbf{até 160 épocas por backbone} e cerca de \textbf{3.840 épocas de treino
+para os 24 backbones} --- sem contar as 20 execuções adicionais do experimento de espaço de
+cores ($4$ famílias $\times$ $5$ espaços). O \emph{early stopping} reduziu isso
+substancialmente em vários casos (ResNet-101 parou na época 16; EfficientNet-B5, na 18).
+
+Contra esse custo, o resultado de que a EfficientNet-B1 vence coloca em perspectiva o
+retorno do investimento: \textbf{o modelo mais barato de treinar entre os oito
+EfficientNets é também o mais preciso no teste}.
+
+% ===============================================================
+\section{Limitações e ameaças à validade}
+\label{sec:limitacoes}
+% ===============================================================
+
+Estas limitações são intrínsecas ao desenho da campanha e devem acompanhar qualquer citação
+dos números acima.
+
+\begin{enumerate}\itemsep3pt
+  \item \textbf{O \emph{fold} de validação é usado duas vezes.} O \emph{fold}~3 serve tanto
+        para a seleção de hiperparâmetros pelo Optuna quanto para o relato das métricas de
+        validação. \textbf{As métricas de validação da Tabela~\ref{tab:val} são portanto
+        otimisticamente enviesadas} e não devem ser interpretadas como estimativas de
+        generalização. Apenas os números de teste
+        (Tabelas~\ref{tab:test-eff} e~\ref{tab:test-convnext}) são limpos. Essa escolha está
+        documentada no código como deliberada, mas restringe a força das conclusões.
+  \item \textbf{Semente única, execução única.} Cada configuração foi treinada uma vez, com
+        \texttt{SEED}=42. Não há estimativa de variância entre sementes, que em tarefas de
+        graduação histológica pode facilmente atingir $\pm 0{,}01$ de QWK --- da mesma ordem
+        das diferenças entre os cinco primeiros colocados.
+  \item \textbf{A busca de hiperparâmetros não convergiu para vários backbones}
+        (Seção~\ref{sec:disc-optuna}). Configurações idênticas replicadas entre famílias
+        indicam que o "melhor \emph{trial}" era frequentemente uma amostra de inicialização
+        compartilhada. Os hiperparâmetros da Tabela~\ref{tab:hp} devem ser lidos como
+        "configurações que funcionaram", não como "ótimos".
+  \item \textbf{O \emph{ensemble} não foi efetivamente avaliado}
+        (Seção~\ref{sec:res-ensemble}): ambas as execuções tinham um único membro.
+  \item \textbf{O experimento cromático reutilizou hiperparâmetros de RGB.} Nenhuma
+        variante cromática teve busca Optuna própria. Como o $\texttt{lr}$ e o $\alpha$
+        focal ótimos dependem da estatística da entrada, a degradação observada
+        (Tabela~\ref{tab:cs-vs-rgb}) confunde o efeito da representação com o efeito do
+        desajuste de hiperparâmetros.
+  \item \textbf{Cobertura incompleta do teste.} EfficientNet e ConvNeXt têm avaliação de
+        teste completa por família; Swin tem apenas o \emph{base}; ResNet e DenseNet não têm
+        avaliação de teste no nível de família. Comparações entre famílias no teste são,
+        portanto, parciais.
+  \item \textbf{Métricas estendidas ausentes para parte dos modelos.} EfficientNet b0--b4,
+        ConvNeXt e Swin registraram apenas acurácia, QWK e F1 na validação; acurácia
+        balanceada, MAE, RMSE e MCC não estão disponíveis para eles.
+  \item \textbf{O filtro de dissimilaridade é enviesado} por classe (ISUP~5) e por centro
+        (\emph{radboud}), e foi derivado de um comitê composto exclusivamente de
+        EfficientNets b0--b3 --- os mesmos modelos posteriormente avaliados, o que introduz
+        uma circularidade leve.
+  \item \textbf{Sem calibração nem análise de incerteza no modelo final.} As curvas mostram
+        perda de validação crescente com QWK crescente, indicando descalibração progressiva.
+        Para uso clínico, seriam necessárias calibração (\emph{temperature scaling}) e
+        limiares de rejeição.
+  \item \textbf{Ausência de comparação com desempenho humano.} Sem uma estimativa de
+        concordância interobservador no mesmo conjunto, não é possível saber quão perto do
+        teto de rótulo os modelos estão.
+\end{enumerate}
+
+% ===============================================================
+\section{Conclusões}
+% ===============================================================
+
+\begin{enumerate}\itemsep3pt
+  \item \textbf{Modelo final recomendado: EfficientNet-B1 em RGB.} No teste
+        independente: $\qwk = 0{,}8921$, acurácia $73{,}09\%$, acurácia adjacente
+        $94{,}45\%$, F1 macro $0{,}6832$, MAE $0{,}356$ --- o melhor resultado absoluto da
+        campanha, e vencedor tanto na validação quanto no teste. A variante CLAHE-L da mesma
+        B1 fica atrás ($\qwk = 0{,}8797$) e \emph{não} deve ser preferida, apesar de ser a
+        melhor entre as cinco representações cromáticas testadas.
+  \item \textbf{Escala não compra desempenho neste regime.} Em três de cinco famílias, o
+        menor ou o segundo menor backbone vence. A B1 supera a B7 com $8\times$ menos
+        parâmetros.
+  \item \textbf{As cinco famílias empatam estatisticamente no topo} ($0{,}8758$--$0{,}8925$
+        de QWK, todos dentro dos ICs mútuos), mas diferem drasticamente em robustez:
+        DenseNet varia $0{,}0098$ internamente, Swin varia $0{,}1258$.
+  \item \textbf{Nenhuma conversão cromática superou o RGB.} Em todas as quatro famílias
+        testadas, a melhor variante cromática fica abaixo da linha de base RGB em QWK de
+        validação ($-0{,}0011$ a $-0{,}0098$). CLAHE-L é a menos prejudicial --- e é
+        justamente a que menos se afasta do RGB, por ser realce de contraste e não mudança
+        de base cromática. A única exceção, ConvNeXt-tiny com HED no teste
+        ($\Delta = +0{,}0062$), está dentro do ruído. Ressalva importante: as variantes
+        cromáticas reutilizaram hiperparâmetros otimizados para RGB, de modo que parte da
+        degradação pode ser desajuste e não inferioridade da representação.
+  \item \textbf{A ordinalidade é resolvida pela cabeça de limiares, não pela perda.} O termo
+        ordinal explícito não mostrou benefício consistente, e nos melhores modelos seu peso
+        efetivo é desprezível. Mesmo assim, $\approx 80\%$ dos erros são de apenas um grau.
+  \item \textbf{O teto de desempenho está no bloco ISUP~2--4}, com F1 entre $0{,}43$ e
+        $0{,}60$ em todos os 24 modelos, sem exceção. Nenhuma escolha arquitetural rompeu
+        esse limite --- forte indício de que o gargalo é ruído de rótulo e ambiguidade
+        intrínseca, não capacidade de modelagem.
+  \item \textbf{A busca de hiperparâmetros foi o elo mais fraco.} O proxy de 6 épocas
+        detecta falhas mas não ranqueia; a semente compartilhada replicou configurações
+        entre estudos; dois modelos colapsaram por herdarem a mesma configuração ruim.
+  \item \textbf{O \emph{ensemble} permanece não testado} --- e é a alavanca mais promissora
+        ainda disponível.
+\end{enumerate}
+
+\subsection{Trabalhos futuros prioritários}
+\label{sec:trabalhos}
+
+Ordenados por razão esperada entre ganho e esforço:
+
+\begin{enumerate}\itemsep2pt
+  \item \textbf{\emph{Ensemble} real de 3--5 modelos.} Combinar EfficientNet-B1,
+        Swin-base, DenseNet-161 e ConvNeXt-tiny. Esses modelos são \emph{arquiteturalmente
+        diversos} e têm desempenho equivalente --- a condição ideal para ganho por
+        combinação. Com $\approx 80\%$ dos erros sendo adjacentes e provavelmente pouco
+        correlacionados entre paradigmas, um ganho de $0{,}01$--$0{,}02$ de QWK é plausível
+        sem nenhum treino adicional.
+  \item \textbf{Corrigir o protocolo de HPO.} Usar sementes distintas por estudo, aumentar
+        para 30--40 \emph{trials}, e alongar o proxy para 12--15 épocas --- ou adotar
+        \emph{successive halving} (\texttt{HyperbandPruner}) para alocar orçamento de forma
+        adaptativa.
+  \item \textbf{Separar o \emph{fold} de seleção do \emph{fold} de relato}, usando um
+        \emph{fold} interno para o Optuna e mantendo o \emph{fold}~3 intocado.
+  \item \textbf{Focar o esforço no bloco ISUP~2--4}: perda com custo assimétrico por par de
+        classes, ou uma cabeça hierárquica que primeiro separe
+        $\{0,1\}$ / $\{2,3,4\}$ / $\{5\}$ e depois refine internamente.
+  \item \textbf{Refazer o experimento cromático com HPO própria por espaço.} Sem isso, o
+        resultado negativo da Tabela~\ref{tab:cs-vs-rgb} não é conclusivo. Na mesma rodada,
+        testar \textbf{normalização de coloração propriamente dita} (Macenko ou Reinhard) em
+        vez de CLAHE-L, e HED \emph{sem} renormalização \emph{min--max} por imagem --- a
+        hipótese da Seção~\ref{sec:res-cs} de que a renormalização é o que sabota o HED é
+        diretamente testável e explicaria por que o HED foi o melhor no teste da
+        ConvNeXt-tiny.
+  \item \textbf{Expandir a análise de dissimilaridade} a todo o corpus, com um comitê
+        arquiteturalmente diverso (não apenas EfficientNets), e avaliar o filtro com um
+        braço de controle sem limpeza.
+  \item \textbf{Aumentar o orçamento de épocas} para os modelos pequenos, que ainda
+        melhoravam na época 40.
+\end{enumerate}
+
+% ===============================================================
+\appendix
+\section{Configuração completa do experimento}
+% ===============================================================
+
+\begin{table}[H]
+\centering
+\caption{Parâmetros fixos, comuns a todas as 24 varreduras.}
+\begin{tabular}{ll}
+\toprule
+Parâmetro & Valor \\
+\midrule
+\texttt{SEED}              & 42 (\texttt{torch}, \texttt{numpy}, \texttt{random}, CUDA) \\
+\texttt{OUTPUT\_CLASSES}   & 5 (limiares ordinais para ISUP 0--5) \\
+\texttt{VAL\_FOLD}         & 3 \\
+\texttt{ENTROPY\_DROP\_FRAC} & 0,20 \\
+\texttt{N\_TRIALS}         & 20 por backbone \\
+\texttt{N\_EPOCHS\_TRIAL}  & 6 (proxy) \\
+\texttt{N\_EPOCHS\_FULL}   & 40 \\
+\texttt{PATIENCE}          & 8 (\emph{early stopping} sobre QWK) \\
+\texttt{WARMUP\_EPOCHS}    & 1, com \texttt{WARMUP\_FACTOR}=2 \\
+\emph{Scheduler}           & \texttt{GradualWarmupScheduler} $\rightarrow$ \texttt{CosineAnnealingLR} \\
+Otimizador                 & AdamW (apenas parâmetros descongelados) \\
+\texttt{USE\_AMP}          & True (fp16) \\
+\texttt{N\_BOOTSTRAP}      & 1000 (IC de 95\%: percentis 2,5 e 97,5) \\
+\texttt{ADJACENT\_TOL}     & 1 grau ISUP \\
+\texttt{NUM\_WORKERS}      & 4 \\
+Pesos iniciais             & ImageNet (\texttt{torchvision}, \texttt{DEFAULT}) \\
+Mosaico                    & $6\times6$ \emph{patches} de $256^2$, \texttt{overlap}=0 \\
+Cabeça                     & \texttt{LayerNorm} $\rightarrow$ \texttt{Dropout} $\rightarrow$ \texttt{Linear}($d\rightarrow5$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Índice de artefatos gerados}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Localização dos artefatos de cada família no repositório.}
+\begin{tabular}{lll}
+\toprule
+Família & \emph{Logs} & \emph{Checkpoints} \\
+\midrule
+EfficientNet & \texttt{logs/family-b*.\{txt,png\}}          & \texttt{models/family-b*.pth} \\
+             & \texttt{logs/test-eval/eff-family/}           & \texttt{models/best-overall-b1-clahe\_l.pth} \\
+             & \texttt{logs/colorspace/}                     & \texttt{models/colorspace/} \\
+ResNet       & \texttt{logs/resnet/}                         & \texttt{models/resnet/} \\
+DenseNet     & \texttt{logs/densenet/}                       & \texttt{models/densenet/} \\
+ConvNeXt     & \texttt{logs/convnext/}                       & \texttt{models/convnext-family-*.pth} \\
+             & \texttt{logs/convnext/test-eval/convnext/}    & \texttt{models/colorspace-convnext/} \\
+Swin         & \texttt{logs/swim/}, \texttt{logs/swin-family-*} & \texttt{models/swin-family-*.pth} \\
+\midrule
+\multicolumn{3}{l}{\emph{Scripts}: \texttt{optuna-eff-family.py}, \texttt{resnet.py},
+\texttt{densenet.py}, \texttt{convnext.py}, \texttt{swim.py},} \\
+\multicolumn{3}{l}{\texttt{color-space-eff.py}, \texttt{color-space-convnext.py},
+\texttt{eval-swim.py}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

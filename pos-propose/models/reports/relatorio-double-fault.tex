@@ -1,0 +1,809 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------
+% Pacotes
+% ---------------------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazilian]{babel}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figuras/}}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\tabcolsep}{4.2pt}
+\renewcommand{\arraystretch}{1.10}
+
+\newcommand{\qwk}{\textrm{QWK}}
+\newcommand{\dfm}{\textit{Double-Fault}}
+
+\title{\textbf{Diversidade Comportamental e Seleção de Comitês\\
+para Graduação ISUP em Lâminas de Próstata:\\
+Análise \emph{Double-Fault}, Projeção t-SNE e Busca Exaustiva}}
+\author{Relatório analítico do \emph{notebook} \texttt{01-double-fault-tsne.ipynb}}
+\date{13 de setembro de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Este relatório documenta e interpreta o \emph{notebook}
+\texttt{pos-propose/models/01-double-fault-tsne.ipynb}, que investiga se a
+\textbf{seleção de membros de \emph{ensemble} guiada por diversidade} supera a heurística
+trivial de ``pegar os $N$ melhores modelos''. Foram analisados \textbf{25 \emph{backbones}
+RGB} de cinco famílias (EfficientNet b0--b7, ResNet 18--152, DenseNet 121--201, ConvNeXt
+tiny--large e Swin tiny--base), todos com a mesma cabeça de regressão ordinal por limiares,
+sobre o \emph{fold} 3 de validação do PANDAS ($n = 1182$) e um conjunto de teste
+independente ($n = 1061$). A diversidade par a par foi medida pela \dfm{}
+($DF_{ij} = P(\text{ambos erram})$), complementada por $Q$ de Yule, desacordo e correlação,
+e projetada em 2D por t-SNE com métrica pré-computada. Sobre as seleções derivadas dessa
+análise foram aplicadas sete técnicas de combinação, e uma \textbf{busca exaustiva sobre
+1.792.505 comitês} de 5 a 8 membros foi conduzida na validação.
+
+\medskip
+\noindent
+Três resultados centrais emergem. \textbf{(i)} Não existe compromisso entre diversidade e
+acurácia neste conjunto: a correlação de Spearman entre $\overline{DF}$ e QWK é
+$-0{,}676$ ($p = 2{,}1\times10^{-4}$) --- os modelos mais complementares são também os mais
+acurados, e a ``diversidade'' dos modelos fracos é apenas erro adicional.
+\textbf{(ii)} O agrupamento hierárquico por \dfm{} colapsa 21 dos 25 modelos em um único
+\emph{cluster} de redundância; os quatro \emph{singletons} são os quatro piores modelos.
+\textbf{(iii)} O melhor comitê da busca exaustiva ($\qwk_{val} = 0{,}9221$) supera a melhor
+heurística de diversidade em apenas $+0{,}0040$ de QWK de validação, e no teste o ganho
+sobre o melhor modelo individual (EfficientNet-B1, $\qwk = 0{,}8912$) é de $+0{,}0133$
+($\qwk = 0{,}9044$), com intervalos de confiança amplamente sobrepostos. A queda média
+validação $\to$ teste dos comitês eleitos é de $-0{,}0241$, quantificando o ruído de
+seleção comprado ao escolher o máximo entre 1,8 milhão de candidatos.
+\end{abstract}
+
+\tableofcontents
+\bigskip
+
+% ===============================================================
+\section{Objetivo e escopo}
+% ===============================================================
+
+O \emph{notebook} analisado responde a uma pergunta operacional: \emph{selecionar membros de
+\emph{ensemble} por uma medida de diversidade monta um comitê melhor do que simplesmente
+tomar os $N$ modelos de maior desempenho individual?} A pergunta é relevante porque o custo
+de inferência de um comitê cresce linearmente com o número de membros --- se o ganho não
+existir, ele não se paga.
+
+\paragraph{Escopo deliberadamente restrito a RGB.}
+O repositório contém 50 \emph{checkpoints}: 25 \emph{backbones} treinados em RGB e 25
+variantes obtidas retreinando o \emph{mesmo backbone} sobre representações cromáticas
+alternativas (HSV, HED, LUV, XYZ, CLAHE-L). O \emph{notebook} fixa \texttt{ONLY\_RGB = True}
+e exclui as variantes cromáticas da análise de diversidade. A justificativa é metodológica:
+as variantes são reparametrizações da \emph{entrada} do mesmo modelo, e incluí-las produziria
+blocos de quase-duplicatas (cinco pontos quase sobrepostos por \emph{backbone}) que
+dominariam a clusterização e o t-SNE, ocultando a estrutura \emph{entre famílias
+arquiteturais} --- que é justamente o objeto de interesse. Restringindo a RGB, cada ponto do
+mapa é uma arquitetura distinta.
+
+\paragraph{Nota de proveniência.}
+Os \emph{scripts} de treino de várias famílias (\texttt{resnet.py}, \texttt{densenet.py},
+\texttt{convnext.py}, \texttt{color-space-*.py}) não estão mais versionados. A arquitetura de
+cada \emph{checkpoint} foi reconstruída a partir do próprio \texttt{state\_dict} --- todos
+compartilham o mesmo invólucro: \emph{backbone} torchvision com a cabeça original substituída
+por \texttt{Identity}, seguido de \texttt{LayerNorm} $\to$ \texttt{Dropout} $\to$
+\texttt{Linear}$(d, 5)$ --- e todos carregam com \texttt{strict=True}. O pré-processamento
+foi validado contra os QWK publicados em \texttt{pos-propose/relatorio/relatorio.pdf}: o
+critério de aceitação é a \emph{ausência de colapsos}, já que um erro de pré-processamento
+derruba o QWK para perto de zero em vez de deslocá-lo por centésimos.
+
+\paragraph{Um caso particular: \texttt{eff-b1-resize}.}
+O arquivo \texttt{resize/b1.pth} sugere, pelo nome, o \emph{pipeline} de \texttt{resize.py}
+($64\times64$). Com esse pré-processamento o \emph{checkpoint} colapsa
+($\qwk \approx 0{,}10$, equivalente a aleatório). Uma varredura sobre
+\emph{resize} $\times$ \texttt{max\_patches} $\times$ \emph{grid} $\times$ \emph{overlap}
+mostrou que ele só funciona com o \emph{pipeline} padrão, sem redimensionamento
+($\qwk \approx 0{,}87$). É tratado como uma EfficientNet-B1 comum; o nome é mantido apenas
+para rastreabilidade até o arquivo em disco.
+
+% ===============================================================
+\section{Metodologia}
+% ===============================================================
+
+\subsection{A medida \emph{Double-Fault}}
+
+Para um par de classificadores $(i, j)$ sobre $N$ amostras, monta-se a tabela de contingência
+dos acertos e erros, com $N^{11}$ o número de amostras em que \emph{ambos} erram. A \dfm{} é
+
+\begin{equation}
+DF_{ij} \;=\; \frac{N^{11}}{N} \;=\; P(\text{$i$ e $j$ erram a mesma amostra}).
+\end{equation}
+
+Trata-se de uma medida de \textbf{dissimilaridade invertida}: quanto \emph{menor} o $DF$,
+mais complementares são os erros dos dois modelos e mais um \emph{ensemble} tem a ganhar. É
+a medida mais usada para \emph{seleção} de membros justamente porque pondera a diversidade
+\emph{pelos erros}, e não pelo desacordo geral --- dois modelos podem discordar muito e ainda
+assim serem ambos inúteis. Como contexto, são calculadas ainda três medidas:
+
+\begin{equation}
+Q_{ij} = \frac{N^{00}N^{11} - N^{01}N^{10}}{N^{00}N^{11} + N^{01}N^{10}},
+\qquad
+Dis_{ij} = \frac{N^{01} + N^{10}}{N},
+\qquad
+\rho_{ij} = \frac{N^{11}N^{00} - N^{10}N^{01}}
+                 {\sqrt{(N^{11}{+}N^{10})(N^{01}{+}N^{00})(N^{11}{+}N^{01})(N^{10}{+}N^{00})}}.
+\end{equation}
+
+\noindent
+$Q$ é o $Q$ de Yule ($+1$ = erros totalmente correlacionados, $0$ = independentes);
+$Dis$ é o desacordo, e no \emph{notebook} ele é reportado em duas versões --- sobre o par
+acerto/erro e, mais fino, sobre as próprias predições ISUP; $\rho$ é a correlação entre os
+vetores binários de acerto.
+
+Todo o cálculo é vetorizado por produtos matriciais sobre a matriz binária de acertos
+$C \in \{0,1\}^{M \times N}$ ($N^{11} = (1-C)(1-C)^\top$, etc.). O \emph{notebook} contém
+uma salvaguarda numérica relevante: as contagens são feitas em \texttt{int64} antes de
+qualquer aritmética derivada, porque o denominador de $\rho$ chega a $N^4 \approx
+1{,}9\times10^{12}$ e transbordaria silenciosamente em \texttt{int32}, produzindo $DF$
+negativo e $Q$ fora de $[-1, 1]$. Quatro asserções verificam os domínios, e uma quinta
+confere que $\mathrm{diag}(DF)$ é exatamente a taxa de erro de cada modelo.
+
+\subsection{Por que t-SNE}
+
+A matriz $DF$ é uma \textbf{matriz de distância entre modelos} ($M \times M$). Projetando-a
+em 2D com t-SNE (\texttt{metric='precomputed'}) obtém-se um mapa onde
+\textbf{proximidade = erra junto}: \emph{clusters} são grupos redundantes e pontos isolados
+são os modelos que trazem informação nova. São feitas três projeções complementares:
+
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt]
+\item \textbf{Espaço de modelos (DF)} --- distância $= DF$ simetrizado. Localiza redundância.
+\item \textbf{Espaço de modelos (assinatura de erro)} --- cada modelo é um vetor binário de
+$N$ erros, com distância de Jaccard. Diferente do DF, que conta apenas a interseção dos
+erros, Jaccard normaliza pela união e penaliza menos os modelos que simplesmente erram mais.
+Serve de checagem cruzada: estrutura presente nas duas projeções é real, estrutura presente
+em apenas uma é artefato da métrica.
+\item \textbf{Espaço de amostras} --- cada \emph{imagem} é um vetor de $M$ erros. Separa
+dificuldade irredutível (todos erram) de dificuldade disputada (é onde o \emph{ensemble}
+ganha).
+\end{enumerate}
+
+\subsection{Dados e protocolo}
+
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+\item \textbf{Validação}: \emph{fold} 3 de \texttt{train\_5fold.csv}, após o mesmo filtro de
+entropia usado no treino (20\% das imagens de maior \texttt{difficulty\_score} removidas) e
+descarte das imagens ausentes em disco. Resultado: $n = 1182$.
+\item \textbf{Teste}: \texttt{data/test.csv}, $n = 1061$, \textbf{sem} filtro de entropia ---
+o filtro limpa ruído de \emph{treino}; aplicá-lo ao teste inflaria as métricas ao remover
+justamente os casos difíceis.
+\item \textbf{Decodificação ordinal}: cinco sigmoides limiarizadas em $0{,}5$ e somadas,
+produzindo o grau ISUP $0$--$5$.
+\item \textbf{Incerteza}: intervalos de confiança de 95\% por \emph{bootstrap} com 1000
+reamostragens. As oito métricas são funções da matriz de confusão $6\times6$, então a
+reamostragem opera sobre as células via \texttt{bincount} em vez de rechamar o
+\texttt{sklearn} mil vezes --- mesma conta, ordens de grandeza mais rápida.
+\item \textbf{Vazamento}: os pesos da média ponderada e os meta-modelos de
+\texttt{stacking\_lr} e \texttt{boosting} são ajustados \emph{exclusivamente} sobre a
+validação. O teste é usado uma única vez, para reportar.
+\end{itemize}
+
+% ===============================================================
+\section{Resultados na validação}
+% ===============================================================
+
+\subsection{Desempenho individual}
+
+A Tabela~\ref{tab:val-ind} traz as oito métricas de cada um dos 25 \emph{backbones} sobre o
+\emph{fold} 3, e a Figura~\ref{fig:val-ind} as apresenta graficamente. Esse resultado é
+pré-requisito para interpretar o DF: \emph{diversidade só vale alguma coisa entre modelos
+individualmente competentes}. Um modelo ruim tem DF baixo com todo mundo simplesmente porque
+erra em toda parte.
+
+\begin{table}[H]
+\centering
+\caption{Desempenho individual na validação (\emph{fold} 3, $n = 1182$), ordenado por QWK.
+A última coluna é o \emph{cluster} de redundância da Seção~\ref{sec:cluster}. Modelos
+marcados com $^{\star}$ compõem o melhor comitê selecionado na validação
+(Seção~\ref{sec:busca}).}
+\label{tab:val-ind}
+\footnotesize
+\input{tabelas/val-individual}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{validacao-individual.png}
+\caption{\textbf{Esquerda}: QWK de validação por modelo, com os membros do melhor comitê
+destacados em vermelho. \textbf{Direita}: distribuição por família arquitetural.}
+\label{fig:val-ind}
+\end{figure}
+
+\paragraph{Leitura.} O intervalo de QWK é estreito: de $0{,}9011$ (\texttt{eff-b6}) a
+$0{,}8692$ (\texttt{eff-b1-resize}) --- 23 dos 25 modelos cabem em uma faixa de
+$0{,}032$. Apenas dois modelos destoam para baixo: \texttt{convnext-small} ($0{,}8187$) e
+\texttt{swin-small} ($0{,}7686$). As cinco famílias se interpenetram completamente no
+\emph{ranking}, e a escala do \emph{backbone} não é preditiva: \texttt{eff-b0} (o menor da
+família) fica em quinto, à frente de \texttt{eff-b3}, \texttt{eff-b4} e \texttt{eff-b5}.
+A acurácia adjacente ($\pm1$ grau ISUP, métrica clinicamente usual) fica em $0{,}93$ ou acima
+para 21 dos 25 modelos, indicando que os erros restantes são majoritariamente de um grau.
+
+\subsection{Diversidade par a par}
+
+A Tabela~\ref{tab:val-pares} mostra os extremos da distribuição de $DF$ sobre os 300 pares.
+As estatísticas agregadas são reveladoras:
+
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Medida & Mínimo & Mediana & Máximo \\
+\midrule
+$DF$ (\dfm{})  & 0,1472 & 0,1916 & 0,3164 \\
+$Q$ (Yule)     & 0,5771 & 0,7944 & 0,8989 \\
+$Dis$ (desacordo de predição) & 0,2090 & 0,2775 & 0,4535 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{O $Q$ de Yule é o número mais importante desta seção.} Ele é
+\textbf{uniformemente positivo e alto} --- o \emph{mínimo} sobre todos os 300 pares é
+$0{,}577$, e a mediana é $0{,}794$. Não existe um único par de modelos cujos erros sejam
+sequer aproximadamente independentes. Isso limita, \emph{a priori}, tudo o que qualquer
+regra de combinação pode conseguir: os 25 modelos erram substancialmente nas mesmas imagens.
+
+\begin{table}[H]
+\centering
+\caption{Pares extremos de diversidade na validação. $\qwk_{\min}$ é o QWK do pior membro do
+par --- ler o $DF$ isoladamente induz a erro, porque DF baixo também aparece entre modelos
+fracos que erram em lugares diferentes.}
+\label{tab:val-pares}
+\footnotesize
+\input{tabelas/val-pares}
+\end{table}
+
+Os pares mais complementares ($DF \approx 0{,}147$--$0{,}163$) são todos formados por modelos
+\emph{fortes} --- \texttt{convnext-base}$\,+\,$\texttt{eff-b0}, \texttt{eff-b0}$\,+\,$%
+\texttt{eff-b6}, \texttt{eff-b2}$\,+\,$\texttt{eff-b6} --- com $\qwk_{\min} \geq 0{,}87$. Os
+pares mais redundantes ($DF \approx 0{,}23$--$0{,}32$) envolvem invariavelmente
+\texttt{swin-small}, \texttt{convnext-small}, \texttt{resnet-34} ou \texttt{eff-b1-resize},
+isto é, os modelos de menor QWK. O par mais redundante de todos,
+\texttt{convnext-small}$\,+\,$\texttt{swin-small} ($DF = 0{,}3164$), é simplesmente o par dos
+dois piores modelos. Este é o primeiro sinal do achado central do relatório.
+
+\subsection{Clusters de redundância}
+\label{sec:cluster}
+
+O agrupamento hierárquico (ligação \emph{average}) sobre a matriz $DF$, cortado em cinco
+\emph{clusters}, produz uma estrutura degenerada:
+
+\begin{center}
+\footnotesize
+\begin{tabular}{clp{9.4cm}}
+\toprule
+\emph{Cluster} & $n$ & Membros \\
+\midrule
+1 & 21 & eff-b6, eff-b7, eff-b1, densenet-201, eff-b0, densenet-161, eff-b3, resnet-18,
+resnet-50, resnet-101, eff-b2, convnext-tiny, swin-base, convnext-base, convnext-large,
+densenet-169, eff-b4, eff-b5, swin-tiny, resnet-152, eff-b1-resize \\
+2 & 1 & densenet-121 \\
+3 & 1 & resnet-34 \\
+4 & 1 & convnext-small \\
+5 & 1 & swin-small \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Vinte e um dos 25 modelos formam um único bloco de redundância}, e os quatro
+``\emph{singletons}'' --- os pontos que uma leitura ingênua da diversidade elegeria como os
+mais valiosos --- são \texttt{densenet-121} ($18^{\underline{o}}$ no \emph{ranking} de QWK),
+\texttt{resnet-34} ($21^{\underline{o}}$), \texttt{convnext-small} ($24^{\underline{o}}$) e
+\texttt{swin-small} ($25^{\underline{o}}$, o último). Eles se destacam do bloco principal não
+por errarem em lugares diferentes, mas por \emph{errarem mais}. Essa distinção é o que a
+seleção \texttt{cluster\_best} vai pagar caro na Seção~\ref{sec:teste}.
+
+\subsection{Projeções t-SNE e o espaço de amostras}
+
+As três projeções concordam entre si: o mapa da matriz $DF$ e o mapa das assinaturas de erro
+(distância de Jaccard) mostram a mesma estrutura, o que descarta artefato de métrica. Nos
+dois, \texttt{swin-small} e \texttt{convnext-small} aparecem afastados do corpo principal ---
+não como membros valiosos, mas como \emph{outliers} de desempenho.
+
+O mapa do espaço de amostras dá a informação mais acionável do \emph{notebook}, o
+\textbf{teto do oráculo}:
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Categoria de amostra de validação & $n$ & \% \\
+\midrule
+Erradas por \textbf{todos} os 25 modelos (dificuldade irredutível) & 33 & 2,8\% \\
+Acertadas por todos os 25 modelos & 279 & 23,6\% \\
+Disputadas (é aqui que o \emph{ensemble} decide) & 870 & 73,6\% \\
+\midrule
+\textbf{Teto do oráculo} (algum modelo acerta) & \multicolumn{2}{r}{\textbf{0,9721} de acurácia} \\
+Melhor modelo individual (acurácia) & \multicolumn{2}{r}{0,7487} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A margem entre o teto do oráculo ($0{,}9721$) e o melhor modelo individual ($0{,}7487$) é de
+$22{,}3$ pontos percentuais de acurácia --- em princípio, muito espaço para o \emph{ensemble}
+crescer. O que a Seção~\ref{sec:teste} mostra é que praticamente nada dessa margem é
+acessível a uma regra de combinação, porque explorá-la exigiria saber \emph{qual} modelo
+confiar em cada amostra, e o $Q$ de Yule uniformemente alto indica que não há sinal
+suficiente para essa decisão.
+
+A taxa de erro por grau ISUP confirma a expectativa da literatura de Gleason: as classes
+intermediárias concentram o erro. A fração média de modelos que erram é de $0{,}113$ no grau
+0, sobe para $0{,}555$ no grau 2 e $0{,}534$ no grau 3, e volta a cair para $0{,}327$ no grau
+5. Os graus 2 e 3 --- exatamente a fronteira clínica entre doença de baixo e de alto risco ---
+são os mais difíceis para todos os modelos simultaneamente.
+
+\subsection{Diversidade \emph{versus} acurácia: o achado central}
+\label{sec:pareto}
+
+A Figura~\ref{fig:div-acc} cruza $\overline{DF}$ (Double-Fault médio de cada modelo contra
+todos os demais) com o QWK de validação. Como o eixo $x$ é melhor à esquerda (menor $DF$ =
+mais complementar) e o eixo $y$ é melhor em cima, os candidatos ideais a membro de comitê
+viveriam no canto superior esquerdo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{diversidade-vs-acuracia.png}
+\caption{Diversidade $\times$ acurácia na validação, com a fronteira de Pareto e os membros
+do melhor comitê (busca exaustiva, $k = 7$) circulados em vermelho. A nuvem é
+\textbf{descendente da esquerda para a direita}: os modelos mais complementares são também
+os mais acurados.}
+\label{fig:div-acc}
+\end{figure}
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\centering
+Correlação de Spearman entre $\overline{DF}$ e QWK: $\boldsymbol{\rho = -0{,}676}$
+($p = 2{,}1 \times 10^{-4}$).}}
+\end{center}
+
+A correlação é \textbf{fortemente negativa}: os modelos mais complementares são também os
+mais acurados. \textbf{Não há compromisso entre diversidade e acurácia neste conjunto} --- o
+oposto do que a literatura de \emph{ensembles} tipicamente assume. A ``diversidade'' dos
+modelos fracos não é informação complementar, é erro adicional. A consequência prática é
+direta: não há nada a negociar entre as duas dimensões, e a seleção por diversidade não pode
+superar a seleção por desempenho por muito, porque as duas ordenam os modelos quase da mesma
+maneira.
+
+A fronteira de Pareto é, coerentemente, degenerada: contém apenas \textbf{dois} modelos,
+\texttt{eff-b0} e \texttt{eff-b6}. Todos os outros 23 são dominados --- existe algum modelo
+simultaneamente mais acurado \emph{e} mais complementar do que cada um deles.
+
+% ===============================================================
+\section{Seleção de comitês}
+% ===============================================================
+
+\subsection{As seis heurísticas}
+
+O \emph{notebook} exporta seis listas candidatas, cada uma com uma lógica diferente, todas
+sujeitas ao piso $\qwk \geq 0{,}80$ (um membro fraco arrasta a média \emph{soft} para baixo
+mesmo sendo diverso). Nenhuma seleção olha o conjunto de teste.
+
+\begin{table}[H]
+\centering
+\caption{Seleções de membros derivadas da análise de diversidade (validação).}
+\label{tab:selecoes}
+\small
+\input{tabelas/val-selecoes}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Composição de cada seleção.}
+\label{tab:selecoes-membros}
+\footnotesize
+\input{tabelas/val-selecoes-membros}
+\end{table}
+
+Vale notar o que a Tabela~\ref{tab:selecoes} já antecipa. A seleção \texttt{df\_greedy},
+construída explicitamente para minimizar o DF, atinge $\overline{DF} = 0{,}1657$ contra
+$0{,}1713$ da \texttt{top\_qwk} --- uma diferença de $0{,}006$. E as duas seleções
+compartilham \textbf{quatro dos seis membros} (\texttt{eff-b6}, \texttt{eff-b7},
+\texttt{eff-b1}, \texttt{eff-b0}): otimizar para diversidade e otimizar para desempenho
+convergem quase para o mesmo comitê, exatamente como a correlação de Spearman previa. Em
+contraste, \texttt{cluster\_best} --- a única seleção que persegue diversidade
+\emph{ignorando} o desempenho --- tem $\qwk_{\min} = 0{,}7686$ e $\overline{DF} = 0{,}2212$,
+o pior dos dois mundos.
+
+\subsection{Busca exaustiva sobre 1,79 milhão de comitês}
+\label{sec:busca}
+
+As heurísticas acima são aproximações. A Seção~15 do \emph{notebook} responde à pergunta
+complementar --- \emph{qual é o melhor comitê possível de tamanho $k$?} --- enumerando
+\textbf{todos} os comitês de 5 a 8 membros sobre os 25 \emph{backbones}:
+
+\begin{center}
+\begin{tabular}{lrrrrr}
+\toprule
+$k$ & 5 & 6 & 7 & 8 & Total \\
+\midrule
+Comitês & 53.130 & 177.100 & 480.700 & 1.081.575 & \textbf{1.792.505} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A busca é exata, não aproximada. Três otimizações a tornam viável em minutos: (i) somas
+parciais em DFS, de modo que cada nó da árvore acrescenta \emph{um} membro à soma acumulada
+das probabilidades; (ii) vetorização do último nível, avaliando todos os candidatos restantes
+de um prefixo de uma só vez; (iii) cálculo do QWK sem matriz de confusão --- com os rótulos
+verdadeiros fixos, o denominador do \emph{kappa} quadrático é linear nas contagens preditas,
+restando dois \emph{gathers} por comitê. Uma asserção confirma que o QWK rápido é idêntico ao
+\texttt{cohen\_kappa\_score} do \texttt{sklearn}. Apenas as duas regras \emph{sem parâmetros
+ajustados} (\texttt{media} e \texttt{media\_ponderada}, cujos pesos são os QWK de validação
+já conhecidos) entram na busca; as demais são aplicadas depois, só aos finalistas.
+
+\begin{table}[H]
+\centering
+\caption{Três melhores comitês de cada tamanho na validação (regra \texttt{media}).}
+\label{tab:busca-top}
+\scriptsize
+\input{tabelas/val-busca-top}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Busca exaustiva \emph{versus} heurísticas de seleção, na validação.}
+\label{tab:busca-vs-heur}
+\scriptsize
+\input{tabelas/val-busca-vs-heuristicas}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{busca-exaustiva.png}
+\caption{\textbf{Esquerda}: QWK de validação da busca exaustiva (vermelho) contra as
+heurísticas de diversidade (laranja) e o melhor modelo individual (azul). A linha tracejada
+marca o melhor comitê. \textbf{Direita}: frequência de cada modelo entre os 100 melhores
+comitês de cada tamanho.}
+\label{fig:busca}
+\end{figure}
+
+\paragraph{O melhor comitê.} O vencedor na validação é o comitê de sete membros
+$$\texttt{densenet-201} + \texttt{eff-b0} + \texttt{eff-b1-resize} + \texttt{eff-b2} +
+\texttt{eff-b6} + \texttt{eff-b7} + \texttt{resnet-101},$$
+com $\qwk_{val} = 0{,}9221$ pela regra da média. Ele está marcado em vermelho nas
+Figuras~\ref{fig:val-ind}, \ref{fig:div-acc} e \ref{fig:tsne} (painel esquerdo).
+
+\paragraph{O ganho da busca é marginal.} O melhor comitê da busca ($0{,}9221$) supera a
+melhor heurística, \texttt{df\_greedy} ($0{,}9181$), por apenas $+0{,}0040$ de QWK ---
+tendo avaliado 1,79 milhão de candidatos contra os 6 membros que o guloso escolheu em
+questão de milissegundos. E o QWK é notavelmente plano em $k$: os melhores comitês de $k =
+5$, 6, 7 e 8 rendem $0{,}9216$, $0{,}9215$, $0{,}9221$ e $0{,}9215$ --- diferenças na
+quarta casa decimal. \textbf{Não há benefício em comitês maiores que cinco membros.}
+
+\paragraph{Núcleo estável.} Dois modelos aparecem em pelo menos metade dos 100 melhores
+comitês de \emph{todos} os $k$: \texttt{eff-b0} (99--100\% de presença) e \texttt{eff-b7}
+(79--88\%). Em terceiro vem \texttt{eff-b6} (47--74\%). Curiosamente, \texttt{eff-b0} --- o
+menor \emph{backbone} de toda a coleção --- é o membro mais indispensável de todos, presente
+em praticamente todo comitê ótimo. No extremo oposto, \texttt{resnet-152} e
+\texttt{convnext-large}, os dois maiores modelos, aparecem em $\leq 3\%$ dos melhores
+comitês.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{tsne-melhor-comite.png}
+\caption{Projeção t-SNE do espaço de modelos com distância pré-computada
+$= DF$ simetrizado --- \textbf{proximidade significa errar nas mesmas amostras}. Cor indica a
+família, tamanho o QWK de validação. \textbf{Esquerda}: os sete membros do melhor comitê
+segundo a validação (busca exaustiva $k = 7$, $\qwk_{val} = 0{,}9221$) circulados em
+vermelho. \textbf{Direita}: os oito membros do comitê que rendeu o melhor QWK no conjunto de
+teste (busca $k = 8$ + \texttt{stacking\_lr}, $\qwk_{teste} = 0{,}9044$) circulados em verde.
+Em ambos os casos os membros escolhidos estão \emph{espalhados} pelo mapa e são
+majoritariamente pontos grandes (alto QWK) --- mas nenhum dos dois comitês inclui os
+\emph{outliers} \texttt{swin-small} ou \texttt{convnext-small}, apesar de serem os pontos mais
+isolados.}
+\label{fig:tsne}
+\end{figure}
+
+% ===============================================================
+\section{Resultados no conjunto de teste}
+\label{sec:teste}
+% ===============================================================
+
+Todos os resultados desta seção são sobre \texttt{data/test.csv} ($n = 1061$), sem filtro de
+entropia, com intervalos de confiança de 95\% por \emph{bootstrap} de 1000 reamostragens.
+
+\subsection{Modelos individuais}
+
+\begin{table}[H]
+\centering
+\caption{Desempenho individual no conjunto de teste, ordenado por QWK. \texttt{val\_qwk} é
+repetido para permitir a leitura da transferência validação $\to$ teste. Modelos marcados com
+$^{\star}$ compõem o comitê de melhor QWK no teste.}
+\label{tab:test-ind}
+\small
+\input{tabelas/test-individual}
+\end{table}
+
+\paragraph{Leitura.} O melhor modelo individual no teste é a \textbf{EfficientNet-B1}
+($\qwk = 0{,}8912$; IC $[0{,}8669;\ 0{,}9137]$; acurácia $72{,}86\%$), seguida de
+\texttt{eff-b7} ($0{,}8864$) e \texttt{eff-b0} ($0{,}8798$). O \emph{ranking} \textbf{não é
+o mesmo da validação}: \texttt{eff-b6}, o melhor modelo na validação ($0{,}9011$), cai para
+o $11^{\underline{o}}$ lugar no teste ($0{,}8681$) --- uma queda de $-0{,}0330$. Já
+\texttt{swin-base} sobe da $13^{\underline{a}}$ para a $4^{\underline{a}}$ posição. A queda
+média de QWK da validação para o teste é de $-0{,}0228$, e o reordenamento no
+topo é da ordem da largura dos intervalos de confiança --- o que já sinaliza que decisões
+tomadas com base em diferenças de milésimos na validação não sobrevivem à troca de conjunto.
+
+\subsection{\emph{Ensembles} das seleções heurísticas}
+
+\begin{table}[H]
+\centering
+\caption{Todas as combinações seleção $\times$ técnica no conjunto de teste, ordenadas por
+QWK. Sete técnicas $\times$ seis seleções.}
+\label{tab:test-ens}
+\scriptsize
+\input{tabelas/test-ensembles}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{teste-individual-vs-ensemble.png}
+\caption{\textbf{Esquerda}: melhores modelos individuais (azul), melhores \emph{ensembles}
+heurísticos (laranja) e melhores comitês da busca exaustiva (verde), com IC de 95\%. A linha
+tracejada marca o melhor individual. \textbf{Direita}: mapa de calor de QWK de teste por
+seleção de membros e técnica de combinação.}
+\label{fig:teste}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Mediana, máximo e mínimo de QWK de teste por técnica de combinação, agregados sobre
+as seis seleções.}
+\label{tab:tecnicas}
+\small
+\input{tabelas/test-tecnicas}
+\end{table}
+
+\paragraph{Sobre as técnicas.} A ordenação por mediana é
+\texttt{media\_ponderada} $\approx$ \texttt{media} $\approx$ \texttt{stacking\_lr} $\approx$
+\texttt{mediana} $>$ \texttt{boosting} $>$ \texttt{voto\_majoritario} $\gg$ \texttt{max}.
+Quatro observações:
+
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item \textbf{A média simples, sem parâmetro nenhum, empata com o melhor.} Sua mediana
+($0{,}8908$) fica a $0{,}0001$ da média ponderada e a $0{,}0009$ do \emph{stacking}. Ponderar
+pelo QWK de validação não compra nada: os QWK são todos tão próximos que os pesos ficam
+quase uniformes.
+\item \textbf{\texttt{max} é um controle que falha como esperado.} Tomar o máximo por limiar
+empurra as probabilidades para cima e infla sistematicamente os graus preditos. Com os 25
+modelos, colapsa para $\qwk = 0{,}7288$ --- pior que qualquer modelo individual. O efeito
+piora com o tamanho do comitê, o que é a assinatura do viés.
+\item \textbf{Os meta-modelos não sobreajustam tanto quanto se temia.} \texttt{stacking\_lr}
+produz o melhor \emph{ensemble} heurístico do relatório ($0{,}8979$) apesar de ser ajustado
+em 1182 amostras com $5k$ atributos; \texttt{boosting} é mais irregular (mediana $0{,}8826$).
+Ambos entregam a melhor \emph{acurácia bruta} ($77{,}0\%$ contra $74{,}8\%$ da média), o que
+sugere que aprendem uma recalibração dos limiares ordinais que as regras \emph{soft} não
+alcançam.
+\item \textbf{O desempate por confiança do voto majoritário atua pouco.} A taxa de empates
+vai de $1{,}6\%$ (comitê de 25 membros) a $7{,}8\%$ (comitês de 6), com a exceção do comitê
+\texttt{pareto} de 2 membros, onde $26{,}8\%$ das amostras empatam --- por construção, dois
+votos divergentes sempre empatam.
+\end{itemize}
+
+\paragraph{Sobre as seleções.} A ordenação por QWK médio é \texttt{top\_qwk} $\approx$
+\texttt{df\_greedy} $>$ \texttt{all} $\approx$ \texttt{one\_per\_family} $>$ \texttt{pareto}
+$\gg$ \texttt{cluster\_best}. Os dois fatos que importam:
+
+\begin{itemize}[leftmargin=1.6em,itemsep=2pt]
+\item \textbf{\texttt{df\_greedy} não supera \texttt{top\_qwk}.} Em seis das sete técnicas a
+diferença entre as duas fica em $\pm 0{,}003$ de QWK --- muito abaixo da largura do IC
+($\approx 0{,}05$) --- e em cinco delas o guloso de diversidade fica marginalmente \emph{atrás}.
+A única diferença apreciável é em \texttt{boosting} ($-0{,}0091$), também a favor de
+\texttt{top\_qwk}. A resposta à pergunta central do \emph{notebook} é
+\textbf{negativa}: selecionar por \dfm{} \emph{não} monta um comitê melhor do que pegar os
+$N$ melhores modelos.
+\item \textbf{\texttt{cluster\_best} fica claramente para trás}, com QWK entre $0{,}8166$ e
+$0{,}8778$ --- abaixo até de vários modelos individuais. É o custo prático de confundir
+``erra diferente'' com ``erra menos'': a seleção inclui os \emph{singletons} de redundância,
+que são os quatro piores modelos da coleção.
+\end{itemize}
+
+\subsection{Comitê selecionado por geometria no plano t-SNE}
+
+O \emph{notebook} testa ainda uma seleção puramente geométrica: \emph{farthest-point
+sampling} guloso sobre o mapa t-SNE da Figura~\ref{fig:tsne}, escolhendo os $K = 5$ modelos
+mais distantes entre si no plano. O resultado é
+$$\texttt{densenet-169} + \texttt{densenet-201} + \texttt{resnet-50} +
+\texttt{eff-b1-resize} + \texttt{eff-b6},$$
+com $\overline{DF} = 0{,}1920$ e QWK médio de validação $0{,}8870$.
+
+\begin{table}[H]
+\centering
+\caption{Comitê geométrico (5 modelos mais distantes no plano t-SNE) no conjunto de teste.}
+\label{tab:custom}
+\small
+\input{tabelas/test-custom}
+\end{table}
+
+O melhor resultado é $\qwk = 0{,}8866$ (\texttt{mediana}), \emph{abaixo} do melhor modelo
+individual ($0{,}8912$). Maximizar a dispersão no plano projetado não é um bom critério de
+seleção --- e não deveria surpreender: o t-SNE não preserva distâncias globais, então
+``longe no mapa'' não implica ``complementar na matriz $DF$''. Note que
+$\overline{DF} = 0{,}1920$ desse comitê é \emph{maior} (pior) que os $0{,}1657$ do
+\texttt{df\_greedy}, que otimiza o DF diretamente.
+
+\subsection{Finalistas da busca exaustiva}
+
+\begin{table}[H]
+\centering
+\caption{Comitês vencedores da busca exaustiva avaliados no conjunto de teste, com as sete
+técnicas. \texttt{val\_qwk} está preenchido apenas para as duas regras que participaram da
+busca.}
+\label{tab:test-busca}
+\scriptsize
+\input{tabelas/test-busca}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.93\textwidth]{val-vs-teste.png}
+\caption{Queda validação $\to$ teste, comitê a comitê, para as duas regras sem parâmetro
+ajustado. O círculo azul é o QWK de validação, o losango vermelho o QWK de teste com IC de
+95\%, e o número à esquerda a diferença. \textbf{Todos} os comitês perdem desempenho ao
+mudar de conjunto: $-0{,}0241$ em média para os comitês da busca exaustiva e $-0{,}0255$
+para os heurísticos --- ou seja, o sobreajuste de seleção atinge os dois igualmente, e a
+vantagem de $+0{,}0040$ que a busca tinha na validação não sobrevive.}
+\label{fig:val-teste}
+\end{figure}
+
+\paragraph{O melhor resultado do relatório.} O comitê de oito membros eleito em $k = 8$ pela
+regra da média,
+$$\texttt{densenet-201} + \texttt{eff-b0} + \texttt{eff-b1} + \texttt{eff-b6} +
+\texttt{eff-b7} + \texttt{resnet-101} + \texttt{resnet-18} + \texttt{swin-base},$$
+combinado por \texttt{stacking\_lr}, atinge $\qwk = 0{,}9044$
+(IC $[0{,}8788;\ 0{,}9263]$; acurácia $77{,}38\%$; F1 macro $0{,}7333$; MAE $0{,}3073$). É o
+comitê marcado em verde no painel direito da Figura~\ref{fig:tsne}.
+
+\paragraph{O ganho e sua significância.}
+
+\begin{center}
+\begin{tabular}{lrl}
+\toprule
+& QWK de teste & IC 95\% \\
+\midrule
+Melhor individual --- \texttt{eff-b1} & 0,8912 & [0,8669; 0,9137] \\
+Melhor heurístico --- \texttt{top\_qwk} + \texttt{stacking\_lr} & 0,8979 & [0,8713; 0,9223] \\
+Melhor da busca --- \texttt{busca\_k8} + \texttt{stacking\_lr} & \textbf{0,9044} & [0,8788; 0,9263] \\
+\midrule
+\multicolumn{3}{l}{Ganho do melhor comitê sobre o melhor individual: $+0{,}0133$} \\
+\multicolumn{3}{l}{Ganho do melhor heurístico sobre o melhor individual: $+0{,}0067$} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Os três intervalos de confiança se sobrepõem amplamente. Para o \emph{ensemble} heurístico o
+\emph{notebook} registra explicitamente o veredito de \textbf{empate estatístico}: o IC do
+comitê contém o QWK pontual do melhor individual. O comitê da busca fica $+0{,}0133$ acima,
+com o limite inferior de seu IC ($0{,}8788$) ainda \emph{abaixo} do valor pontual do melhor
+individual --- também não é uma diferença que os dados sustentem. Em termos absolutos, o
+melhor \emph{ensemble} heurístico corrigiu 101 predições e estragou 57, um saldo líquido de
+$+44$ acertos em 1061 amostras ($+4{,}1$ pontos percentuais de acurácia).
+
+\paragraph{Quanto do ganho de validação sobrevive.} A queda média validação $\to$ teste dos
+comitês eleitos, medida com a mesma regra que os elegeu, é de $\boldsymbol{-0{,}0241}$
+(Figura~\ref{fig:val-teste}) --- \textbf{seis vezes maior} que o $+0{,}0040$ de vantagem que
+a busca exaustiva tinha sobre a heurística gulosa na validação. A queda das seleções
+heurísticas é praticamente idêntica ($-0{,}0255$), o que mostra que o efeito não é
+privilégio da busca: é a diferença sistemática entre os dois conjuntos, somada ao ruído de
+escolher um máximo. Escolher o máximo entre 1,79
+milhão de candidatos compra, sobretudo, ruído de seleção capturado pelas 1182 amostras de
+validação. A leitura honesta é que as heurísticas simples da Seção~\ref{sec:busca} já haviam
+atingido o teto do \emph{ensemble} sobre estes membros.
+
+% ===============================================================
+\section{Síntese e conclusões}
+% ===============================================================
+
+\begin{enumerate}[leftmargin=1.8em,itemsep=4pt]
+
+\item \textbf{Não há compromisso entre diversidade e acurácia neste conjunto.} A correlação
+de Spearman entre $\overline{DF}$ e QWK é $-0{,}676$ ($p = 2{,}1\times10^{-4}$): os modelos
+mais complementares são também os mais acurados. Isso inverte a premissa usual da literatura
+de \emph{ensembles} e explica todo o resto do relatório --- se as duas dimensões ordenam os
+modelos da mesma maneira, uma seleção por diversidade e uma seleção por desempenho produzem
+aproximadamente o mesmo comitê.
+
+\item \textbf{A resposta à pergunta central é negativa.} \texttt{df\_greedy} (guloso de DF
+mínimo) e \texttt{top\_qwk} (os seis melhores) empatam no teste dentro de $\pm 0{,}003$ de
+QWK em seis das sete técnicas, e compartilham quatro dos seis membros. Selecionar por \dfm{} não monta um comitê melhor
+do que pegar os $N$ melhores.
+
+\item \textbf{A causa é a baixa diversidade real entre os \emph{backbones}.} O $Q$ de Yule é
+uniformemente positivo e alto (mínimo $0{,}577$, mediana $0{,}794$ sobre 300 pares): não
+existe um único par de modelos cujos erros sejam sequer aproximadamente independentes. O
+agrupamento hierárquico colapsa 21 dos 25 modelos em um único \emph{cluster}. Vinte e cinco
+arquiteturas diferentes, treinadas com o mesmo \emph{pipeline} sobre os mesmos dados,
+comportam-se essencialmente como um modelo só.
+
+\item \textbf{Diversidade sem competência é armadilha.} Os quatro \emph{singletons} de
+redundância --- os pontos que uma leitura ingênua elegeria como os mais valiosos --- são
+exatamente os quatro piores modelos. A seleção \texttt{cluster\_best}, que os inclui, é a
+pior de todas no teste ($0{,}8166$--$0{,}8778$), ficando abaixo de vários modelos individuais.
+O mesmo vale para a seleção geométrica sobre o plano t-SNE ($0{,}8866$, também abaixo do
+melhor individual).
+
+\item \textbf{O ganho do \emph{ensemble} existe, mas é pequeno e estatisticamente frágil.}
+Melhor individual $0{,}8912$; melhor comitê $0{,}9044$; ganho $+0{,}0133$ com ICs
+amplamente sobrepostos. O saldo líquido do melhor comitê heurístico é de $+44$ predições
+corretas em 1061. Dado que o comitê multiplica o custo de inferência por 6--8, o ganho não
+se paga sozinho em produção.
+
+\item \textbf{A busca exaustiva não compensa.} 1,79 milhão de comitês avaliados rendem
+$+0{,}0040$ de QWK de validação sobre um guloso de milissegundos, e a queda média
+validação $\to$ teste ($-0{,}0241$) é seis vezes maior que essa vantagem. O QWK também é
+plano em $k$ (de $0{,}9215$ a $0{,}9221$ entre $k=5$ e $k=8$): não há razão para comitês
+maiores que cinco membros.
+
+\item \textbf{Recomendação prática.} Se um comitê for adotado, use \textbf{5 a 6 membros
+escolhidos por QWK de validação} e combine por \textbf{média simples} --- a regra sem
+parâmetro nenhum empata com o \emph{stacking} na mediana e não tem risco de sobreajuste do
+meta-modelo. O núcleo indispensável é \texttt{eff-b0} + \texttt{eff-b7} (presentes em
+$\geq 79\%$ dos 100 melhores comitês de todo $k$), acrescido de \texttt{eff-b6} e de dois
+modelos de outras famílias. Se a prioridade for custo de inferência, a
+\textbf{EfficientNet-B1 sozinha} ($0{,}8912$) é estatisticamente indistinguível de qualquer
+comitê testado.
+
+\item \textbf{Onde ainda há espaço.} O teto do oráculo ($0{,}9721$ de acurácia contra
+$0{,}7487$ do melhor individual) mostra que a margem teórica é grande --- mas inacessível a
+regras de combinação, porque explorá-la exigiria saber \emph{em qual} modelo confiar por
+amostra, e o $Q$ de Yule uniformemente alto indica que essa informação não está presente. O
+caminho para diversidade real não passa por mais \emph{backbones}: as 33 amostras erradas por
+todos os 25 modelos ($2{,}8\%$) e a concentração de erro nos graus ISUP 2 e 3
+($\approx 55\%$ dos modelos erram) apontam para o rótulo e para a representação, não para a
+arquitetura.
+
+\end{enumerate}
+
+% ===============================================================
+\appendix
+\section{Reprodutibilidade}
+% ===============================================================
+
+\paragraph{Origem dos números.} Todas as tabelas e figuras deste relatório são geradas por
+\emph{script} a partir dos artefatos que o próprio \emph{notebook} grava em
+\texttt{pos-propose/models/logs/} e \texttt{pos-propose/models/cache/}, sem transcrição
+manual:
+
+\begin{itemize}[leftmargin=1.6em,itemsep=1pt]
+\item \texttt{reports/build\_report\_assets.py} --- figuras e estatísticas derivadas
+(\texttt{reports/stats.json});
+\item \texttt{reports/build\_tables.py} --- fragmentos LaTeX em \texttt{reports/tabelas/};
+\item \texttt{reports/relatorio-double-fault.tex} --- este documento.
+\end{itemize}
+
+\paragraph{O que foi recomputado.} A Seção~14.1 do \emph{notebook} (comitê geométrico por
+\emph{farthest-point sampling}) não grava seus resultados em disco. Eles foram recomputados
+por \texttt{build\_report\_assets.py} a partir de \texttt{cache/test\_logits.npz},
+\texttt{cache/val\_logits.npz} e das coordenadas t-SNE em
+\texttt{logs/df-val-tsne-models.csv}, reusando exatamente o mesmo código de seleção,
+combinação e avaliação do \emph{notebook}; o resultado foi gravado em
+\texttt{logs/df-test-custom.csv}. Os demais números derivados (correlação de Spearman, teto
+do oráculo, taxa de erro por grau ISUP, queda validação $\to$ teste) foram recalculados dos
+mesmos caches e conferem com os valores registrados em \texttt{logs/df-val-report.txt} e
+\texttt{logs/df-test-report.txt}.
+
+\paragraph{Determinismo.} Semente 42 em \texttt{torch}, \texttt{numpy}, t-SNE,
+\emph{bootstrap} e nos meta-modelos. A inferência usa \emph{autocast} FP16 na GPU, então
+reproduções em hardware diferente podem divergir na quarta casa decimal.
+
+\paragraph{Artefatos do \emph{notebook}.}
+\texttt{logs/df-val-*} (validação: desempenho individual, quatro matrizes de diversidade,
+pares, \emph{heatmap}, dendrograma, três t-SNE, Pareto, seleções, busca exaustiva);
+\texttt{logs/df-test-*} (teste: individuais, \emph{ensembles}, \emph{leaderboard},
+predições, matrizes de confusão, finalistas da busca);
+\texttt{cache/selected\_models.json} e \texttt{cache/search\_committees.json} (consumidos por
+\texttt{02-ensemble-test.ipynb}, que estende a análise aos 50 \emph{checkpoints} --- incluindo
+as variantes de espaço de cor --- e a 19 regras de combinação).
+
+\end{document}

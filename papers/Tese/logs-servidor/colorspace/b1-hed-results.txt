@@ -1,0 +1,49 @@
+EfficientNet-B1-HED — colour-space fine-tune
+======================================================================
+
+Hyperparameters (inherited from best backbone):
+  use_ordinal_loss: True
+  lr: 0.00010869797004677294
+  dropout_rate: 0.10528859252483509
+  focal_gamma: 3.0235490879690055
+  focal_alpha: 0.1126045253361395
+  unfreeze_blocks: 5
+  weight_decay: 0.0009483004018338738
+  batch_size: 8
+  ordinal_weight: 0.07329726162959471
+  (reference test QWK of source backbone: 0.8921)
+
+Validation-set results (bootstrap 1000, 95% CI):
+  Accuracy              :  66.27% ± 1.10%  [64.12%-68.42%]
+  Balanced Accuracy     :  61.61% ± 1.18%  [59.33%-63.82%]
+  Adjacent Acc (±1)     :  92.70% ± 0.62%  [91.51%-93.89%]
+  QW Kappa              :  0.8615 ± 0.0105  [0.8401-0.8815]
+  Linear Kappa          :  0.7615 ± 0.0099  [0.7416-0.7803]
+  Macro F1              :  0.6144 ± 0.0119  [0.5905-0.6371]
+  Macro Precision       :  0.6147 ± 0.0122  [0.5912-0.6387]
+  Macro Recall          :  0.6161 ± 0.0118  [0.5933-0.6382]
+  MCC                   :  0.5804 ± 0.0133  [0.5547-0.6068]
+  MAE                   :  0.4539 ± 0.0183  [0.4193-0.4890]
+  RMSE                  :  0.9040 ± 0.0333  [0.8401-0.9722]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+      ISUP 0     0.8430    0.8412    0.8421       485
+      ISUP 1     0.6911    0.7127    0.7018       449
+      ISUP 2     0.4744    0.4868    0.4805       228
+      ISUP 3     0.4972    0.4363    0.4648       204
+      ISUP 4     0.5187    0.4709    0.4936       206
+      ISUP 5     0.6636    0.7487    0.7036       195
+
+    accuracy                         0.6627      1767
+   macro avg     0.6147    0.6161    0.6144      1767
+weighted avg     0.6593    0.6627    0.6603      1767
+
+Confusion Matrix:
+[[408  61   9   4   2   1]
+ [ 56 320  59   7   5   2]
+ [  4  63 111  36  11   3]
+ [  5   9  35  89  48  18]
+ [  2   8  14  35  97  50]
+ [  9   2   6   8  24 146]]

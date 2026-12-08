@@ -1,0 +1,6 @@
+# Arquivos grandes que excedem o limite do GitHub (100 MB)
+/Tese.zip
+
+# Logs de treinamento grandes (mais de 50 MB)
+/Tese/logs-servidor/densenet/densenet.log
+/Tese/logs-servidor/optuna-eff-familylog

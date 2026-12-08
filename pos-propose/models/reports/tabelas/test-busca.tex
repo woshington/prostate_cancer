@@ -1,0 +1,53 @@
+\begin{longtable}{llrrrrrrr}
+\toprule
+Comitê & Técnica & $k$ & QWK$_{val}$ & QWK$_{teste}$ & IC 95\% & Acur. & F1 macro & MAE \\
+\midrule
+\endfirsthead
+\toprule
+Comitê & Técnica & $k$ & QWK$_{val}$ & QWK$_{teste}$ & IC 95\% & Acur. & F1 macro & MAE \\
+\midrule
+\endhead
+\texttt{busca\_k8\_media} & \texttt{stacking\_lr} & 8 & --- & 0,9044 & [0,8788; 0,9263] & 0,7738 & 0,7333 & 0,3073 \\
+\texttt{busca\_k5\_media\_ponderada} & \texttt{stacking\_lr} & 5 & --- & 0,9036 & [0,8784; 0,9260] & 0,7785 & 0,7392 & 0,3016 \\
+\texttt{busca\_k8\_media} & \texttt{mediana} & 8 & --- & 0,9014 & [0,8772; 0,9223] & 0,7502 & 0,7056 & 0,3261 \\
+\texttt{busca\_k5\_media\_ponderada} & \texttt{mediana} & 5 & --- & 0,9012 & [0,8769; 0,9231] & 0,7370 & 0,6898 & 0,3393 \\
+\texttt{busca\_k5\_media\_ponderada} & \texttt{media\_ponderada} & 5 & 0,9211 & 0,9009 & [0,8775; 0,9226] & 0,7446 & 0,6986 & 0,3346 \\
+\texttt{busca\_k5\_media\_ponderada} & \texttt{media} & 5 & 0,9212 & 0,9009 & [0,8775; 0,9226] & 0,7446 & 0,6986 & 0,3346 \\
+\texttt{busca\_k8\_media\_ponderada} & \texttt{stacking\_lr} & 8 & --- & 0,9005 & [0,8734; 0,9230] & 0,7813 & 0,7419 & 0,3073 \\
+\texttt{busca\_k8\_media\_ponderada} & \texttt{media\_ponderada} & 8 & 0,9217 & 0,9005 & [0,8759; 0,9215] & 0,7333 & 0,6894 & 0,3431 \\
+\texttt{busca\_k8\_media\_ponderada} & \texttt{media} & 8 & 0,9214 & 0,9005 & [0,8759; 0,9215] & 0,7333 & 0,6894 & 0,3431 \\
+\texttt{busca\_k8\_media} & \texttt{media} & 8 & 0,9215 & 0,8992 & [0,8745; 0,9219] & 0,7549 & 0,7104 & 0,3261 \\
+\texttt{busca\_k8\_media} & \texttt{media\_ponderada} & 8 & 0,9215 & 0,8990 & [0,8738; 0,9218] & 0,7540 & 0,7091 & 0,3270 \\
+\texttt{busca\_k8\_media\_ponderada} & \texttt{mediana} & 8 & --- & 0,8989 & [0,8750; 0,9195] & 0,7267 & 0,6785 & 0,3516 \\
+\texttt{busca\_k6} & \texttt{stacking\_lr} & 6 & --- & 0,8989 & [0,8718; 0,9223] & 0,7795 & 0,7437 & 0,3073 \\
+\texttt{busca\_k6} & \texttt{mediana} & 6 & --- & 0,8983 & [0,8729; 0,9209] & 0,7606 & 0,7188 & 0,3233 \\
+\texttt{busca\_k7} & \texttt{stacking\_lr} & 7 & --- & 0,8968 & [0,8712; 0,9211] & 0,7795 & 0,7457 & 0,3120 \\
+\texttt{busca\_k6} & \texttt{media\_ponderada} & 6 & 0,9217 & 0,8964 & [0,8710; 0,9191] & 0,7540 & 0,7129 & 0,3299 \\
+\texttt{busca\_k6} & \texttt{media} & 6 & 0,9215 & 0,8964 & [0,8710; 0,9191] & 0,7540 & 0,7129 & 0,3299 \\
+\texttt{busca\_k7} & \texttt{boosting} & 7 & --- & 0,8950 & [0,8692; 0,9174] & 0,7568 & 0,7165 & 0,3346 \\
+\texttt{busca\_k5\_media} & \texttt{mediana} & 5 & --- & 0,8948 & [0,8692; 0,9169] & 0,7408 & 0,6958 & 0,3478 \\
+\texttt{busca\_k5\_media} & \texttt{media\_ponderada} & 5 & 0,9209 & 0,8941 & [0,8688; 0,9173] & 0,7484 & 0,7039 & 0,3393 \\
+\texttt{busca\_k7} & \texttt{media\_ponderada} & 7 & 0,9222 & 0,8939 & [0,8687; 0,9174] & 0,7568 & 0,7157 & 0,3336 \\
+\texttt{busca\_k7} & \texttt{mediana} & 7 & --- & 0,8938 & [0,8675; 0,9171] & 0,7455 & 0,7016 & 0,3440 \\
+\texttt{busca\_k5\_media} & \texttt{media} & 5 & 0,9216 & 0,8937 & [0,8680; 0,9170] & 0,7484 & 0,7037 & 0,3402 \\
+\texttt{busca\_k7} & \texttt{media} & 7 & 0,9221 & 0,8937 & [0,8686; 0,9172] & 0,7559 & 0,7143 & 0,3346 \\
+\texttt{busca\_k8\_media} & \texttt{voto\_majoritario} & 8 & --- & 0,8928 & [0,8658; 0,9168] & 0,7512 & 0,7058 & 0,3365 \\
+\texttt{busca\_k8\_media} & \texttt{boosting} & 8 & --- & 0,8919 & [0,8674; 0,9148] & 0,7465 & 0,7005 & 0,3468 \\
+\texttt{busca\_k5\_media} & \texttt{stacking\_lr} & 5 & --- & 0,8916 & [0,8628; 0,9161] & 0,7606 & 0,7215 & 0,3327 \\
+\texttt{busca\_k5\_media\_ponderada} & \texttt{voto\_majoritario} & 5 & --- & 0,8915 & [0,8644; 0,9144] & 0,7436 & 0,6962 & 0,3478 \\
+\texttt{busca\_k6} & \texttt{voto\_majoritario} & 6 & --- & 0,8912 & [0,8643; 0,9164] & 0,7663 & 0,7298 & 0,3261 \\
+\texttt{busca\_k8\_media\_ponderada} & \texttt{voto\_majoritario} & 8 & --- & 0,8899 & [0,8628; 0,9136] & 0,7389 & 0,6905 & 0,3534 \\
+\texttt{busca\_k7} & \texttt{voto\_majoritario} & 7 & --- & 0,8884 & [0,8601; 0,9132] & 0,7502 & 0,7067 & 0,3468 \\
+\texttt{busca\_k8\_media\_ponderada} & \texttt{boosting} & 8 & --- & 0,8852 & [0,8578; 0,9085] & 0,7295 & 0,6810 & 0,3676 \\
+\texttt{busca\_k5\_media} & \texttt{boosting} & 5 & --- & 0,8847 & [0,8578; 0,9078] & 0,7323 & 0,6929 & 0,3676 \\
+\texttt{busca\_k5\_media} & \texttt{voto\_majoritario} & 5 & --- & 0,8845 & [0,8560; 0,9092] & 0,7427 & 0,6988 & 0,3582 \\
+\texttt{busca\_k5\_media\_ponderada} & \texttt{boosting} & 5 & --- & 0,8811 & [0,8539; 0,9060] & 0,7474 & 0,7061 & 0,3600 \\
+\texttt{busca\_k6} & \texttt{boosting} & 6 & --- & 0,8724 & [0,8420; 0,9006] & 0,7493 & 0,7052 & 0,3648 \\
+\texttt{busca\_k5\_media\_ponderada} & \texttt{max} & 5 & --- & 0,8654 & [0,8410; 0,8873] & 0,6522 & 0,6132 & 0,4750 \\
+\texttt{busca\_k5\_media} & \texttt{max} & 5 & --- & 0,8423 & [0,8172; 0,8660] & 0,6051 & 0,5567 & 0,5608 \\
+\texttt{busca\_k6} & \texttt{max} & 6 & --- & 0,8310 & [0,8032; 0,8568] & 0,6183 & 0,5843 & 0,5514 \\
+\texttt{busca\_k8\_media} & \texttt{max} & 8 & --- & 0,8302 & [0,8013; 0,8552] & 0,6117 & 0,5733 & 0,5636 \\
+\texttt{busca\_k7} & \texttt{max} & 7 & --- & 0,8042 & [0,7756; 0,8331] & 0,5636 & 0,5151 & 0,6541 \\
+\texttt{busca\_k8\_media\_ponderada} & \texttt{max} & 8 & --- & 0,8020 & [0,7732; 0,8280] & 0,5655 & 0,5192 & 0,6579 \\
+\bottomrule
+\end{longtable}

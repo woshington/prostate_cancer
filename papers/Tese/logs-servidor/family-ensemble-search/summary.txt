@@ -1,0 +1,19 @@
+Busca de ensembles baseada em validacao; teste usado somente para reporte
+==============================================================================
+
+Modelos: 12
+Pool por desempenho: swin-base, dn-201, dn-161, rn-18, rn-50, rn-101, dn-121, dn-169, rn-152, swin-tiny, rn-34, swin-small
+Validacao: 1767 amostras | Teste: 1587 amostras
+
+MELHOR SELECIONADO NA VALIDACAO
+estrategia: mean
+modelos: swin-base+rn-18+rn-101+rn-152+dn-161
+validacao QWK: 0.899561
+teste QWK: 0.893884
+teste Accuracy: 0.728418
+teste Macro-F1: 0.676622
+
+MELHOR POR TESTE (otimista; nao define a selecao):
+estrategia: weighted_mean
+modelos: rn-101+rn-152+dn-121+dn-169+dn-201
+teste QWK: 0.901426

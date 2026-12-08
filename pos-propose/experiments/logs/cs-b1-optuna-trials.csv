@@ -1,0 +1,8 @@
+number,value,datetime_start,datetime_complete,duration,params_color_space,system_attrs_grid_id,system_attrs_search_space,state
+0,0.8565556839954251,2026-08-06 09:38:35.368582,2026-08-06 10:15:00.462215,0 days 00:36:25.093633,none,0,"{'color_space': ['hed', 'hsv', 'lab', 'lab_clahe', 'xyz', 'ycbcr', 'none']}",COMPLETE
+1,0.8637036168653321,2026-08-06 10:15:00.462595,2026-08-06 12:14:04.080902,0 days 01:59:03.618307,lab,1,"{'color_space': ['hed', 'hsv', 'lab', 'lab_clahe', 'xyz', 'ycbcr', 'none']}",COMPLETE
+2,0.8539798524979056,2026-08-06 12:14:04.080981,2026-08-06 14:37:08.918946,0 days 02:23:04.837965,hsv,2,"{'color_space': ['hed', 'hsv', 'lab', 'lab_clahe', 'xyz', 'ycbcr', 'none']}",COMPLETE
+3,0.8540773098925938,2026-08-06 14:37:08.919236,2026-08-06 17:01:08.258079,0 days 02:23:59.338843,lab_clahe,3,"{'color_space': ['hed', 'hsv', 'lab', 'lab_clahe', 'xyz', 'ycbcr', 'none']}",COMPLETE
+4,0.8420878482957971,2026-08-06 17:01:08.258167,2026-08-06 18:09:53.669508,0 days 01:08:45.411341,hed,4,"{'color_space': ['hed', 'hsv', 'lab', 'lab_clahe', 'xyz', 'ycbcr', 'none']}",COMPLETE
+5,0.7701101871722228,2026-08-06 18:09:53.669593,2026-08-06 18:27:40.606638,0 days 00:17:46.937045,ycbcr,5,"{'color_space': ['hed', 'hsv', 'lab', 'lab_clahe', 'xyz', 'ycbcr', 'none']}",PRUNED
+6,0.8218478063728613,2026-08-06 18:27:40.607030,2026-08-06 19:18:53.071306,0 days 00:51:12.464276,xyz,6,"{'color_space': ['hed', 'hsv', 'lab', 'lab_clahe', 'xyz', 'ycbcr', 'none']}",PRUNED

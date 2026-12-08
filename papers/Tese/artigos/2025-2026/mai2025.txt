@@ -1,0 +1,2604 @@
+Original Article
+
+
+The application of multi-instance learning based on feature reconstruction and
+cross-mixing in the Gleason grading of prostate cancer from whole-slide images
+
+
+Chaoyun Mai1#, Qianwen Wang1#, Zhipeng Mai2#, Chuanbo Qin1, Junying Zeng1,
+Hao Xie1, Yu Xiao3, Hongxing Huang4, Weitian Chen4, Weigang Yan2*, Runqiang
+Yuan4*
+
+
+1School of Electronics and Information Engineering, Wuyi University, Jiangmen, 529020,
+
+
+China; 2Department of Urology, Peking Union Medical College Hospital, Peking Union
+Medical College, Chinese Academy of Medical Sciences, Beijing, 100730, China;
+
+
+
+
+                                                           f
+                                                        oo
+3Department      of Pathology, Peking Union Medical College Hospital, Peking Union
+Medical College, Chinese Academy of Medical Sciences, Beijing, 100730, China;
+                                                      Pr
+4Department of Urology, Zhongshan City People’s Hospital, No. 2 Sun Wen Zhong Road,
+
+
+Zhongshan, 528403, China.
+                                         ed
+                                    ct
+
+
+Contributions: (I) Conception and design: C Mai, Q Wang; (II) Administrative support:
+R Yuan, W Yan, C Qin, H Xie; (III) Provision of study materials or patients: W Yan, Y
+                              re
+
+
+
+Xiao; (IV) Collection and assembly of data: P Mai, H Huang, W Chen; (V) Data analysis
+                   or
+
+
+
+
+and interpretation: C Qin, J Zeng, H Xie; (VI) Manuscript writing: All authors; (VII) Final
+                 nc
+
+
+
+
+approval of manuscript: All authors.
+            U
+
+
+
+
+#
+    These authors contributed equally to this work.
+
+
+*Correspondence to:
+Runqiang Yuan, MD, Department of Urology, Zhongshan City People’s Hospital, No. 2
+Sun Wen Zhong Road, Zhongshan, 528403, China.
+Phone: +86 13702532891.
+Email: yuanrunqiang11@126.com.
+
+
+Weigang Yan, MD, Department of Urology, Peking Union Medical College Hospital,
+Peking Union Medical College, Chinese Academy of Medical Sciences, No.1 Wangfujing
+
+                                              1
+Shuaifuyuan, Beijing, 100730, China.
+Phone: + 86-010-65292520.
+Email: yanwg11@126.com.
+
+
+Running Title: Gleason grading of prostate cancer pathology images
+
+
+Runqiang Yuan ORCID: 0009-0009-3232-189X
+
+
+doi: 10.21037/qims-24-1985
+
+
+Background: Prostate cancer is a common malignancy in men, requiring accurate
+diagnosis and prognosis. The Gleason grading system remains the preferred method of
+
+
+
+
+                                                                 f
+                                                    oo
+evaluation and is critical to risk stratification and informing treatment strategies. However,
+analyzing whole-slide image (WSI) is significantly challenging due to high pixel density,
+                                                  Pr
+tumor heterogeneity, and the difficulty in acquiring precise annotated data. This study
+developed a weakly supervised multiple instance learning (MIL)–based method for
+                                        ed
+
+Gleason grading of prostate cancer pathology images, aiming to enhance tumor
+                                   ct
+
+
+classification performance and provide more reliable support for clinical risk assessment
+and treatment strategies.
+                             re
+
+
+
+Methods: This study developed a novel feature reconstruction and cross-mixing–based
+                 or
+
+
+
+
+MIL(FRCM-MIL) method to enhance the accuracy of prostate cancer from WSIs. This
+               nc
+
+
+
+
+method includes a spatial feature reconstruction module based on wavelet transform
+(SFRM-WT), which combines frequency domain information to extract more diverse
+          U
+
+
+
+
+features. A cross-attention module (CAM) was included to enhance feature interaction
+and fusion. Additionally, a confidence query aggregation module (CQAM) was used to
+consolidate input features and create confidence-enhanced outputs.
+Results: The proposed method achieved an accuracy of 81.75% and an area under the
+curve (AUC) of 94.41% on the Peking Union Medical College Hospital (PUMCH)
+dataset, along with an accuracy of 67.24% and an AUC of 91.69% on the Prostate Cancer
+Grade Assessment Challenge (PANDA) dataset, outperforming existing state-of-the-art
+approaches.
+Conclusions: The FRCM-MIL model performs outstandingly in the Gleason grading task
+for prostate cancer WSIs, effectively distinguishing between different grades. This model
+
+                                              2
+has the potential to assist clinicians in formulating personalized chemotherapy and
+radiotherapy plans, ultimately improving treatment outcomes and demonstrating
+significant clinical value.
+
+
+Keywords: Prostate cancer; whole-slide image (WSI); multiple instance learning (MIL);
+Gleason grading; feature cross-mixing
+
+
+Introduction
+Prostate cancer is the second most prevalent malignancy among men globally, with its
+incidence and mortality rates exhibiting significant increases in recent decades (1).
+Currently, the Gleason grading system is widely regarded as the gold standard for the
+clinical diagnosis of prostate cancer. In 2014, the International Society of Urological
+
+
+
+
+                                                              f
+                                                  oo
+Pathologists introduced a revised Gleason grading system, in which prostate tissue is
+scored based on its microscopic structure and degree of cellular differentiation, with
+                                                Pr
+prognostic differences between Gleason scores of 3 + 4 = 7 and 4 + 3 = 7 being accounted
+for. Five Gleason grades are defined as follows (2): GG1 = GS6, GG2 = GS3 + 4, GG3 =
+                                        ed
+
+GS4 + 3, GG4 = GS8, and GG5 = GS9–10. During the diagnosis of prostate cancer,
+                                  ct
+
+
+pathologists meticulously examine and evaluate pathology slides to identify specific
+glandular patterns and assign comprehensive scores based on the presence and
+                              re
+
+
+
+complexity of structures, which is crucial for diagnostic and prognostic accuracy (3,4).
+                 or
+
+
+
+
+Due to the inherent complexity of pathological sections, however, variations in diagnosis
+               nc
+
+
+
+
+can arise among pathologists with different levels of expertise and experience. These
+disparities underscore the importance of computer-aided diagnosis systems in supporting
+          U
+
+
+
+
+pathologists’ diagnostic endeavors (5,6).
+     In recent years, deep learning techniques have been widely applied in
+histopathological image analysis. By leveraging large medical image datasets and
+advanced neural network models, the high-precision recognition and classification of
+pathology slide features can be achieved, providing substantial support for pathologists.
+Nevertheless, deep learning–based whole-slide image (WSI) analysis entails distinct
+difficulties (7-9). The primary challenge is the extraordinarily high resolution of WSI
+(typically 40,000 × 40,000 pixels), which makes direct processing impractical, even with
+high-end computing resources. The current mainstream approach involves patch
+processing, wherein WSIs are segmented into smaller image patches (10,11). Deep
+
+                                            3
+learning models, such as convolutional neural networks (CNNs), then extract patch-level
+features, which are subsequently aggregated by classifiers to make final predictions.
+However, patch annotation at such a granular level is labor-intensive and challenging for
+pathologists, and the scaling of this approach to large datasets encompassing multiple
+pathologies is difficult. Furthermore, pathological sections of samples obtained during
+radical prostatectomy for prostate cancer are considerably larger than biopsy sections,
+although cancerous regions within these sections are typically smaller (Figure 1). This
+disparity poses significant challenges for deep learning models. Additionally,
+postoperative pathology sections exhibit histomorphological changes arising from
+neoadjuvant therapy, such as cancer cell degeneration, tissue fibrosis, and lymphocyte
+infiltration. These changes introduce further complexities for deep learning–based
+diagnostic models, necessitating the achievement of the capability to handle more
+
+
+
+
+                                                                 f
+                                                     oo
+intricate and diverse pathological features.
+     Weakly supervised multiple instance learning (MIL) approaches are predominantly
+                                                   Pr
+used in histopathological research to address these challenges (10,12-15). Standard MIL
+algorithms have been used primarily to handle the weakly supervised binary
+                                        ed
+
+(positive/negative) classification problem (16,17). In WSI analysis, if a patch in a bag
+                                   ct
+
+
+contains at least one positive sample, the entire bag is labeled as positive. Conversely, a
+bag is labeled as negative only when all patches within it are negative. Unlike traditional
+                             re
+
+
+
+supervised learning, MIL assigns labels to the entire bag of instances rather than to
+                 or
+
+
+
+
+individual instances. This approach eliminates the need for detailed patch-level
+               nc
+
+
+
+
+annotations, instead using the overall image label for training, which significantly reduces
+the time and cost associated with annotating pathological images.
+          U
+
+
+
+
+However, these methods often rely on predefined, nontrainable aggregation functions,
+such as max pooling (18) and mean pooling (19), which may limit the model’s
+performance when handling complex pathological images. To address this issue, recent
+studies have focused on enhancing the spatial distribution of image patch features for
+more effective aggregation. For example, attention-based deep multiple instance learning
+(ABMIL) (12) developed by Ilse et al. uses a trainable, attention-based pooling function
+that assigns a weight to each instance, quantifying its contribution to the final prediction.
+The dual-stream multiple instance learning network (DSMIL) (14) developed by Li et al.
+incorporates a cross-attention mechanism and a trainable distance metric within a dual-
+stream architecture to capture relationships between instances, thereby strengthening
+
+                                               4
+interinstance connections. Clustering-constrained attention multiple instance learning
+(CLAM) (10) described by Lu et al. uses an attention network to predict unique attention
+scores for each class and further refines the feature space through instance-level clustering.
+Despite these advances in feature aggregation, these methods still face difficulties in
+capturing long-range dependencies between instances. Recently, models that combine
+CNNs with Transformer architectures based on self-attention mechanisms have
+demonstrated significant progress. For instance, Transformer-based multiple instance
+learning (TransMIL) (15) proposed by Shao et al. is the first method to integrate
+Transformer architecture with the MIL approach, using a single classification token to
+extract effective features from the entire bag. The self-attention mechanism of
+Transformers allows the model to better capture contextual dependencies within
+pathological images. Subsequent studies (8,16,20) built on this approach by incorporating
+
+
+
+
+                                                                 f
+                                                    oo
+multihead self-attention (MHSA) and positional encoding, leading to more complex
+Transformer-based MIL models that can better capture long-range correlations between
+instances.
+                                                  Pr
+     However, attention-based MIL methods primarily focus on learning within the same
+                                        ed
+
+bag of features, where the query, key, and value interact solely within that bag, limiting
+                                   ct
+
+
+the model’ s ability to capture broader information. Moreover, these methods seldom
+examine frequency domain features, restricting their capacity to fully leverage the rich
+                             re
+
+
+
+frequency domain information present in pathological images. When dealing with
+                 or
+
+
+
+
+complex pathological features, traditional spatial-feature-based models often struggle to
+               nc
+
+
+
+
+capture fine details and edge textures in images. In contrast, frequency domain
+information can reveal these details, which are crucial for distinguishing between
+          U
+
+
+
+
+different pathological features. Therefore, incorporating frequency domain information
+into multi-instance learning models is critical. Haar wavelet transform (21), a classic
+frequency-domain method, has been widely applied in image processing, particularly for
+denoising (22), compression (23), and image decomposition (24). Some studies have
+successfully used the Haar wavelet transform in image analysis (25,26), improving model
+performance by incorporating frequency domain information. However, relying solely on
+frequency domain features may lead to information loss. To improve the accuracy of
+pathological image classification, it is essential to incorporate frequency domain
+information while retaining spatial feature information.
+     Based on the abovementioned ideas, we developed a novel feature reconstruction
+
+                                              5
+and cross-mixing based MIL (FRCM-MIL) for the Gleason grading task of prostate
+cancer WSIs. FRCM-MIL mainly consists of the wavelet transform–based spatial feature
+reconstruction module (SFRM-WT), the cross-attention module (CAM) (27), and the
+confidence query aggregation module (CQAM). Specifically, the SFRM-WT module
+combines wavelet transform (26) with the Transformer architecture, replacing the
+traditional self-attention mechanism with a learnable feature modulation matrix. This
+design enables more efficient fusion of features from diverse spatial locations and
+effectively extracts key information from high-resolution images, addressing the
+limitations of fixed pooling operations commonly used in earlier methods. By
+incorporating frequency domain feature learning, the module further enhances the
+model’s performance in fine-grained detail extraction, significantly improving its
+precision and adaptability when dealing with complex and variable pathological images.
+
+
+
+
+                                                               f
+                                                   oo
+The CAM module employs a cross-attention mechanism to effectively fuse the
+reconstructed features with spatial domain features, enabling interaction between
+                                                 Pr
+different features and modeling contextual information between instances. In contrast to
+traditional methods that aggregate features within the same domain, this approach enables
+                                        ed
+
+simultaneous fusion of spatial and frequency domain features. This enhancement
+                                  ct
+
+
+improves the model’s capacity to learn diverse feature representations, which is critical
+for handling complex data, and increases the model’s adaptability to varying pathological
+                               re
+
+
+
+patterns. To further enhance the correlation between spatial instance features, this paper
+                 or
+
+
+
+
+proposes a CQAM. This module aggregates neighboring features using the k-nearest
+               nc
+
+
+
+
+neighbors (KNN) algorithm (28) to generate more representative confident features,
+which are then used as query inputs for the CAM, thereby improving the accuracy and
+          U
+
+
+
+
+stability of feature fusion.
+The main contributions of this work are as follows:
+(I) This paper presents a novel MIL framework (FRCM-MIL) for the Gleason grading
+task in prostate cancer. The framework adopts a dual-stream architecture, which not only
+preserves spatial domain features but also incorporates frequency domain features,
+effectively enhancing the model’s ability to capture intricate details in complex
+pathological images. By leveraging the synergy between spatial and frequency domain
+information, FRCM-MIL significantly improves feature representation, leading to higher
+accuracy in the Gleason grading task.
+(II) This paper introduces SFRM-WT, aimed at more effectively exploring the diverse
+
+                                            6
+feature information in pathological images. By applying wavelet transform, the module
+converts the original image features into the frequency domain and reconstructs them,
+providing the model with a richer, multilayered feature representation. Additionally, the
+paper presents an innovative feature modulation matrix as a replacement for the
+traditional attention mechanism. This approach not only enables more efficient fusion of
+features from different spatial locations but also allows for dynamic adjustment of the
+feature reconstruction parameters, thereby better establishing relationships between
+instances.
+(III) This paper introduces a CQAM to further strengthen the relationships between
+spatial instance features. The module uses the KNN algorithm to aggregate neighboring
+features, generating more representative confidence features, which improves the
+accuracy of queries and the stability of feature fusion in the CAM. Through this approach,
+
+
+
+
+                                                               f
+                                                   oo
+the model is better able to capture the relationships between different instances in
+pathological images, enhancing the robustness and generalization ability of tumor
+classification.
+                                                 Pr
+(IV) The proposed FRCM-MIL model relies only on slice-level labels and uses weakly
+                                       ed
+
+supervised learning. This significantly reduces the annotation workload for pathologists,
+                                  ct
+
+
+lowering both labor and time costs. The model was evaluated on the prostate dataset from
+Peking Union Medical College Hospital (PUMCH) and the publicly available Prostate
+                            re
+
+
+
+Cancer Grade Assessment Challenge (PANDA) prostate dataset. The experimental results
+                    or
+
+
+
+
+demonstrated that the proposed method achieves state-of-the-art (SOTA) performance on
+                  nc
+
+
+
+
+both WSI datasets, showcasing significant clinical application potential and offering more
+accurate and effective support for the diagnosis and treatment of prostate cancer.
+          U
+
+
+
+
+Related work
+MIL in WSI analysis
+In recent years, the MIL paradigm has been applied widely in the analysis of WSIs. MIL
+algorithms can be categorized broadly as using instance-level or embedding-level
+methods. Instance-level methods assign labels to each instance and aggregate them into
+bag-level labels. Embedding-level methods aggregate the features of all instances into a
+high-level bag for prediction. To effectively capture and utilize key feature information
+from WSIs, integrated attention mechanisms have been included in many MIL models to
+enhance bag embedding. Attention mechanisms aim to assign various weights to different
+
+                                            7
+instance features to better capture crucial information. By learning attention weights
+during training, models can identify instances that are key for the prediction of bag-level
+labels. For example, in the original ABMIL (12), a side-branch network learned attention
+scores. In DSMIL (14), attention scores are calculated based on the cosine distance
+between instance features and key instances. TransMIL (15) utilizes the output of a
+Transformer architecture to encode relationships between instances. These methods can
+all be categorized as ABMIL, with their commonality being the ability to model within
+the same instance bag and their distinctiveness being the manner in which the attention
+score is generated. With feature clustering methods (29,30), the cluster centroids of all
+feature embeddings are computed, and representative embeddings are used for final
+prediction. Although some progress has been made, the performance of these models
+relies heavily on the features extracted and their spatial distribution, resulting in poor
+
+
+
+
+                                                                f
+                                                    oo
+generalization ability.
+
+
+Wavelet transform in Computer Vision
+                                                  Pr
+Wavelet transform, a traditional image-processing technique, has been used widely in
+                                        ed
+
+image analysis (31). Its unique capabilities in time-frequency analysis, reversibility, and
+                                  ct
+
+
+multiscale analysis render it highly advantageous for tasks such as image enhancement,
+feature extraction, and reconstruction. Recently, the integration of wavelet transform with
+                            re
+
+
+
+deep learning architectures, particularly CNNs and Vision Transformer (ViT), has
+                 or
+
+
+
+
+significantly enhanced the efficiency and accuracy of various image-processing tasks. For
+               nc
+
+
+
+
+example, Guo et al. (32) proposed the deep wavelet super-resolution (DWSR) method,
+which combines discrete wavelet transform (DWT) with residual net (ResNet) to achieve
+          U
+
+
+
+
+high-quality superresolution image reconstruction. Bae et al. (33) demonstrated the
+advantage of the learning of CNN representations on wavelet subbands, which enables
+the full use of wavelet transform’s capabilities of information preservation, multiscale
+analysis, and denoising, as well as its localized properties, thereby significantly
+improving the effectiveness of image restoration tasks. Williams et al. (21) used wavelet
+transform to perform the two-level decomposition of input features, with the discarding
+of first-level subbands to reduce feature dimensionality, thereby reducing computational
+costs and enabling successful application to image recognition tasks. Yang et al. (25)
+proposed Wavelet U-Net, which uses DWT to extract edge features and enhances texture
+details in images through adaptive color transformation. Zou et al. (34) proposed a straight
+
+                                             8
+dilated network with wavelet transformation (SDWNet) to achieve high spatial resolution
+and accurate restoration of high-frequency texture details. By optimizing the network
+structure, this method better handles fine details in images. Fu et al. (35) proposed a
+discrete wavelet transform general adversarial network (DW-GAN), which leverages the
+capability of DWT to help the network acquire more frequency domain information,
+further improving the quality of image reconstruction. Yao et al. (26) proposed Wave-ViT,
+which combines wavelet transform with a self-attention mechanism to achieve reversible
+downsampling, effectively solving the problem of information loss caused by
+downsampling operations in traditional ViT, especially for high-frequency image
+components. This paper integrates wavelet transform with the Transformer module and
+introduces a learnable feature modulation matrix to replace the traditional self-attention
+mechanism, thereby enabling more effective capture of diverse feature information in
+
+
+
+
+                                                                                             f
+                                                                       oo
+pathological images. We present this article in accordance with the TRIPOD reporting
+checklist (available at https://qims.amegroups.com/article/view/10.21037/qims-24-
+1985/rc).
+                                                                     Pr
+                                                   ed
+
+Methods
+                                        ct
+
+
+The study was conducted in accordance with the Declaration of Helsinki (as revised in
+2013). The Ethics Committee of Peking Union Medical College Hospital (PUMCH) (No.
+                               re
+
+
+
+K23C3165) approved this study and waived the requirement for patient informed consent
+                  or
+
+
+
+
+due to the retrospective nature of the study.
+                nc
+
+
+
+
+MIL formulation
+            U
+
+
+
+
+In MIL, a set of training samples is considered to be N bags {B1 , B2 ,..., BN } , each containing
+multiple instances and having a corresponding label Yi . Each instance bag Bi consists of
+ni instances, and the instance-level labels { yi ,1 , yi ,2 ,..., yi ,ni } are unknown. Generally, the
+
+MIL prediction process can be divided mathematically into three parts: (1) an instance
+embedder F 1 , which transforms each instance into an embedding; (2) a pooling operator
+G 2 , which calculates a bag embedding from the instance embeddings; and (3) a general
+
+classifier P 3 , which converts the bag embedding into a score. The label Yi of a bag Bi
+can be predicted using the following relationship:
+                                  Yˆi = P 3 (G 2 ( F 1 ( xi ,1 ),...F 1 ( xi , ni )))   [1]
+
+                                                            9
+Here, F 1 can be any type of embedding function, regardless of whether it has parameters
+or is differentiable. In special cases for instance-based methods (11,36,37), the output
+embedding F 1 lies in one-dimensional space, similar to probability space; G 2 refers to
+the aggregation operation (e.g., max-pooling, mean-pooling, self-attention pooling) used
+to compute the final bag representation by weighted summation of instance features; and
+the classifier P 3 can be of any type, including a multilayer perceptron.
+
+
+Framework overview
+The FRCM-MIL framework is implemented in two main stages (Figure 2). The first stage
+encompasses feature extraction and selection. First, an automatic segmentation algorithm
+is used to perform nonoverlapping patch processing on WSIs at 20× magnification (with
+
+
+
+
+                                                                 f
+background discarding), resulting in fixed-size 1024 × 1024 patches. Subsequently,
+
+
+
+
+                                                    oo
+ResNet50 (38), pretrained on ImageNet (39), is used as a feature extractor to map these
+
+                                                  Pr
+patches into m 1024/low-dimensional feature vectors. An attention module (12) is then
+used to perform feature selection, retaining only those that are distinctive and important
+                                        ed
+for the WSI labels. The second stage involves model training and Gleason grading
+prediction. First, the SFRM-WT is used to reconstruct the features, enhancing the spatial
+                                   ct
+
+
+feature representation of the features provides the model with more diverse feature
+                             re
+
+
+
+representations. Next, a CQAM is used to aggregate confidence features from the original
+features as queries. Following this, a CAM is used to obtain effective feature fusion and
+                 or
+
+
+
+
+generate the final WSI representation. Finally, a linear classification layer processes the
+               nc
+
+
+
+
+representation and outputs Gleason grading prediction results for WSIs of prostate cancer.
+The implementation of the FRCM-MIL algorithm is detailed in Algorithm 1 in the
+          U
+
+
+
+
+Supplementary File.
+
+
+Selection of discriminative features
+During the feature preprocessing stage, image patches of size 1024 × 1024 are extracted
+from each WSI. However, for ultrahigh-resolution WSIs, the total number of patches may
+reach tens of thousands, with only a small fraction containing prostate cancer. Importantly,
+the biopsy slices in the PUMCH prostate cancer radical prostatectomy dataset used in this
+study are significantly larger than conventional slices, leading to a much higher number
+of image patches as compared to traditional WSIs. To optimize resource utilization, we
+implement an attention-based feature selection–cropping strategy that retains only those
+                                             10
+regions containing discriminative features essential for labeling the WSI. Specifically, we
+rank all the instance features based on their attention scores and select the top K
+percentage (top K%) of instances with the highest scores as representative features for
+the entire WSI (the number of discriminative instances in each bag may vary), which are
+then used for subsequent model training and Gleason grading prediction. The attention
+module in this study consists of two main components: a projection module and an
+attention mechanism. The projection module consists of a series of trainable fully
+connected layers that map the fixed feature embeddings generated by the trained feature
+encoder into a more compact feature space tailored to the histopathological characteristics
+of the tissue. For each WSI bag, the feature vector is represented as F                     m1024
+                                                                                                      , and the
+projection layer maps this to a 1024-dimensional space. The attention mechanism is
+designed to identify and capture instances with rich feature information within each image
+
+
+
+
+                                                                                         f
+                                                                         oo
+patch. By calculating and ranking the attention scores of the patches, we can identify the
+most discriminative instances that are crucial for predicting the WSI label. To achieve
+                                                                       Pr
+this, we employ a gated variant of the attention network from ABMIL (12,40), which
+calculates the contribution of each instance to the WSI label and assigns an attention score.
+                                                       ed
+
+The network consists of three fully connected layers with initial weights K a  1512 ,
+                                                    ct
+
+
+       5121024              5121024
+Qa               and Va               , The attention score for each patch is computed using the
+                                         re
+
+
+
+following formula:
+                                             exp{K a tanh(Va mTfi )  sigm(Qa mTfi ))}
+                       or
+
+
+
+
+                                   Afi =                                                                  [2]
+                                            exp{K tanh(V m )  sigm(Q m ))}
+                                             m                        T             T
+                                             i =1      a          a   fi        a   fi
+                     nc
+
+
+
+
+where tanh and sigm are the hyperbolic tangent and sigmoid activation functions,
+             U
+
+
+
+
+respectively. By implementing the feature selection strategy and ranking instances
+according to their attention scores, we retain the top K% highest-scoring instances while
+discarding those with lower scores. The hyperparameter K is set to 85 to strike an optimal
+balance between the various selectable values in the experiment. This approach
+significantly reduces the computational burden of the model and improves the efficiency
+of the classification workflow. This study was conducted in accordance with the
+Declaration of Helsinki (as revised in 2013).
+
+
+
+Spatial feature reconstruction module based on wavelet transform
+To more effectively capture diverse features in pathological images, this paper proposes
+
+                                                             11
+the SFRM-WT model, inspired by wavelet transform and wavelet neural operators
+(26,35). The SFRM-WT consists of a spatial feature reconstruction module (FRM), a
+feedforward network (FFN), and two layer normalization modules, as illustrated in Figure
+3. This model enhances the extraction of features from high-resolution image data (see
+Figure 3). By integrating wavelet transform with the Transformer module, the model fully
+leverages the advantages of wavelet transform, which not only separates low-frequency
+and high-frequency components but also preserves critical high-frequency details, edges,
+and textures, significantly improving image representation. Furthermore, the paper
+introduces a learnable feature modulation matrix that replaces the traditional self-
+attention mechanism, facilitating efficient fusion of features from different spatial
+locations. This feature modulation matrix dynamically adjusts the importance of each
+feature, thereby enhancing the model’s ability to capture spatial dependencies. The key
+
+
+
+
+                                                                                    f
+                                                                 oo
+implementation of the SFRM-WT algorithm is provided in Algorithm 2 in the
+Supplementary File.
+                                                               Pr
+The following describes the core processing steps for feature reconstruction in the SFRM-
+WT:
+                                                 ed
+                                                                                                 c  n d
+      First, each input image’s one-dimensional feature token tensor X                                     is reshaped
+                                            ct
+
+
+                                                               n c  h w
+into a two-dimensional spatial feature X sf                                 . Here, c denotes the number of
+channels, n represents the number of tokens, and d refers to the feature dimension
+                                  re
+
+
+
+(where h = w = d ).
+                      or
+
+
+
+
+      Next, the SFRM-WT uses two-dimensional discrete wavelet transform (DWT2)
+                    nc
+
+
+
+
+based on the classical Haar wavelet (for computational simplification) to downsample the
+input feature tensor. From this, four distinct subbands can be derived:
+           U
+
+
+
+
+                                   X LL , X LH , X HL , X HH = [ DWT 2( X sf )]                                     [3]
+Specifically, DWT2 uses a low-pass filter f L = (1/ 2,1/ 2) and a high-pass filter
+f H = (1/ 2, −1/ 2) to decompose the input feature separately in the row and column
+
+direction, resulting in low-frequency X L and high-frequency X H subbands in each case.
+                                                                                        c h w                    c h w
+                                                                                      n                     n  
+Ultimately, four wavelet subbands are generated: X LL =                                 4 2 2   , X LH =         4 2 2   ,
+           c h w                    c h w
+         n                     n  
+X HL =     4 2 2   , and X HH =     4 2 2   . Here, the low-frequency component X LL reflects the
+coarse-grained structural information of the image, while the high-frequency components
+X LH , X HL , and X HH preserve fine-grained textural details. Each subband can be taken as a
+
+
+
+                                                        12
+downsampling result from the input feature, covering all information without the loss of
+any detail. The four wavelet subbands are then concatenated along the channel dimension
+to obtain a new feature matrix:
+                                                                                h w
+                                                                            nc 
+                                   Z sf = [ X LL , X LH , X HL , X HH ]        2 2               [4]
+
+     Subsequently, a convolution operation between the feature modulation matrix and
+the coefficients from the last-level decomposition is performed. The feature modulation
+                    h w
+matrix, DM =      c 
+                    2 2   is defined as a deep global cyclic convolution of size h / 2  w / 2 , where
+h / 2 is the number of frequency bands (corresponding to different frequency subbands),
+
+and w / 2 is the dimensionality of the feature space. This convolution operation effectively
+applies a weighted transformation to the frequency components within the feature space,
+enabling the model to automatically adjust the influence of each frequency component on
+
+
+
+
+                                                                                      f
+                                                                    oo
+the final output during training. By learning parameters in this matrix, the model
+automatically adjusts frequency weights, achieving noise adjustment and feature
+                                                                  Pr
+enhancement similar to that obtained with the frequency filters informed by the digital
+image processing (26,41). This process can be viewed as one that generates a set of
+                                                    ed
+
+learnable frequency weights applicable to different hidden dimensions and dynamically
+optimized during training, rather than remaining fixed. Through this optimization process,
+                                            ct
+
+
+the model learns to adjust these frequency weights in a way that improves performance,
+                                   re
+
+
+
+adapting to the specific characteristics of the input data. The specific operation is as
+                    or
+
+
+
+
+follows:
+                                                  Z sF = Z sf * DM                                [5]
+                  nc
+
+
+
+
+     Lastly, a two-dimensional inverse discrete wavelet transform (IDWT2) is used to
+           U
+
+
+
+
+update and restore the feature tensor and then flatten it back into a one-dimensional
+feature vector:
+                                              X sF = [ IDWT 2( Z sF )]                            [6]
+                                                Fr = Flatten( X sF )                              [7]
+This approach leverages the advantages of wavelet transform, enabling the model to
+effectively utilize information from diverse frequency components. Through feature
+decomposition and reconstruction, the model’s ability to handle high-resolution features
+is enhanced, allowing it to better capture the spatial structure and fine textural details of
+the images. Additionally, this method enables the model to extract image features under
+different noise conditions in various branches, thereby improving performance and
+
+                                                           13
+robustness when handling complex data.
+
+
+Confidence query aggregation module
+The proposed CQAM module aims to provide more reliable query for the subsequent
+CAM. Traditional query generation methods typically rely on directly producing query
+from internal information bag (15) or selecting the most probable single feature as the
+query through a classification layer (14). However, these methods fail to fully account for
+the correlation between neighboring instances, making it difficult to effectively capture
+the complex relationships between features, which weakens the overall feature fusion and
+representation ability. To address this issue, the CQAM proposed in this paper is based
+on the KNN algorithm and Euclidean distance (28,42) to establish relationships between
+each instance and its neighboring instances. Specifically, for each instance, the KNN
+
+
+
+
+                                                                        f
+                                                          oo
+algorithm is employed to identify the KNN instances in the feature space. The features of
+these neighboring instances provide local information about the target instance. To
+                                                        Pr
+accurately measure the similarity between instances, Euclidean distance is used to directly
+quantify the distance between instances in the feature space. This operation is independent
+                                           ed
+
+of the covariance structure and thus suitable for cases with similar feature scales and
+                                   ct
+
+
+distributions. An aggregation function is then applied to consolidate the identified
+neighbors’ features into a confidence feature:
+                            re
+
+
+
+                              Fq =  i =1 G( j =1 min D( xi , x j ))
+                                       n         k
+                                                                                        [8]
+                or
+
+
+
+
+Here, G () represents the mean function and D() denotes the Euclidean distance. The
+              nc
+
+
+
+
+CQAM models spatial relationships between instances and aggregates features, enabling
+a more comprehensive description of each instance’s characteristics and thereby
+         U
+
+
+
+
+significantly enhancing model performance and robustness.
+
+
+Feature cross-mixing via CAM
+To better establish the contextual relationships between instances and promote the
+interaction of different bag-level feature information, this paper employed the CAM (27).
+In conventional attention-based methods, the query (Q), key (K), and value (V) typically
+derive from the same bag feature, which limits the model’s ability to capture complex
+feature relationships and reduces its robustness. To overcome this limitation, the proposed
+CAM module enables interaction learning from bag-level features containing different
+types of information, thereby more effectively capturing the diversity of features and
+                                                 14
+improving the overall representativeness of the final feature representations. The CAM
+takes two inputs: the bag features Fr reconstructed by SFRM-WT; and the confidence
+features Fq , aggregated by the CQAM. Given feature vector K and V from the bag
+
+features Fr and Q from the confidence features Fq , the feature cross-mixing process
+
+proceeds as follows:
+                                                   F = CAM (Q, K ,V ) = (  mti , j )  V                           [9]
+                   exp( i , j )                   Qi K j
+Here, mti , j =                       , i , j =            , mti , j represents the attention mixing matrix;   dk   is a
+                   exp( )
+                   n
+
+                    j =1       i, j
+                                                     dk
+
+scaling factor; and i and j represent the indices of queries and keys, respectively. In the
+attention matrix, each element indirectly reflects the similarity between the Q and the K,
+and the V defines the weight between these two matrices. After this, a post–layer
+
+
+
+
+                                                                                             f
+                                                                               oo
+normalization feed-forward network (41,43) is used for nonlinear transformation,
+generating the CAM output features F . The incorporation of the CAM into the FRCM-
+                                                                             Pr
+MIL framework facilitates the effective fusion of both the frequency domain and spatial
+domain features, enabling better feature updating and learning of differences. This
+                                                                 ed
+
+enhances the model’s ability to accurately analyze the heterogeneity of prostate cancer
+and improves its generalization performance.
+                                                            ct
+                                              re
+
+
+
+Results
+                         or
+
+
+
+
+Datasets
+To validate the effectiveness of the proposed FRCM-MIL model, experiments were
+                       nc
+
+
+
+
+conducted on two datasets: a private dataset from PUMCH and a publicly available
+             U
+
+
+
+
+PANDA dataset (44). The distribution of Gleason grade in these datasets is shown in Table
+1.
+PUMCH dataset: The PUMCH dataset contains 3775 normal and cancerous tissue
+sections from 102 patients. The inclusion criteria for this study were as follows: (I) cases
+of radical prostatectomy for prostate cancer, (II) whole postoperative prostate sections,
+(III) postoperative pathological confirmation of prostate cancer, and (IV) slide integrity
+enabling scanning into digital sections. All hematoxylin and eosin (HE)–stained slides
+were collected and scanned to obtain full-field section images at 20× magnification (mean
+35,000 patches/section) with three digital section scanners. Two junior pathologists
+annotated the sections based on section-level Gleason grading groups, leveraging pre-
+
+                                                                      15
+existing benign and malignant markers from standard postoperative diagnostic processes.
+Subsequently, two senior pathologists with more than 15 years of experience in slide
+interpretation reviewed the annotated sections. In cases of disagreement, consensus was
+reached through negotiation or further refinement using immunohistochemistry.
+PANDA dataset: The PANDA dataset, currently the largest publicly available digital
+pathology dataset for prostate cancer, is the product of the collaboration between
+pathologists from Karolinska Institute and the University Medical Center Nijmegen and
+contains a total of 10,616 digitized HE-stained biopsy images (20× magnification; mean
+1254 patches/section). Of these, 5060 images have pixel-level annotations. For each slide,
+primary and intermediate grades and Gleason grading scores are provided, enabling
+section classification into six categories. We excluded 283 poor-quality slides which
+could not be extracted with the foreground region intact.
+
+
+
+
+                                                               f
+                                                   oo
+Experimental setup
+This study employed a high-performance GeForce RTX 4080 GPU (Nvidia, Santa Clara,
+                                                 Pr
+CA, USA) with 64GB of memory, and an independent virtual programming environment
+was set up using Anaconda on the Ubuntu 22.04 operating system (Canonical, London,
+                                       ed
+
+UK) to ensure the stability and reproducibility of code development. Deep learning
+                                   ct
+
+
+techniques based on PyTorch 1.13.1 and Python 3.10 (Python Software Foundation,
+Wilmington, DE, USA) were used throughout the development process. Dataset
+                            re
+
+
+
+preprocessing followed the CLAM (10) method, and the ResNet50 (38) model, pre-
+                or
+
+
+
+
+trained on the ImageNet dataset, was selected as the image feature extractor. An attention
+              nc
+
+
+
+
+module (12) was then applied for selecting discriminative features, with the goal of
+pruning low-attention features. This approach was based on two key considerations: first,
+         U
+
+
+
+
+the widespread use of this model in high-resolution pathological image classification
+research; and second, the potential future deployment of the algorithm on terminal
+medical devices with limited computational resources. Consequently, the feature
+selection mechanism was designed to reduce excessive computational demands by
+removing less relevant features.
+     During the experiments, we used the Adam optimizer (45) with a fixed learning rate
+of 0.0001 and a weight decay of 0.0004, training the model for 100 epochs. To prevent
+overfitting and improve generalization, we applied an early stopping strategy.
+Additionally, a weighted sampling strategy was employed during dataset training. The
+classification performance of the FRCM-MIL model was evaluated on the PUMCH and
+
+                                            16
+PANDA datasets using five-fold cross-validation. The average performance across five
+experiments was computed based on the test sets. In partitioning the datasets, we applied
+stratified sampling to ensure balanced class distribution by randomly dividing the data
+into five subsets, thereby minimizing experimental bias. In each experiment, one subset
+was used as the test set, while the remaining data were split into training (90%) and test
+(10%) sets (Figure 4). To ensure fairness, all experiments were conducted under identical
+hardware conditions.
+
+
+Comparison with state-of-the-art methods
+The performance of the FRCM-MIL model was compared with that of the classic MIL
+algorithms max pooling (18), mean pooling (19), ABMIL (12), single-branch CLAM
+(CLAM_SB) (10), multibranch CLAM (CLAM_MB) (10), DSMIL (14), and TransMIL
+
+
+
+
+                                                               f
+                                                    oo
+(15). All experiments were conducted under consistent settings using the provided official
+codes. Accuracy and average area under the receiver operating characteristic (ROC) curve
+                                                  Pr
+(AUC) values were used to assess and compare the algorithms’ classification performance.
+AUC values were computed with the variation of the probability threshold, and accuracy
+                                       ed
+
+was determined using the optimal threshold recommended by the ROC. Results are
+                                  ct
+
+
+reported as the mean ± standard deviation (46).
+     The traditional pooling methods (i.e., max pooling and mean pooling) yielded good
+                            re
+
+
+
+AUC and accuracy values for Gleason grading for both datasets. However, the reliability
+                or
+
+
+
+
+of these models was insufficient because they could establish connections between
+              nc
+
+
+
+
+instances and used only internal information to generate aggregation weights. The current
+state-of-the-art methods (i.e., ABMIL, CLAM, and DSMIL) yielded average AUCs in the
+         U
+
+
+
+
+range of 78.23–87.83% and ACC values in the range of 72.89–80.32% for the PUMCH
+dataset, along with corresponding ranges of 71.45–86.07% and 38.90–62.29%,
+respectively, for the PANDA dataset (Table 2), indicating that they are not ideal for
+multilabel classification. The main reason for this is that Gleason grading is a
+multilabeling task, in which each instance has different categories and the correlation
+between instances should be considered during classification. The FRCM-MIL model
+outperformed the existing benchmark models, improving the AUC by 5.98% and 3.47%
+and the accuracy by 1.43% and 4.95% compared with the second-best results for the
+PUMCH and PANDA datasets, respectively.
+     Figure 5 shows the ROC curves for Gleason grading using the FRCM-MIL model.
+
+                                            17
+For the PUMCH dataset, the model showed outstanding performance in distinguishing
+benign (AUC=0.96) and GG5 (AUC=0.99) cases (Figure 5A). These results indicate that
+the FRCM-MIL method has the advantage of determining benignity from WSIs, which
+can help pathologists quickly focus on the further analysis of malignant slides, reducing
+their workload. Additionally, the FRCM-MIL model exhibited high accuracy in the
+prediction of GG5 cases, usually associated with poorer prognoses than lower-grade cases.
+The accurate identification of GG5 cases is crucial for the formulation of appropriate
+treatment plans in clinical practice, and the FRCM-MIL model helps pathologists to more
+reliably identify and handle these high-risk cases, thereby improving treatment and
+management. Gleason grading relies on the detailed evaluation of the morphological
+associations of prostate cancer glands and cells, which may lead to subjective variation
+among pathologists, particularly in the distinction of the highly similar GG2 and GG3.
+
+
+
+
+                                                                f
+                                                     oo
+The FRCM-MIL model also demonstrated excellent capability in distinguishing these
+grades, with AUC values of 0.90 for GG2 and 0.93 for GG3, providing strong support for
+                                                   Pr
+precise cancer treatment. For the PANDA dataset, the model performed similarly well in
+recognizing benign and GG5 cases, with AUC values of 0.97 and 0.94, respectively
+                                       ed
+
+(Figure 5B). Although the AUC values for GG2 and GG3 were slightly lower (0.87 and
+                                  ct
+
+
+0.85, respectively), they still indicate that the model output provides valuable reference
+information for clinical diagnosis, helping to optimize diagnostic processes and improve
+                             re
+
+
+
+the accuracy and efficiency of cancer treatment.
+                 or
+
+
+
+
+The performance of the different models in Gleason grading for the PUMCH and PANDA
+               nc
+
+
+
+
+datasets is summarized in
+and Table 4, respectively. Combined with the data provided in Table 1, these results show
+          U
+
+
+
+
+that model performance was stable and balanced across Gleason grades for the PANDA
+dataset, which comprises a large number of slices with a relatively balanced data
+distribution. The FRCM-MIL method showed the best performance in terms of AUCs
+across all six categories. It also showed robust performance across grades for the PANDA
+dataset, which is characterized by a highly imbalanced grade distribution that presents
+significant challenges for model training. In addition, both datasets contain few instances
+of certain grades. Overall, these results support the FRCM-MIL model’s stability and
+generalization capability.
+
+
+For a more intuitive comparison, we plotted a radar chart (refer to Figure 6). The chart
+
+                                            18
+illustrates the performance of the FRCM-MIL method across various grades in the
+PUMCH and PANDA datasets. It is evident that the FRCM-MIL model exhibits good
+performance across all grades, demonstrating the stability and generalization capability
+of the model.
+
+
+Ablation study
+An ablation study was performed to validate the effectiveness of the proposed modules.
+To ensure the fairness of the experiments, five-fold cross-validation was performed on
+both datasets. The results of the ablation study for the SFRM-WT, CAM, and CQAM on
+the PUMCH and PANDA datasets are presented in Table 5.
+
+
+    The baseline model (model 0) included only the MIL module and a fully connected
+
+
+
+
+                                                              f
+                                                  oo
+classification layer. The introduction of the SFRM-WT module (Model 1) results in
+substantial performance improvements across both datasets. On the PUMCH dataset, the
+                                                Pr
+AUC improved by 3.11% and the accuracy by 0.37%. Similarly, on the PANDA dataset,
+the AUC improved by 1.11% and the accuracy by 3.28%. These increases underscore the
+                                      ed
+
+contribution of the SFRM-WT module in enhancing feature representation through
+                                 ct
+
+
+feature reconstruction. The incorporation of the CAM module (Model 2) further enhanced
+performance compared to the baseline model (Model 0). For the PUMCH dataset, the
+                           re
+
+
+
+AUC improved by 4.72% and the accuracy by 0.22%. For the PANDA dataset, the AUC
+                  or
+
+
+
+
+improved by 1.88% and the accuracy by 5.41%. When both the SFRM-WT and CAM
+                nc
+
+
+
+
+modules were combined (Model 3), the performance improvements were the most
+substantial, surpassing those achieved by Model 1. On the PUMCH dataset, the AUC
+         U
+
+
+
+
+improved by 7.23% and the accuracy by 4.57% as compared to Model 1. On the PANDA
+dataset, the AUC improved by 3.02% and the accuracy by 4.17%, demonstrating that the
+addition of the CAM module further enhances performance beyond the improvements
+achieved by the SFRM-WT module alone. Finally, incorporating the CQAM module
+(Model 4) further optimized the model compared to Model 3. On the PUMCH dataset,
+the AUC improved by an additional 0.51%, while the accuracy improved modestly by
+0.05%. On the PANDA dataset, the AUC improved by 0.97% and the accuracy by 2.14%.
+These results suggest that the CQAM module enhances the model’s performance,
+contributing to greater stability and predictive accuracy. Overall, the combined
+application of the SFRM-WT, CAM, and CAQM yielded the best performance,
+
+                                           19
+enhancing the model’s feature extraction and classification capabilities.
+
+Analysis of visualized results
+Confusion matrices were used to visually illustrate and analyze the Gleason grading
+performance of FRCM-MIL on the PUMCH and PANDA test sets. Normalized confusion
+matrices for the various models applied to the PUMCH and PANDA datasets are shown
+in
+
+
+
+
+                                                               f
+                                                   oo
+                                                 Pr
+                                       ed
+                                  ct
+                            re
+                or
+              nc
+         U
+
+
+
+
+Figure 7 and Figure 8, respectively. The results indicate that the proposed FRCM-MIL
+model possesses a high degree of consistency with pathologists’ annotations on both
+datasets, with the majority of misclassifications concentrated along the diagonal of the
+confusion matrix. Notably, significant misclassification occurred between GG2 (GS
+[3+4]) and GG3 (GS [4+3]). This arose due to the similarity between pathological features
+and subtle differences in tumor morphology between GG2 and GG3, which complicated
+the model’s ability to distinguish between these two Gleason grades. Consequently,
+
+                                            20
+misclassifications were more frequent for the differentiation between Gleason grades with
+similar morphological features, further highlighting the challenges the model faces in
+recognizing lower Gleason grades. Furthermore, all models exhibited high accuracy in
+distinguishing between benign and GG5 cases, with the FRCM-MIL model achieving
+superior performance across both datasets. The accurate differentiation between benign
+and malignant lesions in pathological slides is crucial for clinical diagnosis. With the
+assistance of this model, pathologists can more efficiently screen benign pathology slides
+(which are typically more numerous) and focus on analyzing malignant slides, thereby
+reducing the workload of manual diagnosis and enhancing diagnostic efficiency. From
+the analysis of the PUMCH and PANDA datasets, the PUMCH dataset exhibits some
+degree of imbalance, particularly due to the lower number of GG4 pathological slides,
+which presents a significant challenge for the model’s predictions. Nevertheless, the
+
+
+
+
+                                                                f
+                                                    oo
+FRCM-MIL model outperformed other models on the PUMCH dataset, maintaining high
+accuracy despite the data imbalance. This is particularly valuable for identifying low-
+                                                  Pr
+frequency pathological types commonly encountered in clinical practice. In contrast, the
+PANDA dataset, with its larger sample size and more even distribution, enables the model
+                                        ed
+
+to perform more stably during training, resulting in a more balanced differentiation
+                                  ct
+
+
+between all Gleason grades. As shown in Figure 7, the model achieved superior diagnostic
+performance on this dataset as well.
+                            re
+
+
+
+     Overall, the FRCM-MIL model demonstrated strong robustness in handling various
+                  or
+
+
+
+
+Gleason grades, particularly in accurately identifying the boundaries between lower and
+                nc
+
+
+
+
+higher-grade lesions. Therefore, this model can serve as an effective tool for pathologists,
+alleviates the workload in handling large or imbalanced datasets, and offers reliable
+          U
+
+
+
+
+secondary reference opinions for clinical diagnosis, with significant potential for clinical
+applications.
+     In clinical practice, a deep learning model with classification capability needs to
+provide a coherent rationale for its final predictions, in addition to achieving robust
+predictive performance. WSIs were selected randomly from the two test datasets for
+visualization and analysis. The WSIs and attention maps highlighting regions of high
+attention extracted by the FRCM-MIL model are provided in Figure 9. Without the use
+of pixel-level or patch-level labels to aid network training, the tumor boundaries
+delineated by the trained deep neural network model were largely aligned with the
+pathologist-annotated cancerous regions, and the hotspots predicted by the FRCM-MIL
+
+                                             21
+were located predominantly within annotated regions of interest on the WSIs. These
+results demonstrate that the FRCM-MIL model exhibits significant interpretability and
+visualization capabilities in addressing cancer subtyping challenges, supporting its
+potential for clinical and research applications. The predictive outputs aid pathologists’ in
+rapidly and accurately identifying the locations and contours of cancerous lesions,
+thereby substantially reducing their workload and enhancing diagnostic efficiency, which
+holds considerable implications for cancer prognosis determination.
+
+
+Discussion
+The key finding of this study is that the FRCM-MIL model performs exceptionally well
+in prostate cancer Gleason grading, particularly in recognizing tumor heterogeneity,
+modeling interinstance correlations, and integrating contextual information. The
+
+
+
+
+                                                                 f
+                                                    oo
+innovation of FRCM-MIL lies in its dual-stream architecture, which effectively integrates
+spatial and frequency domain features, enhancing sensitivity to detailed tumor imagery.
+                                                  Pr
+Specifically, the SFRM-WT incorporates frequency domain information, enabling the
+model to capture both high-frequency details (e.g., edge textures) and low-frequency
+                                        ed
+
+information (e.g., tissue structure), thereby improving its ability to identify complex
+                                   ct
+
+
+pathological features. The CAM facilitates the interaction between spatial and frequency
+features, further strengthening the model’s capacity to capture latent features, thereby
+                             re
+
+
+
+addressing tumor heterogeneity and complex structures more effectively. Additionally,
+                 or
+
+
+
+
+the CQAM based on the KNN algorithm, strengthens the correlation between spatial
+               nc
+
+
+
+
+instance features, improving both the stability and accuracy of feature fusion. In summary,
+FRCM-MIL offers significant advantages in Gleason grading tasks, particularly in
+          U
+
+
+
+
+recognizing tumor heterogeneity and integrating complex features. This model not only
+surpasses traditional methods in capturing subtle pathological features but also provides
+more precise handling of tumor complexity and heterogeneity.
+     In terms of experimental validation, the FRCM-MIL model was rigorously evaluated
+on prostate cancer datasets from PUMCH and the publicly available PANDA dataset,
+surpassing current state-of-the-art MIL algorithms in key evaluation metrics such as AUC
+and ACC. This attests to the model’s efficiency and accuracy in prostate cancer Gleason
+grading tasks. However, despite the promising results of FRCM-MIL in this study, several
+limitations remain that could adversely impact its broader clinical application. First, the
+study primarily used the PUMCH and PANDA datasets, which, although highly
+
+                                             22
+representative, require additional validation across diverse clinical environments to assess
+the model’s generalizability. The histological images used in this study follow similar
+staining protocols; however, variations in staining methods across laboratories or regions
+may affect the model’s performance. Moreover, factors such as patient age, ethnicity, and
+other clinical variables could influence tumor pathological images, suggesting that future
+research should incorporate a greater diversity in population characteristics to ensure the
+model’s applicability and robustness across different patient groups.
+     Furthermore, the evaluation of model performance can be assessed using both the
+gold standard and direct comparisons with experienced pathologists. In this study, we
+used the gold standard to assess the diagnostic performance of the FRCM-MIL model.
+The gold standard refers to diagnoses generated through the hospital’s established
+diagnostic process, which are ultimately confirmed by experienced pathologists. However,
+
+
+
+
+                                                                 f
+                                                    oo
+a direct comparison between the FRCM-MIL model’s grading and that of experienced
+pathologists is critical to contextualizing the model’s performance within clinical
+                                                  Pr
+standards. Consequently, future research should directly compare FRCM-MIL’s grading
+results with pathologists’ diagnoses to validate its performance in real-world clinical
+                                        ed
+
+settings. Such comparisons will not only clarify the model’s advantages but also identify
+                                   ct
+
+
+potential weaknesses in the handling of complex cases or rare tumor types, providing
+valuable insights for future optimization and clinical application.
+                             re
+
+
+
+     As genomics plays an increasingly central role in the management of prostate cancer,
+                 or
+
+
+
+
+future research could examine the integration of the FRCM-MIL model with modern
+               nc
+
+
+
+
+genomic tests (such as Oncotype DX, Prolaris, and Decipher) to enhance diagnostic
+accuracy and facilitate personalized treatment strategies. Research (PMID: 38525718)
+          U
+
+
+
+
+(47) suggests that genomic testing not only optimizes treatment decisions but also
+provides in-depth analysis of tumor molecular characteristics, enabling clinicians to more
+accurately predict disease behavior, such as the likelihood of recurrence, metastasis, or
+resistance to therapies. Genomic tests can identify high-risk cases, particularly in patients
+with early-stage cancer or well-differentiated tumors, and help guide more precise
+treatment plans, thereby improving long-term survival rates. Integrating genomic testing
+into treatment decisions can optimize therapeutic strategies while deepening our
+understanding of tumor biology, thus enhancing the accuracy of prognostic assessments.
+This approach aligns with the growing trend of incorporating genomics into the clinical
+diagnosis of prostate cancer. Therefore, integrating the FRCM-MIL model with genomic
+
+                                             23
+testing holds substantial clinical potential and could contribute significantly to the broader
+application of precision medicine in prostate cancer treatment, further advancing
+diagnostic accuracy and treatment personalization.
+     Moreover, prostate-specific antigen (PSA) levels, a key biomarker in prostate cancer
+screening, are influenced by various clinical factors. One study (PMID: 33552540) (48)
+reported that smoking is the only factor significantly associated with PSA level, while
+obesity, alcohol consumption, and chronic obstructive pulmonary disease (COPD) show
+weaker correlations. These findings highlight the limitations of traditional diagnostic
+tools and underscore a need to integrate genomic testing with prostate cancer screening
+and diagnosis. In our future research, we aim to combine pathological imaging research
+with genomic testing, which we believe could significantly enhance diagnostic precision
+by offering a more comprehensive understanding of the tumor’s molecular and
+
+
+
+
+                                                                  f
+                                                     oo
+morphological characteristics. This integrated approach holds great promise for
+advancing personalized treatment strategies and improving patient outcomes in prostate
+cancer management.
+                                                   Pr
+     Future research should focus on the following key areas to advance the clinical
+                                         ed
+
+application of the FRCM-MIL model in prostate cancer diagnosis: (i) cross-dataset
+                                   ct
+
+
+validation—expanding the diversity of datasets to ensure the model’s generalizability
+across different staining protocols and patient populations; (ii) comparison with clinical
+                             re
+
+
+
+standards—directly comparing FRCM-MIL with pathologists’ diagnostic results to assess
+                 or
+
+
+
+
+its performance in real-world clinical settings, which will help confirm the model’s
+               nc
+
+
+
+
+clinical value and highlight its limitations and areas for improvement in complex cases;
+(iii) genomic integration— investigating how FRCM-MIL can be integrated with modern
+          U
+
+
+
+
+genomic tests (such as Oncotype DX, Prolaris, and Decipher) to enhance diagnostic
+precision and inform personalized treatment plans; and (iv) clinical integration and
+computational needs—examining how to incorporate FRCM-MIL into existing digital
+pathology workflows and addressing computational resource and efficiency challenges to
+ensure the model operates seamlessly in clinical practice and integrates effectively with
+current diagnostic tools.
+
+
+Conclusions
+The FRCM-MIL model demonstrated considerable promise in automating Gleason
+grading and predicting prognosis (in prostate cancer, particularly in the areas of tumor
+
+                                              24
+heterogeneity recognition, feature fusion, and the capture of complex pathological
+features). However, to facilitate its broader clinical adoption, future research should focus
+on further validating the model’s generalizability across a diversity of datasets, comparing
+its performance against current clinical standards and exploring its integration with
+genomic testing. If these key areas are addressed, FRCM-MIL has the potential to become
+an invaluable tool in the diagnosis and personalized treatment of prostate cancer, thereby
+advancing the field of precision medicine.
+
+
+
+
+Acknowledgments
+None.
+
+
+
+
+                                                                 f
+                                                      oo
+Footnote
+
+                                                    Pr
+Reporting Checklist: The authors have completed the TRIPOD reporting checklist.
+Available at https://qims.amegroups.com/article/view/10.21037/qims-24-1985/rc
+                                        ed
+
+Funding: This study was supported by the Third Batch of Social Public Welfare and Basic
+                                   ct
+
+
+Research Projects in Zhongshan City in 2021 (Key Medical and Health Projects; No.
+                             re
+
+
+
+2021B3012); the National High Level Hospital Clinical Research Funding (No. 2022-
+PUMCH-B-009); the 2022 Guangdong Province Joint Training Graduate Demonstration
+                 or
+
+
+
+
+Base Project (No. YJS-SFJD-22-01); the 2023 Guangdong Provincial Medical Research
+               nc
+
+
+
+
+Fund Project (No. B2023100); the Guangdong Provincial Key Laboratory of Intelligent
+Information Processing & Shenzhen Key Laboratory of Media Security, Shenzhen
+           U
+
+
+
+
+University Shenzhen 518060, (grant 2023B1212060076); and the 2024 Guangdong
+Provincial Key Scientific Research Platform Project (Guangdong Education and Science
+Letter [2024] No. 11: 2024ZDZX1008).
+
+
+Conflicts of Interest: All authors have completed the ICMJE uniform disclosure form
+(available at https://qims.amegroups.com/article/view/10.21037/qims-24-1985/coif). The
+authors have no conflicts of interest to declare.
+
+
+Ethical Statement: The authors are accountable for all aspects of the work in ensuring that
+questions related to the accuracy or integrity of any part of the work are appropriately
+                                             25
+investigated and resolved. The study was conducted in accordance with the Declaration
+of Helsinki (as revised in 2013). The Ethics Committee of Peking Union Medical College
+Hospital (PUMCH) (No. K23C3165) approved this study and waived the requirement for
+patient informed consent due to the retrospective nature of the study.
+
+
+
+
+References
+1.   Siegel RL, Giaquinto AN, Jemal A. Cancer statistics, 2024. CA Cancer J Clin
+     2024;74(1):12-49.
+2.   Epstein JI, Egevad L, Amin MB, et al. The 2014 International Society of Urological
+     Pathology (ISUP) consensus conference on Gleason grading of prostatic carcinoma:
+
+
+
+
+                                                               f
+                                                   oo
+     Definition of grading patterns and proposal for a new grading system. Am J Surg
+     Pathol 2016;40:244-252.
+3.
+                                                 Pr
+     Humphrey PA. Gleason grading and prognostic factors in carcinoma of the prostate.
+     Mod Pathol 2004;17(3):292-306.
+                                       ed
+
+4.   Chen N, Zhou Q. The evolving Gleason grading system. Chin J Cancer Res
+                                  ct
+
+
+     2016;28(1):58.
+5.   Bulten W, Balkenhol M, Belinga J-JA, et al. Artificial intelligence assistance
+                            re
+
+
+
+     significantly improves Gleason grading of prostate biopsies by pathologists. Mod
+                or
+
+
+
+
+     Pathol 2021;34:660-671.
+              nc
+
+
+
+
+6.   Bulten W, Kartasalo K, Chen P-HC, et al. Artificial intelligence for diagnosis and
+     Gleason grading of prostate cancer: The PANDA challenge. Nat Med 2022;28:154-
+            U
+
+
+
+
+     163.
+7.   Cornish TC, Swapp RE, Kaplan KJ. Whole-slide imaging: Routine pathologic
+     diagnosis. Adv Anat Pathol 2012;19(3):152-159.
+8.   Yang L, Mehta D, Liu S, et al. TPMIL: Trainable prototype enhanced multiple
+     instance learning for whole slide image classification. ArXiv Preprint
+     2023;arXiv:2305.00696.
+9.   Zhang J, Kapse S, Ma K, et al. Prompt-MIL: Boosting multi-instance learning
+     schemes via task-specific prompt tuning. Proceedings of the International
+     Conference on Medical Image Computing and Computer-Assisted Intervention
+     2023;624-634.
+
+                                            26
+10. Lu MY, Williamson DFK, Chen TY, et al. Data-efficient and weakly supervised
+    computational pathology on whole-slide images. Nat Biomed Eng 2021;5(6):555-
+    570.
+11. Hou L, Samaras DM, Kurc TM, et al. Patch-based convolutional neural network for
+    whole slide tissue image classification. Proceedings of the IEEE Conference on
+    Computer Vision and Pattern Recognition 2016;2424-2433.
+12. Ilse M, Tomczak J, Welling M. Attention-based deep multiple instance learning. Int
+    Conf Mach Learn. 2018;2127-2136.
+13. Chikontwe P, Nam SJ, Go H, et al. Feature re-calibration based multiple instance
+    learning for whole slide image classification. In: Medical Image Computing and
+    Computer-Assisted Intervention. Cham: Springer Nature Switzerland 2022;420-430.
+14. Li B, Li Y, Eliceiri KW. Dual-stream multiple instance learning network for whole
+
+
+
+
+                                                             f
+                                                 oo
+    slide image classification with self-supervised contrastive learning. Proc IEEE/CVF
+    Conf Comput Vis Pattern Recognit 2021;14318-14328.
+                                               Pr
+15. Shao Z, Bian H, Chen Y, et al. TransMIL: Transformer-based correlated multiple
+    instance learning for whole slide image classification. Adv Neural Inf Process Syst
+                                      ed
+
+    2021;34:2136-2147.
+                                   ct
+
+
+16. Li H, Yang F, Zhao Y, et al. DT-MIL: Deformable transformer for multi-instance
+    learning on histopathological image. In: Medical Image Computing and Computer-
+                           re
+
+
+
+    Assisted Intervention–MICCAI 2021: 24th International Conference, Strasbourg,
+                or
+
+
+
+
+    France, September 27–October 1, 2021, Proceedings, Part VIII. Springer
+              nc
+
+
+
+
+    International Publishing 2021;206-216.
+17. Wang X, Yan Y, Tang P, et al. Revisiting multiple instance neural networks. Pattern
+           U
+
+
+
+
+    Recognit 2018;74:15-24.
+18. Pinheiro PO, Collobert R. From image-level to pixel-level labeling with
+    convolutional networks. Proc IEEE Conf Comput Vis Pattern Recognit 2015;1713-
+    1721.
+19. Feng J, Zhou ZH. Deep MIML network for multi-instance learning. Proc AAAI Conf
+    Artif Intell 2017;31(1):1-7.
+20. Wang Z, Bi Y, Pan T, et al. Multiplex-detection based multiple instance learning
+    network for whole slide image classification. arXiv Preprint 2022;arXiv:2208.03526.
+21. Williams T, Li R. Wavelet pooling for convolutional neural networks. In:
+    Proceedings of the International Conference on Learning Representations 2018.
+
+                                          27
+22. Ma CH, Li Y, Wang Y. Image analysis based on the Haar wavelet transform. Appl
+    Mech Mater 2013;391:564-567.
+23. Belov AM. Comparison of the efficiencies of image compression algorithms based
+    on separable and nonseparable two-dimensional Haar wavelet bases. Pattern
+    Recognit Image Anal 2008;18:602-605.
+24. Luisier F, Vonesch C, Blu T, et al. Fast Haar-wavelet denoising of multidimensional
+    fluorescence microscopy data. In: 2009 IEEE International Symposium on
+    Biomedical Imaging: From Nano to Macro. IEEE 2009;310-313.
+25. Yang HH, Fu Y. Wavelet U-Net and the chromatic adaptation transform for single
+    image dehazing. IEEE International Conference on Image Processing (ICIP)
+    2019;66:2736-2740.
+26. Yao T, Pan Y, Li Y, et al. Wave-ViT: Unifying wavelet and transformers for visual
+
+
+
+
+                                                              f
+                                                  oo
+    representation learning. European Conference on Computer Vision. Cham: Springer
+    Nature Switzerland 2022;328-345.
+                                                Pr
+27. Chen CFR, Fan Q, Panda R. CrossViT: Cross-attention multi-scale vision
+    transformer for image classification. Proceedings of the IEEE/CVF international
+                                      ed
+
+    conference on computer vision 2021;68:357-366.
+                                 ct
+
+
+28. Zhang S, Li X, Zong M, et al. Efficient kNN classification with different numbers of
+    nearest neighbors. IEEE Trans Neural Netw Learn Syst 2017;29(5):1774-1785.
+                           re
+
+
+
+29. Sharma Y, Shrivastava A, Ehsan L, et al. Cluster-to-conquer: A framework for end-
+                or
+
+
+
+
+    to-end multi-instance learning for whole slide image classification. In: Medical
+              nc
+
+
+
+
+    Imaging with Deep Learning. PMLR 2021;682-698.
+30. Wang X, Chen H, Gan C, Lin H, Dou Q, Tsougenis E, Huang Q, Cai M, Heng P-A.
+         U
+
+
+
+
+    Weakly supervised deep learning for whole slide lung cancer image analysis. Int J
+    Comput Assist Radiol Surg 2019;50:3950-3962.
+31. Pitas I. Digital image processing algorithms and applications. John Wiley & Sons Inc
+    2000;133-138.
+32. Guo T, Seyed Mousavi H, Huu Vu T, et al. Deep wavelet prediction for image super-
+    resolution. In: Proceedings of the IEEE Conference on Computer Vision and Pattern
+    Recognition Workshops 2017;104-113.
+33. Bae W, Yoo J, Chul Ye J. Beyond deep residual learning for image restoration:
+    Persistent homology-guided manifold simplification. In: Proceedings of the IEEE
+    Conference on Computer Vision and Pattern Recognition Workshops 2017;145-153.
+
+                                           28
+34. Zou W, Jiang M, Zhang Y, et al. SDWNet: A straight dilated network with wavelet
+    transformation for image deblurring. In: Proceedings of the IEEE/CVF International
+    Conference on Computer Vision 2021;1895-1904.
+35. Fu M, Liu H, Yu Y, et al. DW-GAN: A discrete wavelet transform GAN for
+    nonhomogeneous dehazing. In: Proceedings of the IEEE/CVF Conference on
+    Computer Vision and Pattern Recognition 2021;203-212.
+36. Campanella G, Hanna MG, Geneslaw L, et al. Clinical-grade computational
+    pathology using weakly supervised deep learning on whole slide images. Nat Med
+    2019;25(8):1301-1309.
+37. Xu G, Song Z, Sun Z, et al. CAMEL: A weakly supervised learning framework for
+    histopathology image segmentation. In: Proceedings of the IEEE/CVF International
+    Conference on Computer Vision 2019;10682-10691.
+
+
+
+
+                                                              f
+                                                  oo
+38. He K, Zhang X, Ren S, et al. Deep residual learning for image recognition. In:
+    Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition
+    2016;770-778.
+                                                Pr
+39. Russakovsky O, Deng J, Su H, et al. ImageNet large scale visual recognition
+                                       ed
+
+    challenge. Int J Comput Vis 2015;115:211-252.
+                                 ct
+
+
+40. Behzadi MM, Madani M, Wang H, et al. Weakly-supervised deep learning model for
+    prostate cancer diagnosis and Gleason grading of histopathology images. Biol
+                            re
+
+
+
+    Psychiatr 2024;95: 106351.
+                or
+
+
+
+
+41. Rao Y, Zhao W, Zhu Z, et al. Global filter networks for image classification. Adv
+              nc
+
+
+
+
+    Neural Inf Process Syst 2021;34: 980-993.
+42. Reisenbüchler D, Wagner SJ, Boxberg M, et al. Local attention graph-based
+         U
+
+
+
+
+    transformer for multi-target genetic alteration prediction. In: International
+    Conference on Medical Image Computing and Computer-Assisted Intervention.
+    Cham: Springer Nature Switzerland; 2022:377-386.
+43. Xiong R, Yang Y, He D, et al. On layer normalization in the transformer architecture.
+    In: International Conference on Machine Learning. PMLR 2020;10524-10533.
+44. Wang X, Zhang X, Zhu Y, et al. Panda: A gigapixel-level human-centric video dataset.
+    In: Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern
+    Recognition 2020;3268-3278.
+45. Kingma DP. Adam: A method for stochastic optimization. arXiv preprint
+    2014;arxiv:1412.6980.
+
+                                           29
+46. Gamarnik D, Zadik I. Sparse high-dimensional linear regression: Estimating squared
+    error and a phase transition. Ann Stat 2022;50: 880-903.
+47. Bologna E, Ditonno FC, Licari LC, et al. Tissue-based genomic testing in prostate
+    cancer: 10-year analysis of national trends on the use of Prolaris, Decipher, ProMark,
+    and Oncotype DX. Clinics and Practice 2024;14(2):508-520.
+48. Tarantino G, Crocetto F, Vito CD, et al. Clinical factors affecting prostate-specific
+    antigen levels in prostate cancer patients undergoing radical prostatectomy: A
+    retrospective study. Future Science OA 2021;7(3):FSO643.
+
+
+
+
+                                                               f
+                                                  oo
+                                                Pr
+                                       ed
+                                 ct
+                           re
+                or
+              nc
+         U
+
+
+
+
+                                           30
+                                                              f
+                                                  oo
+                                                Pr
+                                      ed
+                                 ct
+                           re
+
+
+
+Figure 1 Examples of different types of prostate cancer whole-slide images (hematoxylin
+                or
+
+
+
+
+and eosin staining, magnification ×20) and segmented patches of fixed size (1024 × 1024)
+              nc
+
+
+
+
+from the (A) PUMCH and (B) PANDA cases. PUMCH, Peking Union Medical College
+Hospital; PANDA, Prostate Cancer Grade Assessment Challenge.
+         U
+
+
+
+
+                                           31
+                                                               f
+                                                   oo
+                                                 Pr
+                                       ed
+                                  ct
+                            re
+                or
+
+
+
+
+Figure 2 Overview of the proposed FRCM-MIL method. This figure illustrates the
+              nc
+
+
+
+
+processing of patient pathological slides via the PUMCH dataset, which is primarily
+         U
+
+
+
+
+divided into two stages (feature extraction and selection), followed by model training and
+Gleason grading prediction. PUMCH, Peking Union Medical College Hospital; SFRM-
+WT, spatial feature reconstruction module based on wavelet transform; DWT, discrete
+wavelet transform; IDWT, inverse discrete wavelet transform; layer norm, layer
+normalization; MLP, multilayer perceptron; CAM, cross-attention module; CQAM,
+confidence query aggregation module, KNN, k-nearest neighbors.
+
+
+
+
+                                            32
+                                                               f
+                                                 oo
+                                               Pr
+Figure 3 The proposed feature reconstruction module. SFRM-WT, spatial feature
+reconstruction module based on wavelet transform; FRM, spatial feature reconstruction
+                                      ed
+module; DWT, discrete wavelet transform; IDWT, inverse discrete wavelet transform;
+layer norm, layer normalization; MLP, multilayer perceptron.
+                                ct
+                           re
+                or
+              nc
+         U
+
+
+
+
+Figure 4 Training and test set partitioning of the (A) PUMCH and (B) PANDA datasets.
+PUMCH, Peking Union Medical College Hospital; PANDA, Prostate Cancer Grade
+Assessment Challenge; WSI, whole-slide image.
+
+
+
+
+                                          33
+Figure 5 ROC curves of FRCM-MIL model performance for the (A) PUMCH and (B)
+PANDA datasets. ROC, receiver operating characteristic; AUC, area under the curve.
+PUMCH, Peking Union Medical College Hospital; PANDA, Prostate Cancer Grade
+Assessment Challenge.
+
+
+
+
+                                                              f
+                                                  oo
+                                                Pr
+                                      ed
+                                 ct
+                           re
+                or
+              nc
+         U
+
+
+
+
+Figure 6 Radar charts of the grading performance of different models for the (A) PUMCH
+and (B) PANDA datasets. PUMCH, Peking Union Medical College Hospital; PANDA,
+Prostate Cancer Grade Assessment Challenge. (A) Max pooling (18). (B) Mean pooling
+(19). (C) ABMIL (12). (D) CLAM_SB (10). (E) CLAM_MB (10). (F) DSMIL (14). (G)
+TransMIL (15). (H) FRCM-MIL (proposed).
+GG, Gleason grade group; PUMCH, Peking Union Medical College Hospital; ABMIL,
+attention-based deep multiple instance learning; CLAM_SB, single-branch clustering-
+constrained attention multiple instance learning; CLAM_MB, multibranch clustering-
+constrained attention multiple instance learning; DSMIL, dual-stream multiple instance
+learning network; TransMIL, transformer-based multiple instance learning; FRCM-MIL,
+feature reconstruction and cross-mixing based multiple instance learning.
+                                           34
+                                                              f
+                                                  oo
+                                                Pr
+                                       ed
+                                 ct
+                           re
+                or
+
+
+
+
+Figure 7 Normalized confusion matrix results for different models on the test set of the
+              nc
+
+
+
+
+PUMCH dataset. The relative frequency is normalized by dividing the number of cases
+         U
+
+
+
+
+in each cell by the total number of cases in the corresponding row. (A) Max pooling (18).
+(B) Mean pooling (19). (C) ABMIL (12). (D) CLAM_SB (10). (E) CLAM_MB (10). (F)
+DSMIL (14). (G) TransMIL (15). (H) FRCM-MIL (proposed).
+GG, Gleason grade group; PUMCH, Peking Union Medical College Hospital; ABMIL,
+attention-based deep multiple instance learning; CLAM_SB, single-branch clustering-
+constrained attention multiple instance learning; CLAM_MB, multibranch clustering-
+constrained attention multiple instance learning; DSMIL, dual-stream multiple instance
+learning network; TransMIL, transformer-based multiple instance learning; FRCM-MIL,
+feature reconstruction and cross-mixing based multiple instance learning.
+
+
+
+                                           35
+                                                              f
+                                                  oo
+                                                Pr
+                                      ed
+                                 ct
+                           re
+                or
+
+
+
+
+Figure 8 Normalized confusion matrix results for different models on the test set of the
+PANDA dataset. The relative frequency is normalized by dividing the number of cases in
+              nc
+
+
+
+
+each cell by the total number of cases in the corresponding row. GG, Gleason Grade
+         U
+
+
+
+
+Group; PANDA, Prostate Cancer Grade Assessment Challenge. (A) Max pooling (18).
+(B) Mean pooling (19). (C) ABMIL (12). (D) CLAM_SB (10). (E) CLAM_MB (10). (F)
+DSMIL (14). (G) TransMIL (15). (H) FRCM-MIL (proposed).
+GG, Gleason grade group; PUMCH, Peking Union Medical College Hospital; ABMIL,
+attention-based deep multiple instance learning; CLAM_SB, single-branch clustering-
+constrained attention multiple instance learning; CLAM_MB, multibranch clustering-
+constrained attention multiple instance learning; DSMIL, dual-stream multiple instance
+learning network; TransMIL, transformer-based multiple instance learning; FRCM-MIL,
+feature reconstruction and cross-mixing based multiple instance learning.
+.
+
+
+                                           36
+                                                              f
+                                                  oo
+                                                Pr
+                                      ed
+                                 ct
+                           re
+
+
+
+Figure 9 Visualization of the high-attention patches used for prostate cancer grading on
+                or
+
+
+
+
+whole-slide images. (A, B, C, D) PUMCH dataset. (E, F, G, H) PANDA dataset. Brighter
+patches indicate higher attention scores (the green-outlined regions indicate cancerous
+              nc
+
+
+
+
+areas annotated by pathologists). PUMCH, Peking Union Medical College Hospital;
+         U
+
+
+
+
+PANDA, Prostate Cancer Grade Assessment Challenge.
+
+
+
+
+                                           37
+Table 1 Number of WSIs from the PUMCH and PANDA datasets and the Gleason grade
+distribution
+ Gleason grade            PUMCH                        PANDA
+ Benign                   2303                         2805
+ GG1                      302                          2610
+ GG2                      675                          1321
+ GG3                      173                          1215
+ GG4                      53                           1198
+ GG5                      269                          1184
+ Total                    3775                         10333
+The above data represent the number of whole-slide images for the six Gleason grade
+
+
+
+
+                                                          f
+levels in each dataset. WSI, whole-slide image; PUMCH, Peking Union Medical
+
+
+
+
+                                               oo
+College Hospital; PANDA, Prostate Cancer Grade Assessment Challenge; GG, Gleason
+grade group.
+                                             Pr
+                                    ed
+                                 ct
+                         re
+                 or
+               nc
+          U
+
+
+
+
+                                        38
+Table 2 Performance of different methods for PUMCH and PANDA data classification
+ Dataset          Method                    AUC                    ACC
+                  Max pooling (18)          88.28±0.49             79.63±0.31
+                  Mean pooling (19)         83.87±1.17             75.54±0.43
+                  ABMIL (12)                86.51±0.48             74.06±0.26
+                  CLAM_SB (10)              85.54±0.86             80.32±0.91
+ PUMCH
+                  CLAM_MB (10)              78.23±2.36             72.89±2.06
+                  DSMIL (14)                87.83±0.19             76.76±0.36
+                  TransMIL (15)             88.43±1.39             76.61±1.41
+                  FRCM-MIL (Ours)           94.41±0.32             81.75±1.33
+                  Max pooling (18)          88.22±0.06             62.08±0.98
+
+
+
+
+                                                             f
+                  Mean pooling (19)         83.05±0.05             50.96±0.30
+
+
+
+
+                                                  oo
+                  ABMIL (12)                71.45±3.76             38.90±4.27
+ PANDA            CLAM_SB (10)
+                  CLAM_MB (10)
+                                                Pr
+                                            87.95±0.09
+                                            85.77±0.20
+                                                                   62.29±0.49
+                                                                   58.02±0.84
+                                      ed
+                  DSMIL (14)                86.07±0.06             56.97±0.53
+                  TransMIL (15)             85.38±0.45             58.39±1.23
+                                ct
+
+
+                  FRCM-MIL (Ours)           91.69±0.35             67.24±1.02
+                           re
+
+
+
+The values are presented as the mean ± standard deviation based on the results of five-
+               or
+
+
+
+
+fold cross-validation, with units in percentage (%). AUC, area under the curve; ACC,
+accuracy; PUMCH, Peking Union Medical College Hospital; PANDA, Prostate Cancer
+             nc
+
+
+
+
+Grade Assessment Challenge; ABMIL, attention-based deep multiple instance learning;
+CLAM_SB, single-branch clustering-constrained attention multiple instance learning;
+           U
+
+
+
+
+CLAM_MB, multibranch clustering-constrained attention multiple instance learning;
+DSMIL, dual-stream multiple instance learning network; TransMIL, transformer-based
+multiple instance learning; FRCM-MIL (proposed), feature reconstruction and cross-
+mixing–based multiple instance learning.
+
+
+
+
+                                           39
+Table 3 AUC values of different methods for each Gleason grade on the PUMCH
+dataset
+ Method         Benign       GG1           GG2          GG3           GG4            GG5
+ Max
+                96.88±0.09 89.47±0.59 89.39±0.07 87.68±0.79 69.82±3.33               96.47±0.11
+ pooling (18)
+ Mean
+                96.03±0.61 83.50±5.28 88.74±1.41 86.03±3.02 80.56±5.21               95.73±1.56
+ pooling (19)
+ ABMIL
+                94.48±0.21 83.81±1.95 86.36±0.50 82.65±2.17 85.49±1.65               87.12±0.13
+ (12)
+ CLAM_SB
+                98.06±0.32 91.22±0.56 90.31±0.17 92.63±0.66 40.03±6.67               95.78±0.69
+ (10)
+
+
+
+
+                                                             f
+ CLAM_MB
+
+
+
+
+                                                 oo
+                95.18±0.61 81.06±1.73 83.81±1.62 79.90±1.68 38.53±15.88 85.74±1.20
+ (10)
+ DSMIL (14) 95.71±0.03 84.82±0.87 86.6±0.12             88.18±0.55 80.68±0.77        93.00±0.16
+ TransMIL
+                                               Pr
+                96.03±0.61 83.50±5.28 88.74±1.41 86.03±3.02 80.56±5.21               95.73±1.56
+ (15)
+                                      ed
+
+ FRCM-MIL
+                96.72±0.20 91.26±0.41 85.93±0.35 84.23±0.48 89.81±0.75               95.12±0.55
+                                ct
+
+
+ (proposed)
+                          re
+
+
+
+The values are presented as the mean ± standard deviation based on the results of five-
+fold cross-validation, with units in percentage (%). The above data represent the AUC
+                  or
+
+
+
+
+results for the six Gleason grades using different methods on the PUMCH dataset. AUC,
+                nc
+
+
+
+
+area under the curve; PUMCH, Peking Union Medical College Hospital; GG, Gleason
+grade group. ABMIL, attention-based deep multiple instance learning; CLAM_SB,
+          U
+
+
+
+
+single-branch clustering-constrained attention multiple instance learning; CLAM_MB,
+multibranch clustering-constrained attention multiple instance learning; DSMIL, dual-
+stream multiple instance learning network; TransMIL, Transformer-based multiple
+instance learning; FRCM-MIL (proposed), feature reconstruction and cross-mixing–
+based multiple instance learning.
+
+
+
+
+                                          40
+Table 4 AUC values of different methods for each Gleason grade on the PANDA dataset
+Method           Benign      GG1         GG2         GG3         GG4         GG5
+Max    pooling 94.04±0.0 87.81±0.        83.41±0.    81.56±0.    89.18±0.    93.45±0.
+(18)             4           20          19          33          34          26
+Mean pooling 86.89±0.1 77.97±0.          76.87±0.    79.55±0.    85.59±0.    91.44±0.
+(19)             2           20          19          14          08          08
+                 80.58±2.3 65.62±5.      61.10±6.    71.30±1.    71.84±4.    78.33±3.
+ABMIL (12)
+                 0           22          76          27          09          00
+CLAM_SB          94.97±0.2 87.22±0.      83.38±0.    80.69±0.    88.09±0.    93.36±0.
+(10)             4           34          43          38          14          26
+CLAM_MB          93.141±0. 84.89±0.      81.40±1.    79.02±0.    83.96±0.    91.04±0.
+
+
+
+
+                                                             f
+                                                 oo
+(10)             38          1           30          44          88          41
+                 92.16±0.0 83.37±0.      85.52±0.    78.50±0.    87.33±0.    92.56±0.
+DSMIL (14)
+                 8           07          13
+                                               Pr    08          03          13
+                 93.35±0.6 84.87±0.      78.83±1.    79.56±1.    85.12±1.    91.17±1.
+                                      ed
+TransMIL (15)
+                 8           40          57          59          14          22
+                                  ct
+
+
+FRCM-MIL         96.46±0.7 92.29±0.      91.10±1.    93.21±1.    96.39±4.    95.68±2.
+(proposed)       8           64          13          16          63          13
+                          re
+
+
+
+The values are presented as the mean ± standard deviation based on the results of five-
+               or
+
+
+
+
+fold cross-validation, with units in percentage (%). The above data represent the AUC
+             nc
+
+
+
+
+results for the six Gleason grades using different methods on the PANDA dataset. AUC,
+area under the curve; PUMCH, Peking Union Medical College Hospital; GG, Gleason
+         U
+
+
+
+
+grade group. ABMIL, attention-based deep multiple instance learning; CLAM_SB,
+single-branch clustering-constrained attention multiple instance learning; CLAM_MB,
+multibranch clustering-constrained attention multiple instance learning; DSMIL, dual-
+stream multiple instance learning network; TransMIL, Transformer-based multiple
+instance learning; FRCM-MIL (proposed), feature reconstruction and cross-mixing–
+based multiple instance learning.
+
+
+
+
+                                          41
+Table 5 Ablation study results for different modules on the PUMCH and PANDA datasets
+                                      CA        CQA
+ Dataset      Model    SFRM-WT                        AUC             ACC
+                                      M         M
+              0        ×              ×         ×     83.56±0.35      76.76±0.20
+              1        √              ×         ×     86.67±1.05      77.13±1.37
+ PUMCH        2        ×              √         ×     88.28±0.35      76.98±0.43
+              3        √              √         ×     93.90±2.22      81.70±1.47
+              4        √              √         √     94.41±0.32      81.75±1.33
+              0        ×              ×         ×     86.59±0.20      57.65±1.36
+              1        √              ×         ×     87.70±0.26      60.93±0.94
+ PANDA        2        ×              √         ×     88.47±0.20      63.06±1.36
+
+
+
+
+                                                             f
+              3        √              √         ×     90.72±0.18      65.10±1.28
+
+
+
+
+                                                  oo
+              4        √              √         √     91.69±0.35      67.24±1.02
+The values are presented as the mean ± standard deviation based on the results of five-
+                                                Pr
+fold cross-validation, with units in percentage (%). AUC, area under the curve; ACC,
+accuracy; PUMCH, Peking Union Medical College Hospital; PANDA, Prostate Cancer
+                                      ed
+
+Grade Assessment Challenge; SFRM-WT, spatial feature reconstruction module based on
+                                 ct
+
+
+wavelet transform; CAM, cross-attention module; CQAM, confidence query aggregation
+                           re
+
+
+
+module.
+                or
+              nc
+           U
+
+
+
+
+                                           42
+Supplementary files
+
+ Algorithm 1. The FRCM-MIL training algorithm
+ Input:
+      - X : Bag of instance from WSIs, X = {x1 , x2 ,..., xm }
+ Output:
+      - Ŷ : Bag-level predicted label
+ 1. Preprocess 20× WSIs into 1024 × 1024 image patches;
+ 2. Extract feature vectors from image patches using a pretrained feature extractor:
+      F = { f1 , f 2 ,..., f m }  X , where fi         1 d
+                                                                  ,F    m d
+
+
+
+
+ 3. Select discriminative features:
+
+
+
+
+                                                                                f
+                                                                           oo
+      F ' = { f1 , f 2 ,..., f n }  F , where F '       n d
+
+
+
+ 4. Apply the SFRM-WT to the reconstructed features Fr :
+      Fr = SFRM − WT ( F ') , where Fr                1 n  d
+                                                                         Pr
+ 5. Use the CQAM module to aggregate confidence features Fq :
+                                                       ed
+
+                                             1k d
+      Fq = CQAM ( F ') where F 
+                                       q
+                                            ct
+
+
+ 6. Feed Fr and Fq into the feature cross-attention module (CAM):
+                                    re
+
+
+
+      Fˆ = CAM ( Fr , Fq ) , where Fˆ  1kd
+                   or
+
+
+
+
+ 7. Transform F̂ from to obtain the final bag-level prediction Ŷ :
+      logits = MLP(LN ( Fˆ ))
+                 nc
+
+
+
+
+      Yˆ = argmax(logits) .
+          U
+
+
+
+
+ 8. Return Ŷ
+
+
+
+
+                                                                   43
+Algorithm 2. Pseudocode of the SFRM-WT Module
+Input:
+     - X : Token features of shape (c, n, d )
+     - DM : Feature modulation matrix of shape (c, h, w, 2) , where d = h  w
+Output:
+     - X : Processed token features of shape (c, n, d )
+1.Initialize DM weight with shape (c, h, w, 2) ;
+2. Reshape X from (c, n, d ) to (n, c, h, w) :
+      X = reshape( X , (n, c, h, w))
+
+3. Apply 2D discrete wavelet transform (DWT2) on X :
+      X _ ll , X _ lh, X _ hl , X _ hh = DWT 2( X )
+
+
+
+
+                                                                 f
+4. Concatenate the DWT subbands along the channel dimension:
+
+
+
+
+                                                                 oo
+      X = cat ([ X _ ll , X _ lh, X _ hl , X _ hh], dim = 1)
+
+5. Apply feature modulation with the matrix DM :
+      X _ tilde = X  DM
+                                                               Pr
+                                                 ed
+6. Apply 2D inverse discrete wavelet transform (IDWT2) on X _ tilde :
+      X = IDWT 2( X _ tilde)
+                                          ct
+
+
+7. Reshape X back to (c, n, d ) :
+                                     re
+
+
+
+      X = reshape( X , (c, n, d ))
+                  or
+
+
+
+
+8. Return X
+                nc
+          U
+
+
+
+
+                                                        44
+

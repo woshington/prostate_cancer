@@ -1,0 +1,133 @@
+{
+  "created_from": "01-double-fault-tsne.ipynb (secao 15)",
+  "pool": [
+    "convnext-base",
+    "convnext-large",
+    "convnext-small",
+    "convnext-tiny",
+    "densenet-121",
+    "densenet-161",
+    "densenet-169",
+    "densenet-201",
+    "eff-b0",
+    "eff-b1",
+    "eff-b1-resize",
+    "eff-b2",
+    "eff-b3",
+    "eff-b4",
+    "eff-b5",
+    "eff-b6",
+    "eff-b7",
+    "resnet-101",
+    "resnet-152",
+    "resnet-18",
+    "resnet-34",
+    "resnet-50",
+    "swin-base",
+    "swin-small",
+    "swin-tiny"
+  ],
+  "ks": [
+    5,
+    6,
+    7,
+    8
+  ],
+  "n_committees": {
+    "5": 53130,
+    "6": 177100,
+    "7": 480700,
+    "8": 1081575
+  },
+  "best": {
+    "k5_media": {
+      "members": [
+        "eff-b0",
+        "eff-b1-resize",
+        "eff-b6",
+        "eff-b7",
+        "resnet-18"
+      ],
+      "k": 5,
+      "rules": [
+        "media"
+      ]
+    },
+    "k5_media_ponderada": {
+      "members": [
+        "densenet-201",
+        "eff-b0",
+        "eff-b1",
+        "eff-b7",
+        "resnet-18"
+      ],
+      "k": 5,
+      "rules": [
+        "media_ponderada"
+      ]
+    },
+    "k6_media+media_ponderada": {
+      "members": [
+        "convnext-base",
+        "eff-b0",
+        "eff-b2",
+        "eff-b6",
+        "eff-b7",
+        "resnet-101"
+      ],
+      "k": 6,
+      "rules": [
+        "media",
+        "media_ponderada"
+      ]
+    },
+    "k7_media+media_ponderada": {
+      "members": [
+        "densenet-201",
+        "eff-b0",
+        "eff-b1-resize",
+        "eff-b2",
+        "eff-b6",
+        "eff-b7",
+        "resnet-101"
+      ],
+      "k": 7,
+      "rules": [
+        "media",
+        "media_ponderada"
+      ]
+    },
+    "k8_media": {
+      "members": [
+        "densenet-201",
+        "eff-b0",
+        "eff-b1",
+        "eff-b6",
+        "eff-b7",
+        "resnet-101",
+        "resnet-18",
+        "swin-base"
+      ],
+      "k": 8,
+      "rules": [
+        "media"
+      ]
+    },
+    "k8_media_ponderada": {
+      "members": [
+        "densenet-201",
+        "eff-b0",
+        "eff-b1-resize",
+        "eff-b5",
+        "eff-b7",
+        "resnet-101",
+        "resnet-18",
+        "swin-base"
+      ],
+      "k": 8,
+      "rules": [
+        "media_ponderada"
+      ]
+    }
+  }
+}

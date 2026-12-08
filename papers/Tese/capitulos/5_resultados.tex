@@ -1,724 +1,655 @@
 \chapter{Resultados}
 \label{cap:resultados}
 
-Este capítulo apresenta os resultados experimentais obtidos com a aplicação da metodologia descrita no Capítulo~\ref{cap:materiais-metodo}. A organização do capítulo acompanha a sequência das decisões de projeto submetidas a verificação.
-
-A Seção~\ref{sec:ambiente} descreve o ambiente computacional utilizado. A Seção~\ref{sec:estudo-preliminar} reporta o estudo preliminar que fundamentou duas escolhas mantidas ao longo de toda a campanha: a proporção de remoção de amostras na filtragem por entropia e a adoção de uma formulação de perda que combina os mecanismos ordinal e focal. A Seção~\ref{sec:hpo-resultados} apresenta os resultados da busca de hiperparâmetros conduzida de forma independente para cada uma das 24 arquiteturas, organizados por família, e analisa as configurações selecionadas, em particular a frequência com que a busca manteve o termo ordinal. A Seção~\ref{sec:comparacao-familias} compara as cinco famílias entre si sob o protocolo comum. As Seções~\ref{sec:cores-resultados} e~\ref{sec:composicao-resultados} reportam, respectivamente, o estudo de espaços de cores e o estudo da composição da imagem de entrada. A Seção~\ref{sec:ensemble-resultados} avalia as estratégias de combinação por \textit{ensemble}. Por fim, a Seção~\ref{sec:comparacao-sota} posiciona o método frente aos trabalhos relacionados, a Seção~\ref{sec:discussao-clinica} consolida a discussão dos achados e a Seção~\ref{sec:estudos-caso} examina casos individuais representativos dos modos de acerto e de falha do método.
+Este capítulo apresenta os resultados obtidos com a metodologia do Capítulo~\ref{cap:materiais-metodo}, na ordem das decisões de projeto: o estudo preliminar (Seção~\ref{sec:estudo-preliminar}), a busca de hiperparâmetros das 24 arquiteturas (Seção~\ref{sec:hpo-resultados}), a comparação entre famílias (Seção~\ref{sec:comparacao-familias}), os estudos de cor e de composição da entrada (Seções~\ref{sec:cores-resultados} e~\ref{sec:composicao-resultados}), o \textit{ensemble} (Seção~\ref{sec:ensemble-resultados}), as ablações (Seção~\ref{sec:ablacao-resultados}), a comparação com a literatura (Seção~\ref{sec:comparacao-sota}), a discussão (Seção~\ref{sec:discussao-clinica}) e os estudos de caso (Seção~\ref{sec:estudos-caso}). Os resultados são lidos à luz da proposta da tese: um método de graduação ISUP em nível de lâmina que combina a filtragem de amostras de alta incerteza, a modelagem ordinal com focalização e a seleção da arquitetura com hiperparâmetros otimizados individualmente, sem anotações em nível de \textit{pixel}. Cada seção indica a questão de pesquisa (QP) a que responde, e a Seção~\ref{sec:discussao-clinica} consolida as respostas. As métricas de teste referem-se ao conjunto de teste, com IC 95\% por \textit{bootstrap} (1.000 reamostragens).
 
 \section{Ambiente Experimental}
 \label{sec:ambiente}
 
-Os experimentos foram conduzidos em uma estação de trabalho Linux equipada com um processador AMD Ryzen 5 5600X, 32 GB de memória RAM DDR4 (3200 MHz) e uma GPU NVIDIA GeForce RTX 3060 (12 GB de VRAM), dedicada à aceleração do treinamento de modelos de aprendizado profundo.
+O estudo preliminar foi executado em uma estação Linux com AMD Ryzen 5 5600X, 32 GB de RAM DDR4 e uma GPU NVIDIA GeForce RTX 3060 (12 GB de VRAM). A campanha principal, os demais estudos e as avaliações de teste foram executados em um servidor com GPU NVIDIA L4 (24 GB de VRAM). O código foi escrito em Python, com PyTorch e CUDA 12.8; OpenSlide para leitura das lâminas; Albumentations para aumento de dados e conversão de cores; \textit{torchvision} para as arquiteturas e pesos do ImageNet; Optuna para a busca de hiperparâmetros; \textit{scikit-learn} para as métricas; e Matplotlib/Seaborn para os gráficos.
 
-O desenvolvimento foi realizado em Python, utilizando o \textit{framework} PyTorch integrado ao CUDA 12.8. Para o processamento das imagens histopatológicas, empregou-se a biblioteca OpenSlide para a leitura e a extração de \textit{patches}, e a biblioteca Albumentations para as transformações de aumento de dados e de conversão de espaço de cores. As arquiteturas e os respectivos pesos pré-treinados no ImageNet foram obtidos da \textit{torchvision}. A busca de hiperparâmetros foi conduzida com o \textit{framework} Optuna. O cálculo das métricas de avaliação foi realizado com o \textit{scikit-learn}, enquanto as análises visuais foram geradas com as bibliotecas Matplotlib e Seaborn.
-
-O limite de 12 GB de memória de vídeo condiciona três decisões reportadas neste capítulo: o uso de precisão mista, a definição de tamanhos de lote candidatos específicos por arquitetura e o orçamento reduzido da busca de hiperparâmetros. Esse limite faz parte do objetivo declarado no Capítulo~\ref{cap:introducao}, que é manter o custo de treinamento compatível com uma única GPU de uso geral.
 
 \section{Estudo Preliminar: Filtragem de Ruído e Formulação da Perda}
 \label{sec:estudo-preliminar}
 
-Esta seção reporta o estudo que precedeu a campanha principal e que estabeleceu duas escolhas nela mantidas: a proporção de remoção adotada na filtragem por entropia e a pertinência de combinar o mecanismo focal a um termo ordinal. Os experimentos aqui descritos foram conduzidos com a arquitetura EfficientNet-B0 e com hiperparâmetros obtidos por busca em grade sobre três variáveis, protocolo posteriormente substituído pela busca bayesiana descrita na Seção~\ref{sec:hpo-metodo}. Por isso, os valores absolutos desta seção não são diretamente comparáveis aos das seções seguintes; o que se aproveita é a ordenação entre as configurações, que fundamenta as duas escolhas mencionadas. O estudo preliminar reportava apenas o kappa quadrático e a acurácia; o conjunto de seis métricas descrito na Seção~\ref{sec:protocolo-avaliacao} passou a ser usado na campanha principal.
+O estudo preliminar, conduzido com a EfficientNet-B0, definiu duas escolhas mantidas na campanha principal: a proporção de remoção da filtragem por entropia e a combinação dos mecanismos ordinal e focal na perda. A Tabela~\ref{tab:hiperparametros-preliminar} apresenta os hiperparâmetros avaliados na busca em grade e a configuração selecionada; essa configuração foi mantida em todos os experimentos preliminares. O \textit{baseline} com perda BCE obteve kappa de $0{,}826$ e acurácia de $0{,}592$. O kappa já supera a concordância entre patologistas relatada na literatura: $0{,}43$ a $0{,}68$ entre uropatologistas \cite{Ozkan2016Gleason} e $0{,}31$ nos graus ISUP \cite{cinar2025assessment}.
 
-
-\subsection{Configuração de Hiperparâmetros do Estudo Preliminar}
-\label{sub:grid-search}
-
-A etapa inicial consistiu em uma \textit{grid search} para escolher os hiperparâmetros do modelo \textit{baseline}. Os valores explorados e a configuração selecionada estão na Tabela~\ref{tab:hiperparametros_gridsearch}. Essa configuração foi mantida nos experimentos seguintes do estudo preliminar, para que os resultados fossem comparáveis.
-
-A taxa de aprendizado inicial de $3\times10^{-4}$, com o otimizador Adam, produziu a convergência mais estável da função de perda (BCE). No \textit{fine-tuning}, os últimos 150 parâmetros treináveis do modelo foram descongelados, opção que obteve o melhor resultado entre as avaliadas. Uma camada de \textit{dropout} com probabilidade de 0,4 foi a regularização de melhor desempenho.
-
-O tamanho do lote foi limitado a duas amostras pela memória da GPU. O treinamento foi configurado para até 50 épocas, com \textit{early stopping} após 7 épocas sem melhoria na métrica de validação.
-
-\begin{table}[htb]
+\begin{table}[!htb]
 	\centering
-	\resizebox{\linewidth}{!}{
-		\begin{tabular}{lll}
-			\toprule
-			\textbf{Parâmetro} & \textbf{Valores avaliados} & \textbf{Valor selecionado} \\
-			\midrule
-			Taxa de aprendizado & $3\times10^{-4}$, $3\times10^{-3}$, $1\times10^{-4}$ & $3\times10^{-4}$ \\
-			Número de épocas & 50 & 50 \\
-			Camadas descongeladas (\textit{fine-tuning}) & 100, 150 & 150 \\
-			\textit{Dropout} & 0.4, 0.5, 0.6 & 0.4 \\
-			Tamanho do lote (\textit{batch size}) & 2 & 2 \\
-			Função de perda & BCE & BCE \\
-			Otimizador & Adam & Adam \\
-			\bottomrule
-		\end{tabular}
-	}
-	\caption{Hiperparâmetros avaliados e configuração selecionada para os experimentos.}
-	\label{tab:hiperparametros_gridsearch}
+	\caption{Hiperparâmetros avaliados no estudo preliminar e configuração selecionada.}
+	\label{tab:hiperparametros-preliminar}
+	\begin{tabular}{lll}
+		\toprule
+		\textbf{Parâmetro} & \textbf{Valores avaliados} & \textbf{Valor selecionado} \\
+		\midrule
+		Taxa de aprendizado & $1\times10^{-4}$, $3\times10^{-4}$, $3\times10^{-3}$ & $3\times10^{-4}$ \\
+		Camadas descongeladas (\textit{fine-tuning}) & 100, 150 & 150 \\
+		\textit{Dropout} & 0,4; 0,5; 0,6 & 0,4 \\
+		\midrule
+		Otimizador & Adam & Adam \\
+		Tamanho do lote & 2 & 2 \\
+		Número máximo de épocas & 50 & 50 \\
+		Paciência do \textit{early stopping} & 7 & 7 \\
+		Função de perda na busca & BCE & BCE \\
+		\bottomrule
+	\end{tabular}
 \end{table}
 
-
-\subsection{Impacto da Filtragem de Ruído e da Formulação da Perda}
+\subsection{Filtragem por Entropia}
 \label{sub:impacto-entropia}
 
-Com os hiperparâmetros definidos, treinou-se o modelo \textit{baseline} com a EfficientNet-B0 e a função de perda BCE. O modelo obteve acurácia de 0,592 e kappa de 0,826. A literatura médica registra alta variabilidade interobservador na graduação histopatológica \cite{Ozkan2016Gleason, cinar2025assessment}: uropatologistas experientes alcançam kappa entre 0,43 e 0,68 \cite{Ozkan2016Gleason}, e uma avaliação recente dos graus ISUP relata kappa de 0,31 entre patologistas \cite{cinar2025assessment}. O kappa do \textit{baseline} é, portanto, superior à concordância entre observadores humanos relatada nesses estudos. Apesar da acurácia moderada (59,2\%), os erros do modelo concentram-se em graus ISUP adjacentes.
+A filtragem identificou 903 \textit{hard samples}, correspondentes aos 10\% das amostras com maior entropia média nas predições das EfficientNet-B0 a B3. Desse subconjunto, apenas 6,2\% apresentaram consenso entre os quatro modelos, enquanto em 58\% dos casos nenhum modelo acertou. Além disso, 81,7\% das amostras pertenciam aos graus ISUP 3 a 5. Definiu-se a proporção de remoção em duas etapas, conforme descrito na Seção~\ref{sub:entropia}. Na triagem, os cenários de 0\% e 20\% de remoção apresentaram valores de QWK praticamente iguais, enquanto proporções maiores resultaram em desempenho inferior (Tabela~\ref{tab:remocao-hard}). Como não houve distinção clara entre os dois primeiros cenários, incluímos ambos na etapa de desempate, com treinamento completo e avaliação no conjunto de teste.
 
-A filtragem por entropia identificou 903 amostras, correspondentes aos 10\% com maior incerteza entre as predições dos modelos EfficientNet-B0, B1, B2 e B3. Esse subconjunto apresenta entropia média de $0.3851 \pm 0.0638$, variabilidade nas predições de $1.1188 \pm 0.8943$ e baixa concordância entre as arquiteturas: apenas 6,2\% das amostras tiveram consenso entre os quatro modelos, e em 58\% das \textit{hard samples} nenhum modelo acertou a predição. Esses dados indicam que a entropia identifica exemplos difíceis ou inconsistentes.
 
-A incerteza das redes não se distribui igualmente entre as classes. Cerca de 81,7\% das imagens de alta entropia pertencem aos graus ISUP 3, 4 e 5, o que é compatível com a maior heterogeneidade morfológica dos tumores mais agressivos.
-
-A partir desse subconjunto, foram avaliados quatro cenários de remoção de amostras durante o treinamento. A Figura~\ref{fig:acckappa} mostra que a exclusão de cerca de 20\% das \textit{hard samples} obteve o melhor desempenho. Em termos absolutos, essa configuração remove cerca de 180 lâminas, aproximadamente 2\% do conjunto de treinamento, e preserva as duas instituições de origem e a distribuição original das classes.
-
-Se todas as amostras de alta entropia fossem ruído de rotulagem, o desempenho cresceria com a proporção removida, e a remoção de 100\% das \textit{hard samples} daria o melhor resultado. O desempenho, porém, atinge o máximo com 20\% de remoção e cai nos cenários mais agressivos. Esse comportamento indica que o subconjunto de alta incerteza é heterogêneo: parte dele é ruído, e outra parte contém informação útil ao aprendizado.
-
-Essa observação está de acordo com a ressalva feita na Seção~\ref{sub:entropia}. A incerteza preditiva pode decorrer de rotulagem inconsistente, de casos raros, de lâminas com padrões heterogêneos ou de amostras próximas à fronteira entre graus adjacentes. Estas últimas correspondem aos casos em que o próprio patologista tem dúvida e solicita uma segunda opinião. A concentração das \textit{hard samples} nos graus ISUP 3, 4 e 5 também sugere que a incerteza está associada à complexidade morfológica da lesão, além da presença de artefatos. A filtragem moderada foi adotada para remover parte do ruído sem descartar os casos difíceis.
-
-Esta análise tem um limite. Confirmar quais amostras removidas têm erro de anotação exigiria a revisão das lâminas por um especialista, e essa revisão está sujeita à mesma variabilidade interobservador que motiva o trabalho: uma segunda leitura discordante não distingue erro de anotação de dificuldade do caso. Nessa revisão, apenas discordâncias entre graus distantes, como 0 e 5, indicariam erro; discordâncias entre graus adjacentes, como 0 e 1 ou 2 e 3, estão dentro da variação esperada entre observadores.
-
-\begin{figure}[H]
+\begin{table}[!htb]
 	\centering
-	\includegraphics[width=1\linewidth]{figuras/acc_kappa.png}
-	\caption{Desempenho com diferentes limiares de remoção de ruído sobre os \textit{hard samples}}
-	\label{fig:acckappa}
-\end{figure}
+	\caption{QWK de validação por cenário de remoção de amostras.}
+	\label{tab:remocao-hard}
+	\begin{tabular}{lcc}
+		\toprule
+		\textbf{Remoção} & \textbf{Lâminas removidas (ajuste)} & \textbf{QWK de validação (melhor época)} \\
+		\midrule
+		0\%   & 0   & $0.848 \pm 0.005$ \\
+		20\%  & 141 & $0.847 \pm 0.005$ \\
+		50\%  & 353 & $0.833 \pm 0.008$ \\
+		100\% & 707 & $0.832 \pm 0.004$ \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+Na etapa de desempate, com treinamento completo, a remoção de 20\% apresentou desempenho superior à ausência de remoção: o kappa aumentou de $0{,}826$ para $0{,}833$, e a acurácia, de $0{,}592$ para $0{,}638$ (Tabela~\ref{tab:impacto_loss_expandido}). Essa diferença não foi observada na triagem, possivelmente porque a validação dessa etapa manteve as \textit{hard samples}. Entretanto, não isolamos experimentalmente esse fator, e a comparação no conjunto de teste foi realizada em execução única. O resultado também sugere que as amostras de alta entropia formam um subconjunto heterogêneo: se todas correspondessem a ruído, esperaríamos que a remoção de 100\% produzisse o melhor desempenho, o que não ocorreu. Portanto, esse subconjunto provavelmente reúne tanto amostras com possíveis inconsistências de anotação quanto casos difíceis, mas informativos para o aprendizado.
+
+Na campanha principal, a remoção de 20\% correspondeu a 180 lâminas, o que equivale a cerca de 2\% do conjunto de treinamento. Confirmar possíveis erros de anotação exigiria revisão especializada, também sujeita à variabilidade entre observadores. Assim, a entropia deve ser interpretada como um indicador de incerteza, não como evidência direta de erro de anotação; discordâncias entre graus distantes podem justificar investigação, mas, isoladamente, não são suficientes para confirmar um erro.
 
 
-A Figura~\ref{fig:maxentropy} mostra uma imagem identificada pelo método como amostra de alta incerteza. O rótulo verdadeiro é ISUP 2; a EfficientNet-B0 a classificou como ISUP 3, e as EfficientNet-B1, B2 e B3, como ISUP 1. Os erros são adjacentes, mas a entropia média da imagem foi de 0,59, valor alto, e a imagem contém anotações de caneta visíveis. A Tabela~\ref{tab:impacto_loss_expandido} mostra que a remoção de ruído elevou o $\kappa_{\text{quad}}$ de $0.826$ no \textit{baseline} para $0.833$ e a acurácia de $0.592$ para $0.638$, um ganho absoluto de cerca de 4,6 pontos percentuais.
+\subsection{Formulação da Perda}
 
+A substituição da BCE pela perda ordinal elevou o kappa para $0{,}851$, mas reduziu a acurácia ($0{,}608$). A Figura~\ref{fig:confusionmatricesbaseline} mostra o mecanismo: a diagonal piora em alguns graus, mas os erros migram das células distantes para as adjacentes (por exemplo, no ISUP 0, as confusões com ISUP 3 a 5 dão lugar a confusões com ISUP 1). O QWK, que pondera o erro pelo quadrado da distância, registra essa redistribuição; a acurácia não.
 
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.7\linewidth]{figuras/max_entropy.png}
-	\caption{Imagem identificada como ruído pelo método de filtragem}
-	\label{fig:maxentropy}
-\end{figure}
-
-A substituição da BCE pela perda ordinal elevou o kappa para $0{,}851$, com leve redução da acurácia. O termo ordinal redistribui as predições incorretas: reduz os erros entre classes distantes e concentra as confusões entre classes adjacentes. Na graduação ISUP, esse comportamento é desejável, pois erros entre graus vizinhos têm menor impacto clínico. A Figura~\ref{fig:confusionmatricesbaseline} apresenta as matrizes de confusão normalizadas dos modelos treinados com BCE e com a perda ordinal.
 
 \begin{figure}[htb]
 	\centering
 	\includegraphics[width=1\linewidth]{figuras/confusion_matrices_baseline.png}
-	\caption[Matrizes de confusão: BCE \textit{versus} perda ordinal]{Matrizes de confusão normalizadas obtidas para o modelo treinado com a função de perda BCE (à esquerda) e com a função de perda ordinal (à direita). A perda ordinal reduz valores em algumas células da diagonal, mas concentra os erros nas células adjacentes à diagonal e os reduz nas células distantes. Essa concentração explica o aumento do kappa quadrático, que pondera cada erro pelo quadrado da distância entre o grau predito e o verdadeiro.}
+	\caption{Matrizes de confusão dos modelos com BCE e perda ordinal.}
 	\label{fig:confusionmatricesbaseline}
 \end{figure}
 
-Considerando apenas a diagonal principal, a perda ordinal parece ter piorado o resultado: houve melhora nas classes ISUP 1, 2 e 4 e redução nas classes ISUP 0, 3 e 5. As predições incorretas, contudo, migraram das células distantes para as células vizinhas à diagonal. Na classe ISUP 0, por exemplo, as amostras deixam de ser classificadas como ISUP 3, 4 ou 5 e passam a ser confundidas principalmente com ISUP 1. O modelo troca erros de quatro ou cinco graus por erros de um grau.
+Para tratar o desbalanceamento, combinamos a perda ordinal com o mecanismo focal. A formulação híbrida apresentou o melhor resultado preliminar, com kappa de $0{,}856$ e acurácia de $0{,}669$ (Tabela~\ref{tab:impacto_loss_expandido}), elevando o acerto no ISUP 0 ($0{,}711 \to 0{,}857$), no ISUP 3 ($0{,}365 \to 0{,}492$) e no ISUP 4 ($0{,}498 \to 0{,}652$). A confusão entre ISUP 5 e ISUP 4 persistiu (0,342). Cada componente adicionado ao \textit{baseline} aumentou o kappa ($0{,}826 \to 0{,}833 \to 0{,}851 \to 0{,}856$), e o método completo aumentou a acurácia em 7,7 pontos percentuais. 
 
-O kappa quadrático registra essa redistribuição, e a acurácia não. Para a acurácia, confundir ISUP 0 com ISUP 1 ou com ISUP 5 conta igualmente como um erro; no kappa quadrático, o segundo caso é penalizado 25 vezes mais que o primeiro. A queda da acurácia com elevação do kappa indica, portanto, um modelo com erros menos graves. Por outro lado, há maior dispersão nas classes intermediárias, principalmente entre ISUP 2 e ISUP 3, graus adjacentes que também são difíceis de distinguir para os patologistas (Seção~\ref{sec:discussao-clinica}).
-
-Com a perda ordinal, o desbalanceamento do conjunto de dados, descrito na Seção~\ref{sec:method_materiais}, passou a ser um possível limitante do desempenho. Para tratá-lo, foi proposta uma função de perda híbrida que combina a penalização ordinal com o mecanismo focal, que atribui maior peso às amostras difíceis.
-
-Essa formulação obteve o melhor desempenho entre as configurações avaliadas, com kappa de $0.856$ e acurácia de $0.669$. Em relação ao \textit{baseline}, o ganho absoluto foi de 0,03 em kappa e de mais de 6 pontos percentuais em acurácia.
 
 \begin{table}[!htb]
 	\centering
 	\resizebox{\textwidth}{!}{%
-		\begin{tabular}{lcccccc}
+		\begin{tabular}{lccccccccc}
 			\toprule
-			& \multicolumn{3}{c}{\textbf{Kappa Quadrático}} & \multicolumn{3}{c}{\textbf{Acurácia (\%)}} \\
-			\cmidrule(lr){2-4} \cmidrule(lr){5-7}
-			\textbf{Configuração} & \textbf{Resultado} & \textbf{Des. Pad.} & \textbf{IC 95\%} & \textbf{Resultado} & \textbf{Des. Pad.} & \textbf{IC 95\%} \\
+			& \multicolumn{3}{c}{\textbf{QWK}} & \multicolumn{3}{c}{\textbf{Acurácia (\%)}} & \multicolumn{3}{c}{\textbf{Macro}} \\
+			\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+			\textbf{Configuração} & \textbf{Resultado} & \textbf{Des. Pad.} & \textbf{IC 95\%} & \textbf{Resultado} & \textbf{Des. Pad.} & \textbf{IC 95\%} & \textbf{Precision} & \textbf{Recall} & \textbf{F1 Score} \\
 			\midrule
-			
-			\quad BCE (baseline) 
-			& 0.826 & 0.012 & [0.806; 0.846] 
-			& 0.592 & 0.012 & [0.572; 0.612] \\
-			
-			\quad BCE + Remoção de Ruído 
-			& 0.833 & 0.013 & [0.812; 0.853] 
-			& 0.638 & 0.116 & [0.619; 0.657] \\
-			
-			\quad Perda Ordinal 
-			& 0.851 & \textbf{0.009} & [0.833; 0.869] 
-			& 0.608 & 0.126 & [0.587; 0.628] \\
-			
-			\quad \textbf{Ordinal + Focal (Híbrida)} 
-			& \textbf{0.856} & 0.011 & [0.833; 0.876] 
-			& \textbf{0.669} & 0.011 & [0.635; 0.683] \\
-			
+			\quad BCE (baseline) & 0.826 & 0.012 & [0.806; 0.846] & 0.592 & 0.012 & [0.572; 0.612] & 0.574 & 0.580 & 0.575 \\
+			\quad BCE + Remoção de Ruído & 0.833 & 0.013 & [0.812; 0.853] & 0.638 & 0.116 & [0.619; 0.657] & 0.566 & 0.569 & 0.564 \\
+			\quad Perda Ordinal & 0.851 & \textbf{0.009} & [0.833; 0.869] & 0.608 & 0.126 & [0.587; 0.628] & 0.585 & 0.552 & 0.560 \\
+			\quad \textbf{Ordinal + Focal (Híbrida)} & \textbf{0.856} & 0.011 & [0.833; 0.876] & \textbf{0.669} & 0.011 & [0.635; 0.683] & \textbf{0.628} & \textbf{0.612} & \textbf{0.612} \\
 			\bottomrule
 		\end{tabular}%
 	}
-	\caption{Impacto incremental das estratégias propostas no desempenho da EfficientNet-B0.}
+	\caption{Impacto incremental das estratégias de treinamento no estudo preliminar.}
 	\label{tab:impacto_loss_expandido}
 \end{table}
-
-As matrizes de confusão da Figura~\ref{fig:cm_ordinal_focal} comparam a perda ordinal e a perda focal ordinal. Com a perda ordinal, a classe ISUP 3 teve taxa de acerto de $0.365$, e parte das amostras foi confundida com ISUP 2 ($0.303$) e ISUP 4 ($0.212$). O modelo híbrido concentra mais predições na diagonal principal, com aumento da taxa de acerto em ISUP 0 ($0.857$ vs.\ $0.711$), ISUP 3 ($0.492$ vs.\ $0.365$) e ISUP 4 ($0.652$ vs.\ $0.498$), e reduz as confusões entre ISUP 2 e ISUP 3.
-
-Nos graus mais altos, o modelo ordinal classificou como ISUP 4 uma proporção de $0.342$ das amostras ISUP 5. Essa confusão persiste no modelo híbrido ($0.380$), mas a taxa de acerto em ISUP 4 aumentou de $0.498$ para $0.652$.
-
-\begin{figure}[!htb]
-	\centering
-	\begin{subfigure}{0.47\textwidth}
-		\centering
-		\includegraphics[width=\linewidth]{figuras/cm_ordinal.png}
-		\caption{Ordinal}
-		\label{subfig:ordinal}
-	\end{subfigure}
-	\hfill
-	\begin{subfigure}{0.47\textwidth}
-		\centering
-		\includegraphics[width=\linewidth]{figuras/cm_ordinal_focal.png}
-		\caption{Ordinal Focal}
-		\label{subfig:ordinal_focal}
-	\end{subfigure}
-	\caption{Matrizes de confusão normalizadas para modelos treinados com perda ordinal e perda focal ordinal.}
-	\label{fig:cm_ordinal_focal}
-	
-\end{figure}
 
 \FloatBarrier
 
 \subsection{Conclusões do Estudo Preliminar}
 \label{sub:conclusoes-preliminar}
 
-Duas conclusões do estudo preliminar são transportadas para a campanha principal. A primeira é a proporção de remoção na filtragem por entropia, fixada em 20\% das \textit{hard samples} (cerca de 180 lâminas, ou 2\% do conjunto de treinamento), por ter obtido o melhor desempenho entre os quatro cenários avaliados. Essa proporção é mantida constante para todas as arquiteturas da campanha, e a limitação decorrente dessa escolha é discutida na Seção~\ref{sec:discussao-clinica}.
-
-A segunda é a combinação dos mecanismos ordinal e focal. O ganho da formulação híbrida sobre a perda ordinal isolada motivou a adoção da \textit{Ordinal Focal Loss} como base do método. Esse resultado, porém, foi obtido em uma única arquitetura, com pesos iguais e sem comparação com a \textit{Focal Loss} pura. Por isso, na campanha principal, a ativação do termo ordinal e o seu peso foram incluídos no espaço de busca de cada uma das 24 arquiteturas.
-
+Duas escolhas seguem para a campanha principal. A remoção de 20\% das \textit{hard samples} foi fixada para todas as arquiteturas, e a limitação dessa escolha é discutida na Seção~\ref{sec:discussao-clinica}. A \textit{Ordinal Focal Loss} foi adotada como base do método; como o ganho foi obtido em uma única arquitetura e sem comparação com a \textit{Focal Loss} pura, a ativação e o peso do termo ordinal passaram a integrar o espaço de busca de cada arquitetura.
 
 \section{Otimização de Hiperparâmetros por Família}
 \label{sec:hpo-resultados}
 
-Esta seção reporta os resultados da campanha de busca de hiperparâmetros descrita na Seção~\ref{sec:hpo-metodo}. Cada uma das 24 arquiteturas foi submetida a um estudo Optuna independente, com seis tentativas de 15 épocas cada, otimizando o kappa quadrático de validação sobre o espaço de busca de nove dimensões da Tabela~\ref{tab:espaco-busca}. A configuração vencedora de cada arquitetura foi então utilizada em um treinamento completo de 40 épocas, com parada antecipada e seleção do ponto de verificação pelo kappa de validação. Todas as métricas reportadas a seguir referem-se ao conjunto de teste independente.
+Cada uma das 24 arquiteturas teve um estudo Optuna independente (TPE, \textit{MedianPruner} com duas épocas de aquecimento), com 20 tentativas de 6 épocas no espaço da Tabela~\ref{tab:espaco-busca}. A configuração vencedora foi treinada por até 40 épocas, com paciência de 8 e seleção do ponto de verificação pelo kappa de validação. Como a validação guiou a busca e a seleção, suas métricas são otimistas e servem para ordenar variantes; a generalização é estimada no conjunto de teste. A Tabela~\ref{tab:res-arquiteturas} reúne os resultados.
 
-As subseções seguintes apresentam os resultados por família. Cada uma traz duas tabelas: a primeira consolida as configurações selecionadas pela busca para cada variante, e a segunda reporta o desempenho no conjunto de teste, com intervalos de confiança de 95\% obtidos por \textit{bootstrap}.
-
-\subsection{Família EfficientNet}
-\label{sub:res-efficientnet}
-
-\pendente{descrição dos resultados da família EfficientNet (B0--B7): configurações selecionadas, desempenho no teste, relação entre escala do modelo e desempenho, e identificação da melhor variante.}
 
 \begin{table}[!htb]
 	\centering
-	\caption{Configurações de hiperparâmetros selecionadas pela busca Optuna para as variantes da família EfficientNet.}
-	\label{tab:hpo-efficientnet}
-	\resizebox{\textwidth}{!}{%
-		\begin{tabular}{lcccccccc}
-			\toprule
-			\textbf{Variante} & \textbf{\textit{lr}} & \textbf{\textit{Dropout}} & $\gamma$ & $\alpha$ & \textbf{Blocos} & \textbf{\textit{W. decay}} & \textbf{Lote} & $\omega$ \\
-			\midrule
-			EfficientNet-B0 & -- & -- & -- & -- & -- & -- & -- & -- \\
-			EfficientNet-B1 & -- & -- & -- & -- & -- & -- & -- & -- \\
-			EfficientNet-B2 & -- & -- & -- & -- & -- & -- & -- & -- \\
-			EfficientNet-B3 & -- & -- & -- & -- & -- & -- & -- & -- \\
-			EfficientNet-B4 & -- & -- & -- & -- & -- & -- & -- & -- \\
-			EfficientNet-B5 & -- & -- & -- & -- & -- & -- & -- & -- \\
-			EfficientNet-B6 & -- & -- & -- & -- & -- & -- & -- & -- \\
-			EfficientNet-B7 & -- & -- & -- & -- & -- & -- & -- & -- \\
-			\bottomrule
-		\end{tabular}%
-	}
-	\\ \footnotesize $\omega$ é o peso do termo ordinal; o valor $0$ indica que a busca selecionou a \textit{Focal Loss} pura.
+	\footnotesize
+	\caption{Desempenho das 24 arquiteturas: $\kappa_{\text{quad}}$ e acurácia nos conjuntos de validação e de teste, e as demais métricas de teste.}
+	\label{tab:res-arquiteturas}
+	\setlength{\tabcolsep}{3pt}
+	\begin{tabular}{llcccccccccc}
+		\toprule
+		& & & \multicolumn{2}{c}{\textbf{Validação}} & \multicolumn{6}{c}{\textbf{Teste}} \\
+		\cmidrule(lr){4-5} \cmidrule(lr){6-11}
+		\textbf{Família} & \textbf{Variante} & \textbf{Par.\ (M)} & $\kappa_{\text{quad}}$ & \textbf{Acc} & $\kappa_{\text{quad}}$ & \textbf{Acc} & $\text{Acc}_{\pm 1}$ & \textbf{Precision} & \textbf{Recall} & \textbf{F1 Score} \\
+		\midrule
+		\multirow{8}{*}{EfficientNet} & B0 & 5.3 & 0.882 & 0.736 & 0.884 & 0.718 & 0.940 & 0.672 & 0.668 & 0.670 \\
+		\cmidrule(lr){2-11}
+		 & B1 & 7.8 & 0.893 & 0.731 & 0.892 & 0.731 & 0.945 & 0.696 & 0.678 & 0.683 \\
+		\cmidrule(lr){2-11}
+		 & B2 & 9.1 & 0.875 & 0.722 & 0.877 & 0.713 & 0.941 & 0.676 & 0.667 & 0.669 \\
+		\cmidrule(lr){2-11}
+		 & B3 & 12.2 & 0.874 & 0.699 & 0.854 & 0.674 & 0.925 & 0.637 & 0.613 & 0.615 \\
+		\cmidrule(lr){2-11}
+		 & B4 & 19.3 & 0.870 & 0.681 & 0.856 & 0.684 & 0.918 & 0.630 & 0.612 & 0.614 \\
+		\cmidrule(lr){2-11}
+		 & B5 & 30.4 & 0.868 & 0.660 & 0.845 & 0.645 & 0.914 & 0.602 & 0.597 & 0.592 \\
+		\cmidrule(lr){2-11}
+		 & B6 & 43.0 & 0.882 & 0.740 & 0.873 & 0.712 & 0.936 & 0.675 & 0.663 & 0.668 \\
+		\cmidrule(lr){2-11}
+		 & B7 & 66.3 & 0.886 & 0.720 & 0.883 & 0.707 & 0.941 & 0.670 & 0.658 & 0.662 \\
+		\midrule
+		\multirow{4}{*}{ConvNeXt} & Tiny & 28.6 & 0.879 & 0.700 & 0.869 & 0.693 & 0.933 & 0.635 & 0.635 & 0.634 \\
+		\cmidrule(lr){2-11}
+		 & Small & 50.2 & 0.807 & 0.594 & 0.792 & 0.579 & 0.898 & 0.529 & 0.512 & 0.517 \\
+		\cmidrule(lr){2-11}
+		 & Base & 88.6 & 0.877 & 0.696 & 0.860 & 0.693 & 0.926 & 0.649 & 0.631 & 0.637 \\
+		\cmidrule(lr){2-11}
+		 & Large & 197.8 & 0.871 & 0.696 & 0.868 & 0.703 & 0.931 & 0.662 & 0.645 & 0.651 \\
+		\midrule
+		\multirow{3}{*}{Swin} & Tiny & 28.3 & 0.865 & 0.666 & 0.860 & 0.682 & 0.931 & 0.633 & 0.624 & 0.628 \\
+		\cmidrule(lr){2-11}
+		 & Small & 49.6 & 0.755 & 0.514 & 0.730 & 0.507 & 0.860 & 0.477 & 0.448 & 0.453 \\
+		\cmidrule(lr){2-11}
+		 & Base & 87.8 & 0.880 & 0.715 & 0.878 & 0.710 & 0.940 & 0.664 & 0.651 & 0.655 \\
+		\midrule
+		\multirow{5}{*}{ResNet} & 18 & 11.7 & 0.876 & 0.688 & 0.878 & 0.686 & 0.936 & 0.637 & 0.631 & 0.633 \\
+		\cmidrule(lr){2-11}
+		 & 34 & 21.8 & 0.862 & 0.654 & 0.846 & 0.645 & 0.913 & 0.599 & 0.588 & 0.590 \\
+		\cmidrule(lr){2-11}
+		 & 50 & 25.6 & 0.876 & 0.690 & 0.874 & 0.691 & 0.934 & 0.638 & 0.636 & 0.633 \\
+		\cmidrule(lr){2-11}
+		 & 101 & 44.5 & 0.874 & 0.652 & 0.847 & 0.651 & 0.910 & 0.599 & 0.590 & 0.591 \\
+		\cmidrule(lr){2-11}
+		 & 152 & 60.2 & 0.866 & 0.699 & 0.866 & 0.694 & 0.920 & 0.657 & 0.642 & 0.648 \\
+		\midrule
+		\multirow{4}{*}{DenseNet} & 121 & 8.0 & 0.871 & 0.676 & 0.870 & 0.670 & 0.933 & 0.616 & 0.606 & 0.608 \\
+		\cmidrule(lr){2-11}
+		 & 161 & 28.7 & 0.879 & 0.712 & 0.872 & 0.687 & 0.936 & 0.639 & 0.627 & 0.631 \\
+		\cmidrule(lr){2-11}
+		 & 169 & 14.1 & 0.870 & 0.685 & 0.873 & 0.663 & 0.936 & 0.622 & 0.599 & 0.602 \\
+		\cmidrule(lr){2-11}
+		 & 201 & 20.0 & 0.880 & 0.683 & 0.879 & 0.684 & 0.939 & 0.632 & 0.627 & 0.629 \\
+		\bottomrule
+	\end{tabular}	
 \end{table}
 
-\begin{table}[!htb]
-	\centering
-	\caption{Desempenho das variantes da família EfficientNet no conjunto de teste.}
-	\label{tab:res-efficientnet}
-	\resizebox{\textwidth}{!}{%
-		\begin{tabular}{lccccccc}
-			\toprule
-			\textbf{Variante} & $\kappa_{\text{quad}}$ & \textbf{Acc} & $\text{Acc}_{\pm 1}$ & \textbf{Macro-P} & \textbf{Macro-R} & \textbf{Macro-F1} & \textbf{Par.\ (M)} \\
-			\midrule
-			EfficientNet-B0 & -- & -- & -- & -- & -- & -- & -- \\
-			EfficientNet-B1 & -- & -- & -- & -- & -- & -- & -- \\
-			EfficientNet-B2 & -- & -- & -- & -- & -- & -- & -- \\
-			EfficientNet-B3 & -- & -- & -- & -- & -- & -- & -- \\
-			EfficientNet-B4 & -- & -- & -- & -- & -- & -- & -- \\
-			EfficientNet-B5 & -- & -- & -- & -- & -- & -- & -- \\
-			EfficientNet-B6 & -- & -- & -- & -- & -- & -- & -- \\
-			EfficientNet-B7 & -- & -- & -- & -- & -- & -- & -- \\
-			\bottomrule
-		\end{tabular}%
-	}
-	\\ \footnotesize Intervalos de confiança de 95\% omitidos por concisão; são reportados na Tabela~\ref{tab:comparacao-familias} para a melhor variante de cada família.
-\end{table}
+\textbf{EfficientNet.} A B1 obteve o maior kappa da campanha na validação ($0{,}893$, $[0{,}873;\ 0{,}910]$) e no teste ($0{,}892$, $[0{,}872;\ 0{,}909]$), e foi a variante usada nos estudos de representação. Não há relação monotônica com a escala: o desempenho cai da B1 à B5 e volta a subir na B6 e B7, acompanhando as configurações selecionadas, e não a capacidade. B0, B1 e B6 receberam a mesma configuração, enquanto B3 e B4 descongelaram apenas três blocos.
 
-\FloatBarrier
+\textbf{ConvNeXt.} A Tiny foi selecionada ($0{,}879$ na validação) e empatou com a Large no teste ($0{,}869$ e $0{,}868$), com sete vezes menos parâmetros. A Small ficou abaixo das demais ($0{,}807$ e $0{,}792$), com uma configuração de taxa de $4{,}62 \times 10^{-4}$ e dois blocos descongelados, idêntica à da Swin-Small.
 
-\subsection{Família ConvNeXt}
-\label{sub:res-convnext}
+\textbf{Swin.} A Swin-Base ($0{,}880$ e $0{,}878$) alcançou as melhores convolucionais apenas na maior escala, e a Small teve o menor desempenho da campanha ($0{,}755$ e $0{,}730$). É a família de maior amplitude interna ($0{,}148$ no teste), compatível com o volume modesto de dados e a ausência de pré-treinamento histológico.
 
-\pendente{descrição dos resultados da família ConvNeXt (Tiny, Small, Base, Large): configurações selecionadas, desempenho no teste e identificação da melhor variante.}
+\textbf{ResNet.} A ResNet-18 foi selecionada ($0{,}876$ e $0{,}878$). A ResNet-101 ilustra a diferença entre acurácia e kappa: tem a menor acurácia de validação da família ($0{,}652$), mas kappa de $0{,}874$; no teste, foi a que mais caiu ($-0{,}027$).
 
-\begin{table}[!htb]
-	\centering
-	\caption{Desempenho das variantes da família ConvNeXt no conjunto de teste.}
-	\label{tab:res-convnext}
-	\resizebox{\textwidth}{!}{%
-		\begin{tabular}{lccccccc}
-			\toprule
-			\textbf{Variante} & $\kappa_{\text{quad}}$ & \textbf{Acc} & $\text{Acc}_{\pm 1}$ & \textbf{Macro-P} & \textbf{Macro-R} & \textbf{Macro-F1} & \textbf{Par.\ (M)} \\
-			\midrule
-			ConvNeXt-Tiny & -- & -- & -- & -- & -- & -- & -- \\
-			ConvNeXt-Small & -- & -- & -- & -- & -- & -- & -- \\
-			ConvNeXt-Base & -- & -- & -- & -- & -- & -- & -- \\
-			ConvNeXt-Large & -- & -- & -- & -- & -- & -- & -- \\
-			\bottomrule
-		\end{tabular}%
-	}
-	\\ \footnotesize Intervalos de confiança de 95\% omitidos por concisão; são reportados na Tabela~\ref{tab:comparacao-familias} para a melhor variante de cada família.
-\end{table}
+\textbf{DenseNet.} Foi a família mais estável: amplitude de $0{,}010$ na validação e $0{,}009$ no teste. A DenseNet-201 teve o maior kappa ($0{,}880$ e $0{,}879$).
 
-\subsection{Família Swin Transformer}
-\label{sub:res-swin}
-
-\pendente{descrição dos resultados da família Swin (Tiny, Small, Base): configurações selecionadas, desempenho no teste, e análise do comportamento do paradigma de atenção frente às famílias convolucionais nesta tarefa.}
-
-\begin{table}[!htb]
-	\centering
-	\caption{Desempenho das variantes da família Swin Transformer no conjunto de teste.}
-	\label{tab:res-swin}
-	\resizebox{\textwidth}{!}{%
-		\begin{tabular}{lccccccc}
-			\toprule
-			\textbf{Variante} & $\kappa_{\text{quad}}$ & \textbf{Acc} & $\text{Acc}_{\pm 1}$ & \textbf{Macro-P} & \textbf{Macro-R} & \textbf{Macro-F1} & \textbf{Par.\ (M)} \\
-			\midrule
-			Swin-Tiny & -- & -- & -- & -- & -- & -- & -- \\
-			Swin-Small & -- & -- & -- & -- & -- & -- & -- \\
-			Swin-Base & -- & -- & -- & -- & -- & -- & -- \\
-			\bottomrule
-		\end{tabular}%
-	}
-	\\ \footnotesize Intervalos de confiança de 95\% omitidos por concisão; são reportados na Tabela~\ref{tab:comparacao-familias} para a melhor variante de cada família.
-\end{table}
-
-\subsection{Família ResNet}
-\label{sub:res-resnet}
-
-\pendente{descrição dos resultados da família ResNet (18, 34, 50, 101, 152): configurações selecionadas, desempenho no teste e identificação da melhor variante.}
-
-\begin{table}[!htb]
-	\centering
-	\caption{Desempenho das variantes da família ResNet no conjunto de teste.}
-	\label{tab:res-resnet}
-	\resizebox{\textwidth}{!}{%
-		\begin{tabular}{lccccccc}
-			\toprule
-			\textbf{Variante} & $\kappa_{\text{quad}}$ & \textbf{Acc} & $\text{Acc}_{\pm 1}$ & \textbf{Macro-P} & \textbf{Macro-R} & \textbf{Macro-F1} & \textbf{Par.\ (M)} \\
-			\midrule
-			ResNet-18 & -- & -- & -- & -- & -- & -- & -- \\
-			ResNet-34 & -- & -- & -- & -- & -- & -- & -- \\
-			ResNet-50 & -- & -- & -- & -- & -- & -- & -- \\
-			ResNet-101 & -- & -- & -- & -- & -- & -- & -- \\
-			ResNet-152 & -- & -- & -- & -- & -- & -- & -- \\
-			\bottomrule
-		\end{tabular}%
-	}
-	\\ \footnotesize Intervalos de confiança de 95\% omitidos por concisão; são reportados na Tabela~\ref{tab:comparacao-familias} para a melhor variante de cada família.
-\end{table}
-
-\subsection{Família DenseNet}
-\label{sub:res-densenet}
-
-\pendente{descrição dos resultados da família DenseNet (121, 161, 169, 201): configurações selecionadas, desempenho no teste e identificação da melhor variante.}
-
-\begin{table}[!htb]
-	\centering
-	\caption{Desempenho das variantes da família DenseNet no conjunto de teste.}
-	\label{tab:res-densenet}
-	\resizebox{\textwidth}{!}{%
-		\begin{tabular}{lccccccc}
-			\toprule
-			\textbf{Variante} & $\kappa_{\text{quad}}$ & \textbf{Acc} & $\text{Acc}_{\pm 1}$ & \textbf{Macro-P} & \textbf{Macro-R} & \textbf{Macro-F1} & \textbf{Par.\ (M)} \\
-			\midrule
-			DenseNet-121 & -- & -- & -- & -- & -- & -- & -- \\
-			DenseNet-161 & -- & -- & -- & -- & -- & -- & -- \\
-			DenseNet-169 & -- & -- & -- & -- & -- & -- & -- \\
-			DenseNet-201 & -- & -- & -- & -- & -- & -- & -- \\
-			\bottomrule
-		\end{tabular}%
-	}
-	\\ \footnotesize Intervalos de confiança de 95\% omitidos por concisão; são reportados na Tabela~\ref{tab:comparacao-familias} para a melhor variante de cada família.
-\end{table}
-
-\FloatBarrier
-
-\subsection{Análise Transversal das Configurações Selecionadas}
+\subsection{Configurações Selecionadas}
 \label{sub:analise-hpo}
 
-Além do desempenho de cada arquitetura, a campanha fornece as configurações selecionadas pela busca. Como as 24 buscas foram independentes, com o mesmo espaço e o mesmo orçamento, a distribuição dos valores escolhidos permite identificar regularidades entre arquiteturas.
-
-\subsubsection{Formulação da Perda: Ordinal \textit{versus} Focal Pura}
-
-A variável de maior interesse é \texttt{use\_ordinal\_loss}. Como discutido na Seção~\ref{sub:ordinal-focal-loss}, sua inclusão no espaço de busca permite testar o que, na versão preliminar deste trabalho, era uma premissa de projeto. A Tabela~\ref{tab:analise-ordinal} consolida, por família, a frequência com que a busca optou por manter o termo ordinal e os valores de peso ordinal selecionados nesses casos.
+A busca individual por arquitetura é uma das decisões centrais desta tese. No estudo preliminar, uma configuração definida para a EfficientNet-B0 seria reaproveitada pelas demais redes, o que confunde a capacidade de cada arquitetura com a adequação da configuração a ela. Na campanha principal, cada arquitetura recebeu sua própria busca, e a formulação da perda passou a ser decidida pela busca, em vez de assumida. A Tabela~\ref{tab:hpo-selecionados} reúne as configurações selecionadas, que respondem a três perguntas: o que caracteriza uma configuração que funciona, o que a busca revelou sobre a formulação ordinal e quão confiável é a seleção.
 
 \begin{table}[!htb]
 	\centering
-	\caption{Frequência de seleção do termo ordinal pela busca de hiperparâmetros, por família de arquiteturas.}
-	\label{tab:analise-ordinal}
-	\begin{tabular}{lccc}
-		\toprule
-		\textbf{Família} & \textbf{Termo ordinal selecionado} & \textbf{Proporção} & $\omega$ \textbf{médio} \\
-		\midrule
-		EfficientNet & -- / 8 & -- & -- \\
-		ConvNeXt     & -- / 4 & -- & -- \\
-		Swin         & -- / 3 & -- & -- \\
-		ResNet       & -- / 5 & -- & -- \\
-		DenseNet     & -- / 4 & -- & -- \\
-		\midrule
-		\textbf{Total} & -- / 24 & -- & -- \\
-		\bottomrule
-	\end{tabular}
+	\caption{Hiperparâmetros selecionados pela busca Optuna para as 24 arquiteturas.}
+	\label{tab:hpo-selecionados}
+	\resizebox{\textwidth}{!}{%
+		\begin{tabular}{lccccccccc}
+			\toprule
+			\textbf{Variante} & \textbf{\textit{lr}} & \textbf{\textit{Dropout}} & $\gamma$ & $\alpha$ & \textbf{Blocos} & \textbf{\textit{W. decay}} & \textbf{Lote} & $\omega$ & $\kappa_{\text{proxy}}$ \\
+			\midrule
+			EfficientNet-B0 & $1.09\times10^{-4}$ & 0.110 & 3.02 & 0.110 & 5 & $9.48\times10^{-4}$ & 8 & 0.073 & 0.848 \\
+			EfficientNet-B1 & $1.09\times10^{-4}$ & 0.110 & 3.02 & 0.110 & 5 & $9.48\times10^{-4}$ & 8 & 0.073 & 0.866 \\
+			EfficientNet-B2 & $6.67\times10^{-5}$ & 0.370 & 2.95 & 0.340 & 4 & $9.90\times10^{-6}$ & 8 & 0 & 0.848 \\
+			EfficientNet-B3 & $5.26\times10^{-5}$ & 0.380 & 1.00 & 0.580 & 3 & $2.09\times10^{-5}$ & 4 & 0 & 0.839 \\
+			EfficientNet-B4 & $9.73\times10^{-4}$ & 0.510 & 1.65 & 0.510 & 3 & $1.37\times10^{-5}$ & 4 & 0 & 0.852 \\
+			EfficientNet-B5 & $5.73\times10^{-5}$ & 0.300 & 2.93 & 0.380 & 4 & $1.15\times10^{-5}$ & 8 & 0 & 0.846 \\
+			EfficientNet-B6 & $1.09\times10^{-4}$ & 0.110 & 3.02 & 0.110 & 5 & $9.48\times10^{-4}$ & 4 & 0.073 & 0.851 \\
+			EfficientNet-B7 & $2.30\times10^{-5}$ & 0.350 & 1.79 & 0.430 & 5 & $4.97\times10^{-4}$ & 4 & 0 & 0.850 \\
+			\midrule
+			ConvNeXt-Tiny & $1.22\times10^{-4}$ & 0.170 & 3.41 & 0.160 & 6 & $2.07\times10^{-4}$ & 8 & 0.784 & 0.845 \\
+			ConvNeXt-Small & $4.62\times10^{-4}$ & 0.210 & 1.55 & 0.250 & 2 & $3.75\times10^{-5}$ & 8 & 0 & 0.700 \\
+			ConvNeXt-Base & $5.89\times10^{-5}$ & 0.340 & 2.45 & 0.750 & 5 & $9.15\times10^{-6}$ & 4 & 0.275 & 0.858 \\
+			ConvNeXt-Large & $3.04\times10^{-5}$ & 0.100 & 2.96 & 0.530 & 4 & $1.37\times10^{-6}$ & 2 & 0.080 & 0.847 \\
+			\midrule
+			Swin-Tiny & $5.85\times10^{-5}$ & 0.110 & 2.07 & 0.600 & 3 & $1.38\times10^{-5}$ & 8 & 0.276 & 0.787 \\
+			Swin-Small & $4.62\times10^{-4}$ & 0.210 & 1.55 & 0.250 & 2 & $3.75\times10^{-5}$ & 8 & 0 & 0.686 \\
+			Swin-Base & $1.94\times10^{-5}$ & 0.460 & 3.02 & 0.300 & 5 & $2.55\times10^{-5}$ & 4 & 0 & 0.822 \\
+			\midrule
+			ResNet-18 & $1.52\times10^{-4}$ & 0.160 & 1.70 & 0.450 & 3 & $1.94\times10^{-5}$ & 16 & 0.690 & 0.835 \\
+			ResNet-34 & $2.91\times10^{-5}$ & 0.280 & 1.97 & 0.550 & 3 & $5.42\times10^{-6}$ & 16 & 0 & 0.838 \\
+			ResNet-50 & $1.50\times10^{-4}$ & 0.490 & 2.15 & 0.580 & 2 & $5.37\times10^{-6}$ & 16 & 0.504 & 0.868 \\
+			ResNet-101 & $2.73\times10^{-5}$ & 0.300 & 1.90 & 0.530 & 3 & $2.39\times10^{-6}$ & 4 & 0 & 0.861 \\
+			ResNet-152 & $2.91\times10^{-4}$ & 0.400 & 1.47 & 0.220 & 1 & $3.97\times10^{-4}$ & 8 & 0 & 0.847 \\
+			\midrule
+			DenseNet-121 & $8.48\times10^{-5}$ & 0.220 & 3.97 & 0.680 & 5 & $9.38\times10^{-6}$ & 8 & 0.152 & 0.844 \\
+			DenseNet-161 & $2.73\times10^{-5}$ & 0.300 & 1.90 & 0.530 & 4 & $2.39\times10^{-6}$ & 4 & 0 & 0.849 \\
+			DenseNet-169 & $3.41\times10^{-5}$ & 0.350 & 1.93 & 0.650 & 5 & $6.95\times10^{-6}$ & 8 & 0 & 0.856 \\
+			DenseNet-201 & $4.05\times10^{-5}$ & 0.110 & 3.07 & 0.520 & 6 & $1.60\times10^{-6}$ & 4 & 0.073 & 0.846 \\
+			\bottomrule
+		\end{tabular}%
+	}
+	\\ \footnotesize $\omega$ é o peso do termo ordinal; $\omega = 0$ indica \textit{Focal Loss} pura. $\kappa_{\text{proxy}}$ é o melhor kappa de validação da busca (6 épocas).
 \end{table}
 
-\pendente{análise da frequência de seleção do termo ordinal. Discutir: (i) se a seleção é consistente entre famílias ou específica de alguma delas; (ii) a faixa de valores de $\omega$ escolhidos e o que ela indica sobre a intensidade ótima do termo ordinal; (iii) se os modelos que dispensaram o termo ordinal apresentam distribuição de erros distinta (em particular, maior proporção de erros não adjacentes), ainda que com kappa comparável. Esta última verificação responde diretamente à QP3.}
+\textbf{Perfil das configurações bem-sucedidas.} As melhores variantes das cinco famílias compartilham um perfil: taxa de aprendizado entre $1{,}9 \times 10^{-5}$ e $1{,}5 \times 10^{-4}$ e de três a seis blocos descongelados (EfficientNet-B1: 5; ConvNeXt-Tiny: 6; Swin-Base: 5; ResNet-18: 3; DenseNet-201: 6). As configurações de pior desempenho saem desse perfil: a ConvNeXt-Small, a Swin-Small e a ResNet-152 combinam taxa de aprendizado acima de $2{,}9 \times 10^{-4}$ com apenas um ou dois blocos descongelados. A adaptação ao domínio histológico exige, portanto, uma taxa moderada e o ajuste das camadas intermediárias, e não apenas da cabeça de classificação.
 
-\subsubsection{Demais Hiperparâmetros}
+\textbf{Maior escala não garante melhor desempenho.} Na família EfficientNet, o kappa de validação não cresce monotonicamente com o aumento da variante: cai da B1 à B5 e volta a subir na B6 e na B7. Além disso, ConvNeXt-Small e Swin-Small obtiveram kappas de $0{,}807$ e $0{,}755$, enquanto variantes próximas, treinadas com configurações próprias, alcançaram valores entre $0{,}865$ e $0{,}880$. Como as configurações diferem, os resultados não isolam o efeito da escala; ainda assim, mostram que modelos maiores não necessariamente apresentam melhor desempenho (Seção~\ref{sec:comparacao-familias}).
 
-\pendente{análise transversal dos demais hiperparâmetros selecionados. Discutir: a faixa de taxas de aprendizado escolhidas e sua relação com a escala do modelo; o número de blocos descongelados selecionado por família e o que isso indica sobre a profundidade de adaptação necessária ao domínio; os valores de $\gamma$ e $\alpha$ da \textit{Focal Loss} e sua relação com o desbalanceamento do conjunto; e a existência ou não de configurações recorrentes entre arquiteturas.}
+\textbf{Seleção do termo ordinal na busca.} O termo de distância da \textit{Ordinal Focal Loss} foi selecionado em 11 das 24 arquiteturas (45,8\%); portanto, não foi o mais frequente na busca. Ainda assim, esteve presente em quatro das cinco melhores variantes de família (EfficientNet-B1, ConvNeXt-Tiny, ResNet-18 e DenseNet-201) e em cinco dos oito melhores modelos. Essa concentração mostra que os melhores resultados foram frequentemente alcançados por modelos que adotaram o termo, embora isso não permita concluir, por si só, que ele tenha causado o melhor desempenho.
 
-\begin{figure}[!htb]
-	\centering
-	\pendente{figura com a distribuição dos valores selecionados para cada hiperparâmetro, agrupados por família, por exemplo, diagramas de caixa ou gráficos de coordenadas paralelas das tentativas do Optuna.}
-	\caption{Distribuição dos hiperparâmetros selecionados pela busca, por família de arquiteturas.}
-	\label{fig:dist-hiperparametros}
-\end{figure}
-
-\subsubsection{Custo da Campanha}
-
-\pendente{consolidar o custo computacional total da campanha: número de treinamentos realizados (24 arquiteturas $\times$ 6 tentativas de busca + 24 treinamentos completos, além dos estudos de espaço de cores e de composição), tempo total de GPU e tempo médio por época por família. Esta informação sustenta a discussão sobre a viabilidade do método em hardware de uso geral.}
+\FloatBarrier
 
 \section{Comparação entre Famílias de Arquiteturas}
 \label{sec:comparacao-familias}
 
-Esta seção consolida a comparação entre as cinco famílias, respondendo à QP4. Cada arquitetura teve seus hiperparâmetros ajustados individualmente, com o mesmo orçamento de busca, em vez de compartilhar uma configuração herdada.
+Como cada arquitetura teve sua própria busca, com o mesmo orçamento, a comparação mede a arquitetura, e não a adequação de uma configuração herdada. A Tabela~\ref{tab:comparacao-familias} reúne a melhor variante de cada família, selecionada pelo kappa de validação.
 
 \begin{table}[!htb]
 	\centering
-	\caption{Melhor arquitetura de cada família e respectivo desempenho no conjunto de teste, com intervalos de confiança de 95\% estimados por \textit{bootstrap}.}
+	\small
+	\caption{Desempenho da melhor arquitetura de cada família no conjunto de teste. Entre colchetes, o intervalo de confiança de 95\% por \textit{bootstrap}.}
 	\label{tab:comparacao-familias}
-	\resizebox{\textwidth}{!}{%
-		\begin{tabular}{llcccccc}
-			\toprule
-			\textbf{Família} & \textbf{Melhor variante} & $\kappa_{\text{quad}}$ & \textbf{Acc} & $\text{Acc}_{\pm 1}$ & \textbf{Macro-P} & \textbf{Macro-R} & \textbf{Macro-F1} \\
-			\midrule
-			\multirow{2}{*}{EfficientNet} & \multirow{2}{*}{--} & -- & -- & -- & -- & -- & -- \\
-			 & & [--; --] & [--; --] & [--; --] & [--; --] & [--; --] & [--; --] \\
-			\midrule
-			\multirow{2}{*}{ConvNeXt} & \multirow{2}{*}{--} & -- & -- & -- & -- & -- & -- \\
-			 & & [--; --] & [--; --] & [--; --] & [--; --] & [--; --] & [--; --] \\
-			\midrule
-			\multirow{2}{*}{Swin} & \multirow{2}{*}{--} & -- & -- & -- & -- & -- & -- \\
-			 & & [--; --] & [--; --] & [--; --] & [--; --] & [--; --] & [--; --] \\
-			\midrule
-			\multirow{2}{*}{ResNet} & \multirow{2}{*}{--} & -- & -- & -- & -- & -- & -- \\
-			 & & [--; --] & [--; --] & [--; --] & [--; --] & [--; --] & [--; --] \\
-			\midrule
-			\multirow{2}{*}{DenseNet} & \multirow{2}{*}{--} & -- & -- & -- & -- & -- & -- \\
-			 & & [--; --] & [--; --] & [--; --] & [--; --] & [--; --] & [--; --] \\
-			\bottomrule
-		\end{tabular}%
-	}
-	\\ \footnotesize A segunda linha de cada família contém o intervalo de confiança de 95\% da métrica imediatamente acima.
+	\setlength{\tabcolsep}{5pt}
+	\begin{tabular}{lccccc}
+		\toprule
+		\textbf{Melhor variante} & \textbf{QWK} & \textbf{Acurácia} & \textbf{Precision} & \textbf{Recall} & \textbf{F1 Score} \\
+		\midrule
+		EfficientNet-B1 & \shortstack[c]{0.892\\ {\footnotesize [0.872; 0.909]}} & \shortstack[c]{0.731\\ {\footnotesize [0.708; 0.752]}} & \shortstack[c]{0.696\\ {\footnotesize [0.671; 0.721]}} & \shortstack[c]{0.678\\ {\footnotesize [0.653; 0.702]}} & \shortstack[c]{0.683\\ {\footnotesize [0.657; 0.705]}} \\
+		\midrule
+		ConvNeXt-Tiny & \shortstack[c]{0.869\\ {\footnotesize [0.846; 0.890]}} & \shortstack[c]{0.693\\ {\footnotesize [0.670; 0.715]}} & \shortstack[c]{0.635\\ {\footnotesize [0.612; 0.660]}} & \shortstack[c]{0.635\\ {\footnotesize [0.612; 0.660]}} & \shortstack[c]{0.634\\ {\footnotesize [0.610; 0.659]}} \\
+		\midrule
+		Swin-Base & \shortstack[c]{0.878\\ {\footnotesize [0.856; 0.897]}} & \shortstack[c]{0.710\\ {\footnotesize [0.687; 0.732]}} & \shortstack[c]{0.664\\ {\footnotesize [0.640; 0.688]}} & \shortstack[c]{0.651\\ {\footnotesize [0.627; 0.676]}} & \shortstack[c]{0.655\\ {\footnotesize [0.631; 0.680]}} \\
+		\midrule
+		ResNet-18 & \shortstack[c]{0.878\\ {\footnotesize [0.857; 0.896]}} & \shortstack[c]{0.686\\ {\footnotesize [0.664; 0.710]}} & \shortstack[c]{0.637\\ {\footnotesize [0.612; 0.664]}} & \shortstack[c]{0.631\\ {\footnotesize [0.606; 0.657]}} & \shortstack[c]{0.633\\ {\footnotesize [0.607; 0.659]}} \\
+		\midrule
+		DenseNet-201 & \shortstack[c]{0.879\\ {\footnotesize [0.858; 0.898]}} & \shortstack[c]{0.684\\ {\footnotesize [0.661; 0.708]}} & \shortstack[c]{0.632\\ {\footnotesize [0.607; 0.658]}} & \shortstack[c]{0.627\\ {\footnotesize [0.601; 0.654]}} & \shortstack[c]{0.629\\ {\footnotesize [0.603; 0.654]}} \\
+		\bottomrule
+	\end{tabular}
 \end{table}
 
-\pendente{análise comparativa entre as famílias. A discussão deve tratar explicitamente: (i) quais diferenças entre famílias sobrevivem à sobreposição dos intervalos de confiança e quais não sobrevivem (diferenças cujos intervalos se sobrepõem não devem ser apresentadas como superioridade); (ii) a relação entre escala do modelo e desempenho, verificando se a tendência de saturação ou degradação com o aumento da capacidade, observada no estudo preliminar, se confirma sob hiperparâmetros otimizados individualmente; (iii) o comportamento do paradigma de atenção (Swin) frente aos convolucionais, à luz do volume de dados disponível; e (iv) a distribuição dos erros de cada família, e não apenas as métricas agregadas.}
+Entre as melhores variantes das cinco famílias, a EfficientNet-B1 apresentou os maiores valores pontuais em todas as métricas reportadas. Obteve $\kappa_{\text{quad}}$ de $0{,}893$ na validação e $0{,}892$ no teste, além de Acc de $0{,}731$ nas duas etapas e F1 Score de $0{,}685$ e $0{,}683$, respectivamente. As demais famílias também alcançaram valores elevados de kappa, mas ficaram abaixo da B1 nos valores pontuais apresentados na tabela. Como os intervalos de confiança de 95\% se sobrepõem, essa liderança é descritiva; os intervalos, por si só, não permitem afirmar que as diferenças sejam estatisticamente significativas. A EfficientNet-B1 também é a mais econômica entre as arquiteturas selecionadas, com cerca de 7{,}8 milhões de parâmetros, o que reforça sua vantagem prática neste conjunto de resultados.
+
+A variação entre configurações também diferiu conforme a família: a amplitude dos kappas de teste foi de $0{,}009$ na DenseNet e de $0{,}032$ na ResNet. Esses valores complementam a comparação entre as melhores variantes e indicam que a estabilidade dos resultados não foi igual entre as famílias.
+
+A Figura~\ref{fig:cm-familias-teste} mostra as matrizes de confusão normalizadas por linha: cada linha reúne as lâminas de um mesmo grau ISUP real, e a diagonal indica a proporção corretamente classificada. Os modelos acertaram entre 88,7\% e 92,8\% das lâminas ISUP 0. O ISUP 2 foi mais desafiador, com acertos entre 42,5\% e 50,0\%; os erros ocorreram principalmente nos graus vizinhos, ISUP 1 e ISUP 3. Mesmo assim, os erros de dois ou mais graus foram pouco frequentes, variando de 5,5\% na EfficientNet-B1 a 6,7\% na ConvNeXt-Tiny. No ISUP 5, a ConvNeXt-Tiny classificou corretamente 72,3\% das lâminas reais dessa classe, enquanto 81,9\% das lâminas que a EfficientNet-B1 classificou como ISUP 5 eram, de fato, desse grau, indicando desempenhos complementares nessa classe.
+
+
 
 \begin{figure}[!htb]
 	\centering
-	\pendente{figura comparando as cinco famílias, por exemplo, dispersão de kappa contra número de parâmetros, com barras de erro correspondentes aos intervalos de confiança de 95\%.}
-	\caption{Compromisso entre desempenho preditivo e custo computacional entre as famílias avaliadas.}
-	\label{fig:comparacao-familias}
+	\scriptsize
+	\setlength{\tabcolsep}{2.5pt}
+	\renewcommand{\arraystretch}{1.25}
+	\begin{subfigure}{0.48\textwidth}
+		\centering
+		\resizebox{\linewidth}{!}{%
+		\begin{tabular}{c|cccccc}
+			 & 0 & 1 & 2 & 3 & 4 & 5 \\
+			\hline
+			0 & \cellcolor{blue!50}\textbf{0.914} & \cellcolor{blue!4}0.065 & \cellcolor{blue!1}0.009 & \cellcolor{blue!0}0.007 & \cellcolor{blue!0}0.002 & \cellcolor{blue!0}0.002 \\
+			1 & \cellcolor{blue!5}0.085 & \cellcolor{blue!45}\textbf{0.815} & \cellcolor{blue!4}0.080 & \cellcolor{blue!1}0.018 & \cellcolor{blue!0}0.003 & \cellcolor{blue!0}0.000 \\
+			2 & \cellcolor{blue!1}0.010 & \cellcolor{blue!19}0.340 & \cellcolor{blue!25}0.455 & \cellcolor{blue!8}0.145 & \cellcolor{blue!3}0.050 & \cellcolor{blue!0}0.000 \\
+			3 & \cellcolor{blue!1}0.022 & \cellcolor{blue!2}0.043 & \cellcolor{blue!7}0.119 & \cellcolor{blue!34}\textbf{0.611} & \cellcolor{blue!8}0.151 & \cellcolor{blue!3}0.054 \\
+			4 & \cellcolor{blue!2}0.037 & \cellcolor{blue!1}0.027 & \cellcolor{blue!3}0.048 & \cellcolor{blue!10}0.176 & \cellcolor{blue!35}\textbf{0.631} & \cellcolor{blue!4}0.080 \\
+			5 & \cellcolor{blue!1}0.022 & \cellcolor{blue!1}0.016 & \cellcolor{blue!0}0.000 & \cellcolor{blue!3}0.049 & \cellcolor{blue!15}0.272 & \cellcolor{blue!35}\textbf{0.641} \\
+		\end{tabular}%
+		}
+		\caption{EfficientNet-B1}
+	\end{subfigure}\hfill
+	\begin{subfigure}{0.48\textwidth}
+		\centering
+		\resizebox{\linewidth}{!}{%
+		\begin{tabular}{c|cccccc}
+			 & 0 & 1 & 2 & 3 & 4 & 5 \\
+			\hline
+			0 & \cellcolor{blue!51}\textbf{0.928} & \cellcolor{blue!2}0.042 & \cellcolor{blue!1}0.012 & \cellcolor{blue!1}0.009 & \cellcolor{blue!0}0.005 & \cellcolor{blue!0}0.005 \\
+			1 & \cellcolor{blue!7}0.128 & \cellcolor{blue!41}\textbf{0.737} & \cellcolor{blue!7}0.120 & \cellcolor{blue!1}0.015 & \cellcolor{blue!0}0.000 & \cellcolor{blue!0}0.000 \\
+			2 & \cellcolor{blue!1}0.010 & \cellcolor{blue!15}0.280 & \cellcolor{blue!26}0.480 & \cellcolor{blue!10}0.180 & \cellcolor{blue!2}0.035 & \cellcolor{blue!1}0.015 \\
+			3 & \cellcolor{blue!2}0.032 & \cellcolor{blue!1}0.027 & \cellcolor{blue!7}0.135 & \cellcolor{blue!26}0.476 & \cellcolor{blue!12}0.227 & \cellcolor{blue!6}0.103 \\
+			4 & \cellcolor{blue!3}0.048 & \cellcolor{blue!2}0.032 & \cellcolor{blue!2}0.037 & \cellcolor{blue!9}0.155 & \cellcolor{blue!26}0.465 & \cellcolor{blue!14}0.262 \\
+			5 & \cellcolor{blue!2}0.038 & \cellcolor{blue!1}0.011 & \cellcolor{blue!1}0.016 & \cellcolor{blue!3}0.060 & \cellcolor{blue!8}0.152 & \cellcolor{blue!40}\textbf{0.723} \\
+		\end{tabular}%
+		}
+		\caption{ConvNeXt-Tiny}
+	\end{subfigure}
+
+	\medskip
+	\begin{subfigure}{0.48\textwidth}
+		\centering
+		\resizebox{\linewidth}{!}{%
+		\begin{tabular}{c|cccccc}
+			 & 0 & 1 & 2 & 3 & 4 & 5 \\
+			\hline
+			0 & \cellcolor{blue!50}\textbf{0.917} & \cellcolor{blue!3}0.053 & \cellcolor{blue!1}0.012 & \cellcolor{blue!0}0.005 & \cellcolor{blue!1}0.009 & \cellcolor{blue!0}0.005 \\
+			1 & \cellcolor{blue!4}0.073 & \cellcolor{blue!44}\textbf{0.794} & \cellcolor{blue!7}0.120 & \cellcolor{blue!1}0.010 & \cellcolor{blue!0}0.000 & \cellcolor{blue!0}0.003 \\
+			2 & \cellcolor{blue!1}0.015 & \cellcolor{blue!16}0.295 & \cellcolor{blue!28}\textbf{0.500} & \cellcolor{blue!9}0.170 & \cellcolor{blue!1}0.015 & \cellcolor{blue!0}0.005 \\
+			3 & \cellcolor{blue!1}0.027 & \cellcolor{blue!3}0.054 & \cellcolor{blue!6}0.114 & \cellcolor{blue!29}\textbf{0.535} & \cellcolor{blue!12}0.216 & \cellcolor{blue!3}0.054 \\
+			4 & \cellcolor{blue!1}0.021 & \cellcolor{blue!3}0.048 & \cellcolor{blue!1}0.021 & \cellcolor{blue!11}0.198 & \cellcolor{blue!32}\textbf{0.588} & \cellcolor{blue!7}0.123 \\
+			5 & \cellcolor{blue!1}0.027 & \cellcolor{blue!1}0.011 & \cellcolor{blue!1}0.011 & \cellcolor{blue!6}0.103 & \cellcolor{blue!15}0.277 & \cellcolor{blue!31}\textbf{0.571} \\
+		\end{tabular}%
+		}
+		\caption{Swin-Base}
+	\end{subfigure}\hfill
+	\begin{subfigure}{0.48\textwidth}
+		\centering
+		\resizebox{\linewidth}{!}{%
+		\begin{tabular}{c|cccccc}
+			 & 0 & 1 & 2 & 3 & 4 & 5 \\
+			\hline
+			0 & \cellcolor{blue!49}\textbf{0.887} & \cellcolor{blue!5}0.083 & \cellcolor{blue!0}0.005 & \cellcolor{blue!1}0.012 & \cellcolor{blue!1}0.012 & \cellcolor{blue!0}0.002 \\
+			1 & \cellcolor{blue!6}0.113 & \cellcolor{blue!42}\textbf{0.759} & \cellcolor{blue!5}0.098 & \cellcolor{blue!1}0.025 & \cellcolor{blue!0}0.005 & \cellcolor{blue!0}0.000 \\
+			2 & \cellcolor{blue!1}0.015 & \cellcolor{blue!16}0.290 & \cellcolor{blue!23}0.425 & \cellcolor{blue!12}0.210 & \cellcolor{blue!3}0.055 & \cellcolor{blue!0}0.005 \\
+			3 & \cellcolor{blue!1}0.022 & \cellcolor{blue!3}0.054 & \cellcolor{blue!8}0.151 & \cellcolor{blue!25}0.449 & \cellcolor{blue!15}0.270 & \cellcolor{blue!3}0.054 \\
+			4 & \cellcolor{blue!2}0.032 & \cellcolor{blue!1}0.027 & \cellcolor{blue!2}0.043 & \cellcolor{blue!8}0.144 & \cellcolor{blue!32}\textbf{0.583} & \cellcolor{blue!9}0.171 \\
+			5 & \cellcolor{blue!1}0.016 & \cellcolor{blue!1}0.016 & \cellcolor{blue!1}0.011 & \cellcolor{blue!3}0.060 & \cellcolor{blue!12}0.212 & \cellcolor{blue!38}\textbf{0.685} \\
+		\end{tabular}%
+		}
+		\caption{ResNet-18}
+	\end{subfigure}
+
+	\medskip
+	\begin{subfigure}{0.48\textwidth}
+		\centering
+		\resizebox{\linewidth}{!}{%
+		\begin{tabular}{c|cccccc}
+			 & 0 & 1 & 2 & 3 & 4 & 5 \\
+			\hline
+			0 & \cellcolor{blue!50}\textbf{0.903} & \cellcolor{blue!4}0.072 & \cellcolor{blue!1}0.012 & \cellcolor{blue!1}0.012 & \cellcolor{blue!0}0.002 & \cellcolor{blue!0}0.000 \\
+			1 & \cellcolor{blue!5}0.090 & \cellcolor{blue!41}\textbf{0.744} & \cellcolor{blue!7}0.133 & \cellcolor{blue!2}0.028 & \cellcolor{blue!0}0.003 & \cellcolor{blue!0}0.003 \\
+			2 & \cellcolor{blue!1}0.015 & \cellcolor{blue!11}0.205 & \cellcolor{blue!26}0.475 & \cellcolor{blue!14}0.255 & \cellcolor{blue!2}0.040 & \cellcolor{blue!1}0.010 \\
+			3 & \cellcolor{blue!1}0.027 & \cellcolor{blue!2}0.038 & \cellcolor{blue!8}0.141 & \cellcolor{blue!25}0.449 & \cellcolor{blue!18}0.319 & \cellcolor{blue!1}0.027 \\
+			4 & \cellcolor{blue!1}0.021 & \cellcolor{blue!2}0.032 & \cellcolor{blue!3}0.053 & \cellcolor{blue!9}0.155 & \cellcolor{blue!30}\textbf{0.551} & \cellcolor{blue!10}0.187 \\
+			5 & \cellcolor{blue!1}0.027 & \cellcolor{blue!1}0.022 & \cellcolor{blue!1}0.016 & \cellcolor{blue!3}0.060 & \cellcolor{blue!13}0.234 & \cellcolor{blue!35}\textbf{0.641} \\
+		\end{tabular}%
+		}
+		\caption{DenseNet-201}
+	\end{subfigure}
+	\caption{Matrizes de confusão das melhores arquiteturas por família no teste.}
+	\label{fig:cm-familias-teste}
 \end{figure}
 
-\begin{figure}[!htb]
-	\centering
-	\pendente{matrizes de confusão normalizadas da melhor arquitetura de cada família.}
-	\caption{Matrizes de confusão normalizadas das melhores arquiteturas de cada família.}
-	\label{fig:cm-familias}
-\end{figure}
 
 \FloatBarrier
 
 \section{Estudo de Espaços de Cores}
 \label{sec:cores-resultados}
 
-Esta seção reporta o efeito da codificação cromática da imagem de entrada sobre o desempenho de graduação, respondendo à QP5. Conforme o protocolo da Seção~\ref{sec:cores-metodo}, o estudo foi conduzido sobre a melhor arquitetura de cada família, mantidos os hiperparâmetros selecionados na configuração RGB de referência, de modo que a única variável alterada seja a codificação da entrada.
+Cada arquitetura foi retreinada uma vez para cada codificação de cor, usando os hiperparâmetros selecionados para RGB (Seção~\ref{sec:cores-metodo}). O experimento abrangeu cinco famílias. Na condição CLAHE, as imagens foram convertidas de RGB para CIELUV, o CLAHE foi aplicado ao canal \(L^{*}\), e o resultado foi convertido novamente para RGB. A Figura~\ref{fig:espacos-cores} apresenta exemplos das codificações avaliadas, e a Tabela~\ref{tab:res-espacos-cores} reúne os resultados no conjunto de teste.
+
+\begin{figure}[!htb]
+	\centering
+	\includegraphics[width=0.8\textwidth]{figuras/espacos-cores.png}
+	\caption{Exemplo de recorte histológico nas seis codificações de cor avaliadas.}
+	\label{fig:espacos-cores}
+\end{figure}
 
 \begin{table}[!htb]
 	\centering
-	\caption{Desempenho no conjunto de teste sob diferentes espaços de cores, para a melhor arquitetura de cada família. A linha RGB corresponde à configuração de referência.}
+	\footnotesize
+	\caption{Desempenho das arquiteturas por codificação de cor no conjunto de teste.}
 	\label{tab:res-espacos-cores}
-	\resizebox{\textwidth}{!}{%
-		\begin{tabular}{llcccccc}
-			\toprule
-			\textbf{Família} & \textbf{Espaço de cores} & $\kappa_{\text{quad}}$ & \textbf{Acc} & $\text{Acc}_{\pm 1}$ & \textbf{Macro-P} & \textbf{Macro-R} & \textbf{Macro-F1} \\
-			\midrule
-			\multirow{6}{*}{EfficientNet}
-			 & RGB (referência)      & -- & -- & -- & -- & -- & -- \\
-			 & XYZ                   & -- & -- & -- & -- & -- & -- \\
-			 & HED                   & -- & -- & -- & -- & -- & -- \\
-			 & HSV                   & -- & -- & -- & -- & -- & -- \\
-			 & LUV                   & -- & -- & -- & -- & -- & -- \\
-			 & LUV + CLAHE ($L^{*}$) & -- & -- & -- & -- & -- & -- \\
-			\midrule
-			\multirow{6}{*}{ConvNeXt}
-			 & RGB (referência)      & -- & -- & -- & -- & -- & -- \\
-			 & XYZ                   & -- & -- & -- & -- & -- & -- \\
-			 & HED                   & -- & -- & -- & -- & -- & -- \\
-			 & HSV                   & -- & -- & -- & -- & -- & -- \\
-			 & LUV                   & -- & -- & -- & -- & -- & -- \\
-			 & LUV + CLAHE ($L^{*}$) & -- & -- & -- & -- & -- & -- \\
-			\midrule
-			\multirow{6}{*}{Swin}
-			 & RGB (referência)      & -- & -- & -- & -- & -- & -- \\
-			 & XYZ                   & -- & -- & -- & -- & -- & -- \\
-			 & HED                   & -- & -- & -- & -- & -- & -- \\
-			 & HSV                   & -- & -- & -- & -- & -- & -- \\
-			 & LUV                   & -- & -- & -- & -- & -- & -- \\
-			 & LUV + CLAHE ($L^{*}$) & -- & -- & -- & -- & -- & -- \\
-			\midrule
-			\multirow{6}{*}{ResNet}
-			 & RGB (referência)      & -- & -- & -- & -- & -- & -- \\
-			 & XYZ                   & -- & -- & -- & -- & -- & -- \\
-			 & HED                   & -- & -- & -- & -- & -- & -- \\
-			 & HSV                   & -- & -- & -- & -- & -- & -- \\
-			 & LUV                   & -- & -- & -- & -- & -- & -- \\
-			 & LUV + CLAHE ($L^{*}$) & -- & -- & -- & -- & -- & -- \\
-			\midrule
-			\multirow{6}{*}{DenseNet}
-			 & RGB (referência)      & -- & -- & -- & -- & -- & -- \\
-			 & XYZ                   & -- & -- & -- & -- & -- & -- \\
-			 & HED                   & -- & -- & -- & -- & -- & -- \\
-			 & HSV                   & -- & -- & -- & -- & -- & -- \\
-			 & LUV                   & -- & -- & -- & -- & -- & -- \\
-			 & LUV + CLAHE ($L^{*}$) & -- & -- & -- & -- & -- & -- \\
-			\bottomrule
-		\end{tabular}%
-	}
+	\setlength{\tabcolsep}{5pt}
+	\begin{tabular}{llcccccc}
+		\toprule
+		\textbf{Família} & \textbf{Codificação} & \textbf{QWK} & \textbf{Acurácia} & \textbf{Acc$_{\pm 1}$} & \textbf{Precision} & \textbf{Recall} & \textbf{F1 Score} \\
+		\midrule
+		\multirow{6}{*}{EfficientNet-B1} & RGB$^{\dagger}$ & \textbf{0.892} & \textbf{0.731} & \textbf{0.945} & \textbf{0.696} & \textbf{0.678} & \textbf{0.683} \\
+		\cmidrule(lr){2-8}
+		 & XYZ & 0.872 & 0.693 & 0.933 & 0.643 & 0.630 & 0.633 \\
+		\cmidrule(lr){2-8}
+		 & HED & 0.850 & 0.643 & 0.916 & 0.593 & 0.595 & 0.593 \\
+		\cmidrule(lr){2-8}
+		 & HSV & 0.871 & 0.687 & 0.936 & 0.653 & 0.637 & 0.642 \\
+		\cmidrule(lr){2-8}
+		 & LUV & 0.873 & 0.703 & 0.929 & 0.656 & 0.651 & 0.654 \\
+		\cmidrule(lr){2-8}
+		 & CLAHE ($L^{*}$) & 0.880 & 0.728 & 0.941 & 0.688 & 0.674 & 0.679 \\
+		\midrule
+		\multirow{6}{*}{ConvNeXt-Tiny} & RGB$^{\dagger}$ & 0.869 & \textbf{0.693} & 0.933 & \textbf{0.635} & \textbf{0.635} & \textbf{0.634} \\
+		\cmidrule(lr){2-8}
+		 & XYZ & 0.872 & 0.687 & 0.933 & 0.627 & 0.623 & 0.624 \\
+		\cmidrule(lr){2-8}
+		 & HED & \textbf{0.876} & 0.684 & \textbf{0.939} & 0.626 & 0.625 & 0.623 \\
+		\cmidrule(lr){2-8}
+		 & HSV & 0.846 & 0.644 & 0.920 & 0.579 & 0.574 & 0.571 \\
+		\cmidrule(lr){2-8}
+		 & LUV & 0.847 & 0.628 & 0.913 & 0.552 & 0.558 & 0.550 \\
+		\cmidrule(lr){2-8}
+		 & CLAHE ($L^{*}$) & 0.865 & 0.679 & 0.933 & 0.620 & 0.619 & 0.618 \\
+		\midrule
+		\multirow{6}{*}{Swin-Base} & RGB$^{\dagger}$ & 0.878 & \textbf{0.710} & 0.940 & \textbf{0.664} & \textbf{0.651} & \textbf{0.655} \\
+		\cmidrule(lr){2-8}
+		 & XYZ & 0.866 & 0.682 & 0.936 & 0.647 & 0.631 & 0.634 \\
+		\cmidrule(lr){2-8}
+		 & HED & 0.870 & 0.694 & \textbf{0.943} & 0.645 & 0.635 & 0.638 \\
+		\cmidrule(lr){2-8}
+		 & HSV & 0.847 & 0.663 & 0.921 & 0.621 & 0.610 & 0.613 \\
+		\cmidrule(lr){2-8}
+		 & LUV & 0.841 & 0.625 & 0.919 & 0.554 & 0.554 & 0.550 \\
+		\cmidrule(lr){2-8}
+		 & CLAHE ($L^{*}$) & \textbf{0.879} & 0.702 & 0.939 & 0.653 & 0.647 & 0.648 \\
+		\midrule
+		\multirow{6}{*}{ResNet-18} & RGB$^{\dagger}$ & \textbf{0.878} & \textbf{0.686} & \textbf{0.936} & \textbf{0.637} & \textbf{0.631} & \textbf{0.633} \\
+		\cmidrule(lr){2-8}
+		 & XYZ & 0.856 & 0.652 & 0.926 & 0.598 & 0.597 & 0.595 \\
+		\cmidrule(lr){2-8}
+		 & HED & 0.841 & 0.605 & 0.911 & 0.560 & 0.544 & 0.550 \\
+		\cmidrule(lr){2-8}
+		 & HSV & 0.856 & 0.660 & 0.923 & 0.611 & 0.603 & 0.607 \\
+		\cmidrule(lr){2-8}
+		 & LUV & 0.852 & 0.675 & 0.915 & 0.615 & 0.615 & 0.613 \\
+		\cmidrule(lr){2-8}
+		 & CLAHE ($L^{*}$) & 0.860 & 0.665 & 0.925 & 0.602 & 0.603 & 0.599 \\
+		\midrule
+		\multirow{6}{*}{DenseNet-201} & RGB$^{\dagger}$ & \textbf{0.879} & \textbf{0.684} & \textbf{0.939} & \textbf{0.632} & \textbf{0.627} & \textbf{0.629} \\
+		\cmidrule(lr){2-8}
+		 & XYZ & 0.857 & 0.672 & 0.917 & 0.615 & 0.603 & 0.602 \\
+		\cmidrule(lr){2-8}
+		 & HED & 0.844 & 0.619 & 0.888 & 0.546 & 0.562 & 0.547 \\
+		\cmidrule(lr){2-8}
+		 & HSV & 0.841 & 0.633 & 0.907 & 0.576 & 0.568 & 0.570 \\
+		\cmidrule(lr){2-8}
+		 & LUV & 0.865 & 0.667 & 0.922 & 0.631 & 0.615 & 0.616 \\
+		\cmidrule(lr){2-8}
+		 & CLAHE ($L^{*}$) & 0.862 & 0.650 & 0.919 & 0.595 & 0.587 & 0.587 \\
+		\bottomrule
+	\end{tabular}
+	\\ \footnotesize Em negrito, o melhor valor de cada coluna dentro da arquitetura; $^{\dagger}$ codificação de referência.
 \end{table}
 
-\begin{figure}[!htb]
-	\centering
-	\pendente{figura com um mesmo \textit{patch} representado nos seis espaços de cores avaliados, permitindo a inspeção visual do efeito de cada transformação, em particular a separação entre informação nuclear e estromal no espaço HED e o efeito do realce de contraste na configuração LUV + CLAHE.}
-	\caption{Exemplo de um mesmo recorte histológico representado nos seis espaços de cores avaliados.}
-	\label{fig:exemplo-espacos-cores}
-\end{figure}
+Na validação, RGB apresentou o melhor desempenho nas cinco famílias. No teste, também foi a codificação mais consistente, liderando a maioria das métricas nas cinco arquiteturas. As exceções pontuais ocorreram no QWK: HED apresentou resultado ligeiramente superior na ConvNeXt-Tiny, e CLAHE, na Swin-Base.
 
-\begin{figure}[!htb]
-	\centering
-	\pendente{figura comparando o desempenho entre espaços de cores, agrupado por família, com barras de erro correspondentes aos intervalos de confiança de 95\%.}
-	\caption{Comparação do desempenho entre espaços de cores por família de arquiteturas.}
-	\label{fig:comparacao-espacos-cores}
-\end{figure}
-
-\pendente{análise dos resultados do estudo de espaços de cores. A discussão deve tratar: (i) se alguma codificação alternativa supera o RGB de forma que sobreviva aos intervalos de confiança, evitando apresentar como ganho diferenças da ordem da flutuação amostral; (ii) o comportamento específico do HED, única codificação fundamentada na física da coloração, e se sua motivação biológica se traduz em vantagem mensurável; (iii) se o efeito observado é consistente entre famílias ou específico de algum paradigma arquitetural; (iv) o efeito isolado do realce de contraste, obtido pelo contraste entre as linhas LUV e LUV + CLAHE; e (v) a leitura da incompatibilidade entre os pesos pré-treinados em RGB e as codificações alternativas, antecipada na Seção~\ref{sec:cores-metodo}, que impede atribuir um eventual desempenho inferior exclusivamente à menor informatividade da codificação.}
+Os resultados devem ser interpretados considerando que os hiperparâmetros foram selecionados para RGB e que os pesos pré-treinados também foram obtidos nessa codificação. Além disso, cada arquitetura foi treinada uma única vez por codificação. Portanto, este experimento compara as codificações sob uma configuração de treinamento comum, mas não permite concluir que as alternativas sejam intrinsecamente menos informativas que RGB.
 
 \FloatBarrier
 
 \section{Estudo da Composição da Imagem de Entrada}
 \label{sec:composicao-resultados}
 
-Esta seção reporta o efeito da geometria da imagem composta sobre o desempenho, respondendo à QP6. Ambas as variantes foram avaliadas sobre a melhor arquitetura da família EfficientNet, com os hiperparâmetros herdados da configuração de referência.
+A composição de referência organiza 36 recortes de $256 \times 256$ \textit{px} em uma grade $6 \times 6$, sem sobreposição, formando uma entrada de $1536 \times 1536$ \textit{px}. Como os recortes são ordenados pela densidade tecidual, recortes vizinhos no mosaico podem corresponder a regiões distantes da lâmina, criando fronteiras abruptas. Para avaliar se essa composição é adequada, foram testadas duas alternativas com a EfficientNet-B1 e os mesmos hiperparâmetros da referência.
+
+Na primeira alternativa, os recortes têm uma sobreposição de 25 \textit{px}, o que suaviza as fronteiras e reduz a entrada para $1411 \times 1411$ \textit{px}. Na segunda, a aresta dos recortes é reduzida para 75\% (192 \textit{px}), gerando 49 candidatos por lâmina, cada um com dimensões de $192 \times 192$ \textit{px}. Os 49 \textit{patches} de cada lâmina são organizados em uma grade $7 \times 7$, resultando em uma entrada de $1344 \times 1344$ \textit{px}. A Figura~\ref{fig:composicao-entrada} apresenta as três composições para a mesma lâmina, e a Tabela~\ref{tab:res-composicao} resume os resultados.
+
+\begin{figure}[!htb]
+	\centering
+	\includegraphics[width=\textwidth]{figuras/composicao-entrada.png}
+	\caption{Comparação visual das três composições da imagem de entrada.}
+	\label{fig:composicao-entrada}
+\end{figure}
 
 \begin{table}[!htb]
 	\centering
-	\caption{Desempenho no conjunto de teste sob diferentes composições da imagem de entrada.}
+	\caption{Desempenho da EfficientNet-B1 sob diferentes composições da entrada.}
 	\label{tab:res-composicao}
-	\resizebox{\textwidth}{!}{%
-		\begin{tabular}{lccccccccc}
-			\toprule
-			\textbf{Composição} & \textbf{Grade} & \textbf{Entrada (\textit{px})} & $\kappa_{\text{quad}}$ & \textbf{Acc} & $\text{Acc}_{\pm 1}$ & \textbf{Macro-P} & \textbf{Macro-R} & \textbf{Macro-F1} & \textbf{Tempo/época} \\
-			\midrule
-			Referência (sem sobreposição)  & $6 \times 6$ & $1536 \times 1536$ & -- & -- & -- & -- & -- & -- & -- \\
-			Sobreposição de 10\%           & $6 \times 6$ & $1411 \times 1411$ & -- & -- & -- & -- & -- & -- & -- \\
-			\textit{Resize} 25\% + 49 rec. & $7 \times 7$ & $448 \times 448$   & -- & -- & -- & -- & -- & -- & -- \\
-			\bottomrule
-		\end{tabular}%
-	}
+	\small
+	\setlength{\tabcolsep}{5pt}
+	\begin{tabular}{llcccccc}
+		\toprule
+		\textbf{Composição} & \textbf{Entrada (\textit{px})} & $\kappa_{\text{quad}}$ & \textbf{Acc} & $\text{Acc}_{\pm 1}$ & \textbf{Precision} & \textbf{Recall} & \textbf{F1 Score} \\
+		\midrule
+		Referência & $1536 \times 1536$ & 0.892 & 0.731 & 0.945 & 0.696 & 0.678 & 0.683 \\
+		Sobreposição de 25 \textit{px} & $1411 \times 1411$ & 0.885 & 0.724 & 0.945 & 0.684 & 0.666 & 0.673 \\
+		\textit{Resize} 75\% & $1344 \times 1344$ & 0.862 & 0.664 & 0.922 & 0.608 & 0.596 & 0.597 \\
+		\bottomrule
+	\end{tabular}
 \end{table}
 
-\subsection{Sobreposição entre Recortes}
-\label{sub:res-overlap}
+A composição com sobreposição de 25 \textit{px} reduz o número de pixels da entrada em 15,6\% em relação à referência. Seu kappa no teste foi $0{,}885$, ante $0{,}892$ para a referência. A acurácia para erros de até um grau ($\text{Acc}_{\pm 1}$) permaneceu em $0{,}945$ nas duas condições, correspondendo a 5,5\% de erros não adjacentes. Como essa composição altera tanto as fronteiras entre os recortes quanto a área total da entrada, não é possível atribuir o resultado a apenas um desses fatores.
 
-\pendente{análise do efeito da sobreposição de 10\%. A discussão deve reconhecer explicitamente que o experimento altera dois fatores simultaneamente (a suavização das fronteiras entre recortes e a redução de 15,6\% na área da entrada), de modo que um eventual ganho não pode ser atribuído isoladamente à suavização, nem uma eventual perda à redução de resolução. Caso o resultado seja indistinguível do de referência, esse é em si um achado relevante: indicaria que as descontinuidades entre recortes justapostos, embora artificiais, não constituem obstáculo à extração de características.}
+Na composição com recortes reduzidos, os 49 \textit{patches} de $192 \times 192$ \textit{px} formam uma entrada de $1344 \times 1344$ \textit{px}. O kappa no teste foi $0{,}862$, uma diferença de $-0{,}030$ em relação à referência, com intervalo de confiança de $[-0{,}044;\,-0{,}015]$. A acurácia caiu de $0{,}731$ para $0{,}664$, e a proporção de erros não adjacentes aumentou de 5,5\% para 7,8\%. A redução também foi observada nos graus intermediários: o F1 de validação para ISUP 3 passou de $0{,}580$ para $0{,}460$. Neste experimento, considerar 49 recortes não compensou a redução de desempenho observada.
 
-\begin{figure}[!htb]
-	\centering
-	\pendente{figura comparando a mesma lâmina composta sem sobreposição e com sobreposição de 10\%, com destaque ampliado para a região de fronteira entre dois recortes adjacentes.}
-	\caption{Comparação entre a composição justaposta e a composição com sobreposição de 10\%.}
-	\label{fig:exemplo-overlap}
-\end{figure}
-
-\subsection{Redimensionamento e Ampliação da Grade}
-\label{sub:res-resize}
-
-\pendente{análise do efeito do redimensionamento dos recortes a 25\% com ampliação da grade para 49 posições. A discussão deve centrar-se no compromisso entre cobertura espacial e resolução por recorte, e deve confrontar a diferença de desempenho com a diferença de custo: a entrada de $448 \times 448$ tem cerca de 8,5\% da área da entrada de referência. Uma perda pequena de desempenho a esse custo teria implicação prática direta sobre a viabilidade do método em hardware mais modesto, e deve ser reportada como tal.}
-
-\begin{figure}[!htb]
-	\centering
-	\pendente{figura comparando a mesma lâmina composta na configuração de referência (36 recortes a $256 \times 256$) e na variante redimensionada (49 recortes a $64 \times 64$).}
-	\caption{Comparação entre a composição de referência e a variante com redimensionamento e ampliação da grade.}
-	\label{fig:exemplo-resize}
-\end{figure}
+Assim, a composição de referência apresentou o melhor desempenho geral. A sobreposição reduziu o tamanho da entrada sem alterar a $\text{Acc}_{\pm 1}$, mas não superou a referência; já a composição com recortes reduzidos apresentou resultados inferiores nas principais métricas.
 
 \FloatBarrier
 
 \section{Avaliação do \textit{Ensemble}}
 \label{sec:ensemble-resultados}
 
-Abordagens de \textit{ensemble} são usadas para reduzir a variância das predições e aproveitar a complementaridade entre modelos. Esta seção reporta a avaliação das oito estratégias de combinação descritas na Seção~\ref{sub:estrategias-combinacao}, respondendo à QP7.
+As oito estratégias da Seção~\ref{sub:estrategias-combinacao} foram avaliadas sobre as probabilidades dos pontos de verificação RGB nos conjuntos de validação e de teste. Para evitar vazamento, os membros foram fixados \textit{a priori} pelo kappa de validação, os pesos são os kappas de validação dos membros, e os meta-aprendizes foram ajustados apenas na validação, sem validação cruzada; por isso, o kappa de validação deles não é reportado. As diferenças em relação à EfficientNet-B1 são pareadas (mesmas reamostragens para os dois modelos).
 
-\subsection{Diversidade entre os Modelos Candidatos}
-\label{sub:diversidade}
 
-O ganho de um \textit{ensemble} depende da diversidade dos erros dos modelos combinados: modelos que erram nas mesmas amostras não se complementam. Por isso, antes de avaliar as estratégias de agregação, mede-se a diversidade entre os modelos candidatos.
-
-\begin{table}[!htb]
-	\centering
-	\caption{Matriz de dupla falha entre os melhores modelos de cada família. Cada célula indica a proporção de amostras do conjunto de teste em que ambos os modelos erram simultaneamente.}
-	\label{tab:dupla-falha}
-	\begin{tabular}{lccccc}
-		\toprule
-		& \textbf{EffNet} & \textbf{ConvNeXt} & \textbf{Swin} & \textbf{ResNet} & \textbf{DenseNet} \\
-		\midrule
-		EfficientNet & -- & -- & -- & -- & -- \\
-		ConvNeXt     & -- & -- & -- & -- & -- \\
-		Swin         & -- & -- & -- & -- & -- \\
-		ResNet       & -- & -- & -- & -- & -- \\
-		DenseNet     & -- & -- & -- & -- & -- \\
-		\bottomrule
-	\end{tabular}
-\end{table}
-
-\pendente{análise da diversidade entre modelos. Verificar se a hipótese antecipada na Seção~\ref{sec:ensemble} se confirma: modelos de paradigmas distintos apresentam menor taxa de dupla falha do que variantes de uma mesma família? Essa verificação é o que fundamenta a escolha entre uma composição intrafamília e uma composição interfamílias.}
 
 \subsection{Composição do \textit{Ensemble}}
 \label{sub:composicao-ensemble}
 
-\pendente{definir e justificar a composição adotada, contrastando o \textit{ensemble} intrafamília com o interfamílias, e reportar quais modelos integram o conjunto $\mathcal{E}$ em cada caso, bem como os respectivos kappas de validação, que são os pesos utilizados pelas estratégias \texttt{weighted\_mean} e \texttt{weighted\_vote}.}
+Foram avaliadas duas composições de comitê. A composição intrafamília reuniu as três melhores variantes da EfficientNet (B1, B7 e B6), enquanto a composição interfamílias reuniu a melhor variante de cada família: EfficientNet-B1, ConvNeXt-Tiny, Swin-Base, ResNet-18 e DenseNet-201.
+
+Ao analisar os resultados individuais, não houve divergência significativa entre os melhores modelos; assim, os pesos atribuídos aos modelos foram praticamente uniformes. Por isso, as estratégias \texttt{mean} e \texttt{weighted\_mean} produziram resultados semelhantes na composição intrafamília e diferiram em apenas uma lâmina na composição interfamília. Na validação, a estratégia \texttt{mean} obteve kappa de $0{,}898$ na composição intrafamília e de $0{,}899$ na interfamília, em comparação com $0{,}893$ da EfficientNet-B1 isolada. Como o desempenho das duas composições foi semelhante, adotou-se a intrafamília, por utilizar três modelos em vez de cinco.
+
+A Tabela~\ref{tab:ensemble_results} compara, no conjunto de teste, as oito estratégias de combinação aplicadas às duas composições. A diferença pareada de kappa é calculada em relação à EfficientNet-B1. No gráfico, os quadrados representam o comitê intrafamília, os triângulos representam o comitê interfamílias e o círculo com linha tracejada representa a EfficientNet-B1 isolada.
 
 \begin{table}[!htb]
 	\centering
-	\caption{Membros do \textit{ensemble} e respectivos pesos de ponderação, derivados do kappa quadrático obtido no conjunto de validação.}
-	\label{tab:membros-ensemble}
-	\begin{tabular}{llcc}
+	\caption{Desempenho das oito estratégias de combinação nas duas composições de \textit{ensemble}.}
+	\label{tab:ensemble_results}
+	\resizebox{\textwidth}{!}{%
+		\begin{tabular}{llcccc}
+			\toprule
+			& & \multicolumn{2}{c}{\textbf{Intrafamília}} & \multicolumn{2}{c}{\textbf{Interfamílias}} \\
+			\cmidrule(lr){3-4} \cmidrule(lr){5-6}
+			\textbf{Grupo} & \textbf{Estratégia} & $\kappa_{\text{teste}}$ & $\Delta\kappa$ pareado & $\kappa_{\text{teste}}$ & $\Delta\kappa$ pareado \\
+			\midrule
+			Referência & EfficientNet-B1 & 0.892 & -- & 0.892 & -- \\
+			\midrule
+			\multirow{3}{*}{\textit{Soft}}
+			& \texttt{mean} & 0.892 & $-0.001$ & \textbf{0.896} & $+0.004$ \\
+			& \texttt{weighted\_mean} & 0.892 & $-0.001$ & \textbf{0.896} & $+0.004$ \\
+			& \texttt{max} & 0.885 & $-0.007$ & 0.868 & $-0.025$ \\
+			\midrule
+			\multirow{3}{*}{\textit{Hard}}
+			& \texttt{majority\_vote} & 0.894 & $+0.001$ & 0.890 & $-0.002$ \\
+			& \texttt{weighted\_vote} & \textbf{0.899} & $+0.006$ & 0.890 & $-0.003$ \\
+			& \texttt{median} & 0.894 & $+0.001$ & 0.892 & $-0.000$ \\
+			\midrule
+			\multirow{2}{*}{Meta-apr.}
+			& \texttt{boosting} & 0.889 & $-0.003$ & 0.888 & $-0.005$ \\
+			& \texttt{stacking\_lr} & 0.896 & $+0.004$ & \textbf{0.896} & $+0.004$ \\
+			\bottomrule
+		\end{tabular}%
+	}
+\end{table}
+
+Nenhuma estratégia apresentou vantagem consistente sobre a EfficientNet-B1. A média intrafamília, por exemplo, teve diferença pareada de $-0{,}001$ no teste, com intervalo de confiança que inclui zero. Entre as comparações apresentadas, apenas o voto ponderado intrafamília teve intervalo inteiramente acima de zero: diferença de $+0{,}006$ (IC de 95\%: $+0{,}0003$ a $+0{,}013$). Como o comitê tem três membros, essa estratégia equivale ao voto majoritário com desempate pela B1. Esse resultado deve ser interpretado com cautela: escolher a estratégia com base nele significaria usar o conjunto de teste para selecionar o método. No sentido oposto, o máximo interfamílias foi a única estratégia com desempenho significativamente inferior ao da B1, com diferença de $-0{,}025$ (IC de 95\%: $-0{,}040$ a $-0{,}009$).
+
+A validação foi usada para selecionar os pontos de verificação e os hiperparâmetros dos modelos. Por isso, o desempenho das combinações nesse conjunto pode refletir, em parte, o otimismo associado ao processo de seleção.
+
+O comportamento observado é compatível com as características de cada regra. O máximo tende a superestimar o grau: atribuiu o maior ISUP a 21,2\% das lâminas no comitê intrafamília e a 29,2\% no interfamílias, enquanto a média o fez em cerca de 11\% dos casos. Essa tendência aumentou a revocação do ISUP 5, mas reduziu a precisão dessa classe e a revocação do ISUP 0. Com três membros, o voto majoritário e a mediana produziram resultados equivalentes; houve empate em 3,0\% das lâminas.
+
+Entre os meta-aprendizes, o \textit{Gradient Boosting} não superou a regressão logística. Esta alcançou a maior acurácia na composição interfamílias ($0{,}765$), mas também produziu mais erros não adjacentes do que a média (86 contra 77). Por ser um classificador nominal, pode converter erros entre classes vizinhas em acertos exatos, mas também pode gerar erros entre graus distantes. Neste caso, o aumento da acurácia não foi acompanhado por melhora do kappa.
+
+\subsection{Busca Exaustiva de Comitês}
+\label{sub:busca-comites-resultados}
+
+A Tabela~\ref{tab:busca-comites} apresenta, para cada estratégia, o comitê com maior kappa de validação entre as combinações de quatro a oito modelos. A tabela também informa o desempenho desses comitês no conjunto de teste. Pelo critério de seleção adotado, escolheu-se a mediana de oito modelos: EfficientNet-B0, B1, B2, B3 e B7; ResNet-101 e ResNet-152; e Swin-Base. Esse comitê obteve kappa de $0{,}909$ na validação e de $0{,}898$ no teste. A Tabela~\ref{tab:busca-comites-metricas} detalha o desempenho do comitê selecionado nos dois conjuntos.
+
+\begin{table}[!htb]
+	\centering
+	\caption{Comitê de maior kappa de validação para cada estratégia, na busca exaustiva entre combinações de quatro a oito modelos. A primeira linha corresponde ao comitê selecionado.}
+	\label{tab:busca-comites}
+	\setlength{\tabcolsep}{4pt}
+	\begin{tabular}{@{}l p{9.0cm} c c c@{}}
 		\toprule
-		\textbf{Membro} & \textbf{Arquitetura} & $\kappa_{\text{val}}$ & \textbf{Peso normalizado} $\pi_m$ \\
+		\textbf{Estratégia} & \textbf{Modelos integrantes} & $n$ & $\kappa_{\text{val}}$ & $\kappa_{\text{teste}}$ \\
 		\midrule
-		-- & -- & -- & -- \\
-		-- & -- & -- & -- \\
-		-- & -- & -- & -- \\
+		\texttt{median} & EfficientNet-B0, B1, B2, B3 e B7; ResNet-101 e ResNet-152; Swin-Base & 8 & 0{,}909 & 0{,}898 \\
+		\texttt{weighted\_vote} & EfficientNet-B0, B1, B2 e B7; ConvNeXt-Large; ResNet-101 & 6 & 0{,}908 & 0{,}898 \\
+		\texttt{majority\_vote} & EfficientNet-B0, B1 e B2; ConvNeXt-Tiny e ConvNeXt-Base; ResNet-152 & 6 & 0{,}908 & 0{,}898 \\
+		\texttt{mean} & EfficientNet-B1 e B7; ConvNeXt-Base; Swin-Base; ResNet-18 e ResNet-101; DenseNet-201 & 7 & 0{,}907 & 0{,}901 \\
+		\texttt{weighted\_mean} & EfficientNet-B1 e B7; ConvNeXt-Base; Swin-Base; ResNet-18 e ResNet-101; DenseNet-201 & 7 & 0{,}907 & 0{,}902 \\
 		\bottomrule
 	\end{tabular}
 \end{table}
 
 \begin{table}[!htb]
 	\centering
-	\caption{Desempenho das composições de \textit{ensemble} avaliadas no conjunto de teste, sob a estratégia de média das probabilidades.}
-	\label{tab:composicoes-ensemble}
-	\resizebox{\textwidth}{!}{%
-		\begin{tabular}{llcccccc}
-			\toprule
-			\textbf{Composição} & \textbf{Membros} & $\kappa_{\text{quad}}$ & \textbf{Acc} & $\text{Acc}_{\pm 1}$ & \textbf{Macro-P} & \textbf{Macro-R} & \textbf{Macro-F1} \\
-			\midrule
-			Melhor modelo individual        & -- & -- & -- & -- & -- & -- & -- \\
-			\textit{Ensemble} intrafamília  & -- & -- & -- & -- & -- & -- & -- \\
-			\textit{Ensemble} interfamílias & -- & -- & -- & -- & -- & -- & -- \\
-			\bottomrule
-		\end{tabular}%
-	}
+	\caption{Desempenho do comitê selecionado.}
+	\label{tab:busca-comites-metricas}
+	\begin{tabular}{lcc}
+		\toprule
+		\textbf{Métrica} & \textbf{Validação} & \textbf{Teste} \\
+		\midrule
+		Kappa quadrático ponderado & 0{,}909 [0{,}892; 0{,}925] & 0{,}898 [0{,}879; 0{,}914] \\
+		Acurácia & 0{,}762 [0{,}741; 0{,}780] & 0{,}732 [0{,}708; 0{,}754] \\
+		Precisão macro & 0{,}732 [0{,}710; 0{,}755] & 0{,}702 [0{,}676; 0{,}724] \\
+		Revocação macro & 0{,}712 [0{,}688; 0{,}734] & 0{,}677 [0{,}652; 0{,}700] \\
+		F1 macro & 0{,}718 [0{,}694; 0{,}740] & 0{,}682 [0{,}656; 0{,}706] \\
+		\bottomrule
+	\end{tabular}
 \end{table}
 
-\FloatBarrier
-
-\subsection{Comparação entre as Estratégias de Combinação}
-\label{sub:estrategias-agregacao}
-
-A Tabela~\ref{tab:ensemble_results} consolida o desempenho das oito estratégias no conjunto de teste, agrupadas conforme a organização da Seção~\ref{sub:estrategias-combinacao}. A linha de referência corresponde ao melhor modelo individual, pois o ganho do \textit{ensemble} é medido em relação a ele, e não à média dos membros.
-
-\begin{table}[!htb]
-	\centering
-	\caption{Desempenho das oito estratégias de combinação no conjunto de teste, com intervalos de confiança de 95\% estimados por \textit{bootstrap}.}
-	\label{tab:ensemble_results}
-	\resizebox{\textwidth}{!}{%
-		\begin{tabular}{llcccccc}
-			\toprule
-			\textbf{Grupo} & \textbf{Estratégia} & $\kappa_{\text{quad}}$ & \textbf{Acc} & $\text{Acc}_{\pm 1}$ & \textbf{Macro-P} & \textbf{Macro-R} & \textbf{Macro-F1} \\
-			\midrule
-			Referência & Melhor modelo individual & -- & -- & -- & -- & -- & -- \\
-			\midrule
-			\multirow{3}{*}{\textit{Soft}}
-			 & \texttt{mean}           & -- & -- & -- & -- & -- & -- \\
-			 & \texttt{weighted\_mean} & -- & -- & -- & -- & -- & -- \\
-			 & \texttt{max}            & -- & -- & -- & -- & -- & -- \\
-			\midrule
-			\multirow{3}{*}{\textit{Hard}}
-			 & \texttt{majority\_vote} & -- & -- & -- & -- & -- & -- \\
-			 & \texttt{weighted\_vote} & -- & -- & -- & -- & -- & -- \\
-			 & \texttt{median}         & -- & -- & -- & -- & -- & -- \\
-			\midrule
-			\multirow{2}{*}{Meta-apr.}
-			 & \texttt{boosting}       & -- & -- & -- & -- & -- & -- \\
-			 & \texttt{stacking\_lr}   & -- & -- & -- & -- & -- & -- \\
-			\bottomrule
-		\end{tabular}%
-	}
-\end{table}
-
-\begin{table}[!htb]
-	\centering
-	\caption{Intervalos de confiança de 95\% do kappa quadrático e da acurácia para as estratégias de combinação.}
-	\label{tab:ensemble-ic}
-	\resizebox{\textwidth}{!}{%
-		\begin{tabular}{lcccccc}
-			\toprule
-			& \multicolumn{3}{c}{\textbf{Kappa Quadrático}} & \multicolumn{3}{c}{\textbf{Acurácia}} \\
-			\cmidrule(lr){2-4} \cmidrule(lr){5-7}
-			\textbf{Estratégia} & \textbf{Result.} & \textbf{Des. Pad.} & \textbf{IC 95\%} & \textbf{Result.} & \textbf{Des. Pad.} & \textbf{IC 95\%} \\
-			\midrule
-			\texttt{mean}           & -- & -- & -- & -- & -- & -- \\
-			\texttt{weighted\_mean} & -- & -- & -- & -- & -- & -- \\
-			\texttt{max}            & -- & -- & -- & -- & -- & -- \\
-			\texttt{majority\_vote} & -- & -- & -- & -- & -- & -- \\
-			\texttt{weighted\_vote} & -- & -- & -- & -- & -- & -- \\
-			\texttt{median}         & -- & -- & -- & -- & -- & -- \\
-			\texttt{boosting}       & -- & -- & -- & -- & -- & -- \\
-			\texttt{stacking\_lr}   & -- & -- & -- & -- & -- & -- \\
-			\bottomrule
-		\end{tabular}%
-	}
-\end{table}
-
-\FloatBarrier
-
-\subsubsection{Estratégias \textit{Soft}}
-
-\pendente{análise das três regras que combinam probabilidades. Verificar: (i) se a ponderação pelo kappa de validação produz ganho sobre a média simples, e relacionar o resultado à dispersão dos kappas de validação dos membros (pesos quase uniformes tornam as duas regras equivalentes por construção, conforme antecipado na Seção~\ref{sub:exemplo-ensemble}); (ii) se a regra do máximo exibe o viés sistemático em direção aos graus mais altos que sua construção assimétrica prevê, o que deve manifestar-se como macro-revocação elevada nos graus altos acompanhada de macro-precisão reduzida.}
-
-\subsubsection{Estratégias \textit{Hard}}
-
-\pendente{análise das três regras que combinam predições discretas. Verificar: (i) a frequência efetiva de empates no voto majoritário e quantos deles foram resolvidos pela mediana; (ii) se a mediana das predições, por ser a medida de tendência central própria de escalas ordinais, apresenta vantagem sobre o voto majoritário em acurácia adjacente, ainda que não necessariamente em acurácia exata; (iii) em quantas amostras o voto ponderado degenerou na predição do membro de maior kappa de validação, isto é, a frequência do cenário de discordância total antecipado na Seção~\ref{sub:estrategias-combinacao}.}
-
-\subsubsection{Meta-aprendizes}
-
-\pendente{análise dos dois meta-aprendizes. Verificar: (i) se o \textit{Gradient Boosting} supera a regressão logística; caso não supere, a combinação ótima é essencialmente linear e a capacidade não linear não está sendo aproveitada; (ii) se algum dos meta-modelos supera as regras fixas de forma que sobreviva aos intervalos de confiança; e (iii) criticamente, se um eventual ganho em acurácia vem acompanhado de perda em acurácia adjacente ou em kappa. Como ambos os meta-modelos são classificadores nominais e descartam a estrutura ordinal no passo de combinação, esse padrão (acurácia superior com erros mais distantes) é o modo de falha específico a ser investigado, e sua ocorrência desqualificaria a estratégia apesar do ganho aparente.}
+A Figura~\ref{fig:matriz-ensemble} apresenta a matriz de confusão do comitê selecionado no conjunto de teste, normalizada por classe verdadeira. Cada linha corresponde ao grau ISUP real, e cada coluna, ao grau predito. Os valores da diagonal representam a proporção de classificações corretas em cada classe.
 
 \begin{figure}[!htb]
 	\centering
-	\pendente{figura comparando as oito estratégias de combinação, com barras de erro correspondentes aos intervalos de confiança de 95\% do kappa quadrático, agrupadas por tipo de estratégia.}
-	\caption{Comparação entre as oito estratégias de combinação avaliadas.}
-	\label{fig:comparacao-estrategias}
+	\includegraphics[width=0.7\linewidth]{figuras/matriz_confusao_normalizada_ensemble}
+	\caption[Matriz de confusão do comitê selecionado]{Matriz de confusão normalizada por classe verdadeira para o comitê selecionado, formado pela mediana de oito modelos, no conjunto de teste. As linhas representam os graus ISUP reais e as colunas, os graus preditos.}
+	\label{fig:matriz-ensemble}
 \end{figure}
 
-\begin{figure}[!htb]
-	\centering
-	\pendente{matriz de confusão normalizada do \textit{ensemble} sob a estratégia selecionada, comparada à do melhor modelo individual.}
-	\caption{Matrizes de confusão do melhor modelo individual e do \textit{ensemble}.}
-	\label{fig:cm-ensemble}
-\end{figure}
+A diagonal da matriz reúne 1.162 lâminas corretamente classificadas, valor que corresponde à acurácia de $0{,}732$. Considerando como adequadas as classificações corretas ou com diferença de até um grau, esse total sobe para 1.515 lâminas ($95{,}5\%$), resultado próximo ao da EfficientNet-B1 isolada ($94{,}5\%$). As sensibilidades para os graus ISUP de 0 a 5 foram, respectivamente, $0{,}928$, $0{,}805$, $0{,}545$, $0{,}486$, $0{,}695$ e $0{,}603$. O desempenho foi menor nos graus intermediários. O erro fora da diagonal mais frequente ocorreu em 50 lâminas de grau 3 classificadas como grau 4, correspondendo a $27\%$ dos casos reais de grau 3. Além disso, 27 lâminas de grau 2 foram classificadas como grau 3.
 
-\subsection{Estratégia de Operação Selecionada}
-\label{sub:estrategia-selecionada}
+Considerando como positivos os casos de câncer clinicamente significativo (ISUP $\geq 2$), o comitê alcançou sensibilidade de $0{,}893$ e especificidade de $0{,}937$. Para a EfficientNet-B1, esses valores foram $0{,}866$ e $0{,}941$, respectivamente.
 
-\pendente{fixar a estratégia de operação aplicando os quatro critérios estabelecidos na Seção~\ref{sub:selecao-estrategia} (desempenho, coerência ordinal, ausência de caso indefinido e parcimônia) e explicitar quais deles foram decisivos. Todos os resultados subsequentes deste capítulo, incluindo a comparação com trabalhos relacionados e os estudos de caso, devem referir-se a essa estratégia.}
+Em relação à EfficientNet-B1 isolada, o comitê selecionado apresentou aumento de $0{,}016$ no kappa de validação ($0{,}909$ contra $0{,}893$) e de $0{,}006$ no kappa de teste ($0{,}898$ contra $0{,}892$). Como a busca avaliou mais de um milhão de comitês, a seleção favorece o desempenho de validação; esse resultado, portanto, não constitui uma estimativa independente. O ganho observado no teste é pequeno e deve ser interpretado como indicativo, pois não foi submetido ao teste pareado utilizado na Tabela~\ref{tab:ensemble_results}. No F1 macro de teste, os resultados foram praticamente iguais: $0{,}682$ para o comitê e $0{,}683$ para a B1. A diferença entre os kappas de validação e teste foi de $0{,}011$, abaixo dos $0{,}024$ observados na busca anterior. A busca atingiu o limite de oito membros; comitês maiores não foram avaliados.
 
-\subsection{Análise de Complementaridade}
-\label{sub:complementaridade}
-
-\pendente{quantificar o efeito de complementaridade sob a estratégia selecionada: número de amostras em que apenas um dos membros acerta e o \textit{ensemble} recupera o acerto; número de amostras em que todos os membros erram isoladamente mas a agregação produz a classe correta; e número de amostras em que o \textit{ensemble} introduz erro sobre casos previamente resolvidos por consenso. Este último valor é o que caracteriza o custo da agregação e não deve ser omitido.}
+No teste, os kappas das cinco estratégias variaram de $0{,}898$ a $0{,}902$. A maior pontuação foi obtida pela média ponderada de sete modelos, embora essa estratégia não tenha sido selecionada com base na validação. A proximidade dos resultados indica que, nesta busca, a escolha da estratégia teve pouca influência. Em conjunto, os resultados não demonstram um ganho consistente do \textit{ensemble} em relação à B1. Assim, a composição intrafamília, definida antes da busca exaustiva, permanece como resultado principal, enquanto os resultados desta busca são apresentados como análise exploratória.
 
 \FloatBarrier
+
+\section{Estudos de Ablação e Alternativas sem Ganho Consistente}
+\label{sec:ablacao-resultados}
+
+Esta seção reúne as variantes testadas que não superaram a referência (EfficientNet-B1 com RGB e composição $6 \times 6$ sem sobreposição). Nenhuma delas produziu ganho consistente, por isso nenhuma foi adotada. Diferenças pequenas ou negativas não são interpretadas como melhora, e um ganho pontual que não se repete não é tratado como resultado. Os contrastes controlados do termo ordinal e da focalização ainda não foram executados; a evidência sobre o termo ordinal vem apenas da frequência de seleção pela busca (Seção~\ref{sub:analise-hpo}).
+
+
+A Tabela~\ref{tab:nulos} resume cada variante, a hipótese que a motivou e a decisão tomada.
+
+\begin{table}[!htb]
+	\centering
+	\caption{Variantes sem ganho consistente sobre a referência.}
+	\label{tab:nulos}
+	\resizebox{\textwidth}{!}{%
+		\begin{tabular}{p{4cm}p{5cm}p{8.6cm}}
+			\toprule
+			\textbf{Variante} & \textbf{Hipótese inicial} & \textbf{Resultado e decisão} \\
+			\midrule
+			Remoção de 50\% e 100\% das \textit{hard samples} & Mais ruído removido melhora o ajuste & Queda monotônica com a fração removida; mantida a remoção de 20\%. \\
+			Codificações XYZ, LUV, HSV e HED & Codificação alternativa realça estruturas diagnósticas & Não houve ganho consistente com as codificações de espaços de cores; hiperparâmetros herdados de RGB. Descartadas. \\
+			CLAHE ($L^{*}$) & Realce de contraste local reduz a variação de coloração & Menos prejudicial das alternativas na B1; na Swin-Base, não houve queda, mas também não houve ganho consistente. Descartado. \\
+			Sobreposição de 10\% & Suavizar fronteiras entre recortes & Indistinguível da referência; sem motivo para adotar. \\
+			\textit{Resize} 75\% (36 de 49 candidatos) & Seleção entre mais candidatos compensa menor resolução & Perda significativa no teste. Descartado como referência. \\
+			Aumento da escala do modelo & Maior capacidade melhora a graduação & Sem ganho em nenhuma família; B1 superou a B7 com cerca de 8 vezes menos parâmetros. \\
+			\textit{Ensemble} (média, intrafamília) & Combinação reduz a variância e corrige erros dos membros & Ganho de validação não se transferiu ao teste; mantido como estratégia de operação, sem ganho demonstrado sobre a B1. \\
+			Regras \texttt{weighted\_mean}, \texttt{weighted\_vote} & Ponderar pela competência dos membros & Pesos quase uniformes; o voto ponderado reduz-se ao melhor membro sob discordância. Descartadas. \\
+			\bottomrule
+		\end{tabular}%
+	}
+\end{table}
 
 \section{Comparação com Trabalhos Relacionados}
 \label{sec:comparacao-sota}
 
-Esta seção compara o método proposto com os trabalhos discutidos no Capítulo~\ref{cap:trabalhos-relacionados}. A Tabela~\ref{tab:comparacao_estado_arte} apresenta, para cada trabalho, o conjunto de dados, o modelo principal, o nível de análise (\textit{patch} ou WSI), a tarefa (número de classes e tipo de graduação, Gleason ou ISUP) e as métricas reportadas de acurácia e kappa.
+A Tabela~\ref{tab:comparacao_estado_arte} compara o método com os trabalhos do Capítulo~\ref{cap:trabalhos-relacionados}.
 
 \begin{table}[htb]
 	\centering
@@ -798,30 +729,38 @@ Esta seção compara o método proposto com os trabalhos discutidos no Capítulo
 			
 			\midrule
 			
-			\textbf{Proposto (melhor individual)} 
-			& \textbf{PANDA} 
-			& \textbf{-- + Ord. Focal (Optuna)} 
-			& \textbf{WSI}
-			& \textbf{ISUP} 
-			& \textbf{--} 
-			& \textbf{--} \\
-			
-			\textbf{Proposto (melhor espaço de cores)} 
-			& \textbf{PANDA} 
-			& \textbf{-- + --} 
-			& \textbf{WSI}
-			& \textbf{ISUP} 
-			& \textbf{--} 
-			& \textbf{--} \\
-			
-			\textbf{Proposto (Ensemble)} 
-			& \textbf{PANDA} 
-			& \textbf{-- + Ensemble} 
-			& \textbf{WSI}
-			& \textbf{ISUP} 
-			& \textbf{--} 
-			& \textbf{--} \\
-			
+			\textbf{Proposto (melhor individual)}
+			& \textbf{PANDA}
+			& \textbf{EffNet-B1 + Ord. Focal (Optuna)}
+			& \textbf{Lâmina}
+			& \textbf{ISUP}
+			& \textbf{0,731}
+			& \textbf{0,892} \\
+
+			\textbf{Proposto (melhor espaço de cores)}
+			& \textbf{PANDA}
+			& \textbf{EffNet-B1 + CLAHE ($L^{*}$)}
+			& \textbf{Lâmina}
+			& \textbf{ISUP}
+			& \textbf{0,728}
+			& \textbf{0,880} \\
+
+			Proposto (ensemble intrafamília, média)
+			& PANDA
+			& EffNet-B1/B6/B7
+			& Lâmina
+			& ISUP
+			& 0,740
+			& 0,892 \\
+
+			Proposto (busca exaustiva, exploratória)
+			& PANDA
+			& Mediana de 8 modelos
+			& Lâmina
+			& ISUP
+			& 0,732
+			& 0,898 \\
+
 			\bottomrule
 		\end{tabular}
 	}
@@ -830,119 +769,183 @@ Esta seção compara o método proposto com os trabalhos discutidos no Capítulo
 	\label{tab:comparacao_estado_arte}
 \end{table}
 
-Os trabalhos da tabela apresentam limitações metodológicas que dificultam a comparação direta e a aplicação clínica.
+As diferenças de protocolo impedem uma comparação direta. Os trabalhos em nível de \textit{patch} \cite{ikromjanov2021vit_prostate, alici2024efficient, kosoko2024xai_prostate} classificam recortes rotulados por máscaras, tarefa mais simples que graduar uma lâmina a partir do rótulo global, e suas acurácias não são comparáveis às obtidas aqui. \citeonline{pyramidalcnn} treina três CNNs sobre mais de 10 milhões de \textit{patches} e descarta dados para balancear as classes. \citeonline{Xiang2023Prostate} cai de $0{,}931$ no conjunto interno para $0{,}801$ na validação externa. \citeonline{kabir2025automating} depende de anotações em nível de \textit{pixel} e usa apenas o Radboud, eliminando a variabilidade institucional do PANDA. \citeonline{bhattacharyya2024efficient} balanceia o conjunto antes de separar validação e teste, alterando a prevalência das classes, e \citeonline{bhattacharyya2026tsor} usa frações do PANDA.
 
-Em \cite{pyramidalcnn}, a arquitetura piramidal exige o treinamento de três CNNs e o processamento de mais de 10 milhões de \textit{patches} multiescala, o que requer infraestrutura computacional de grande porte. A subamostragem usada para balancear as classes também descarta grande parte dos dados. Os trabalhos \cite{ikromjanov2021vit_prostate}, \cite{alici2024efficient} e \cite{kosoko2024xai_prostate} avaliam os modelos em nível de \textit{patch}. Classificar um recorte de $256 \times 256$ \textit{pixels}, cujo rótulo vem de uma máscara de segmentação, é mais simples do que atribuir um grau a uma lâmina inteira a partir do rótulo global. Por isso, as acurácias acima de 0,85 reportadas nesses trabalhos não são comparáveis à acurácia em nível de lâmina obtida aqui. \citeonline{ikromjanov2021vit_prostate} usam, além disso, um subconjunto da base e dependem de máscaras de segmentação para rotular os recortes.
-
-Outros trabalhos têm limitações na curadoria dos dados. \cite{Xiang2023Prostate} reporta kappa de 0,931 no conjunto interno e de 0,801 na validação externa, o que indica sensibilidade à variabilidade institucional. \cite{kabir2025automating} depende de anotações em nível de \textit{pixel} e usa apenas a coorte do \textit{Radboud}. O PANDA reúne lâminas de duas instituições, o \textit{Radboud University Medical Center} e o \textit{Karolinska Institute}, que diferem no protocolo de coloração, no equipamento de digitalização e no esquema de anotação: as máscaras do Radboud distinguem os padrões de Gleason, e as do Karolinska indicam apenas tecido benigno ou tumoral. Descartar a coorte do Karolinska reduz o volume de dados e elimina a única fonte de variabilidade institucional da base, de modo que treinamento e avaliação passam a usar imagens de uma só origem. \cite{bhattacharyya2026tsor} e \cite{bhattacharyya2024efficient} utilizam frações do conjunto PANDA. Em \cite{bhattacharyya2024efficient}, o \textit{ensemble} atinge kappa de 0,881, mas os autores balanceiam manualmente todo o conjunto de dados, selecionando o mesmo número de imagens por grau ISUP antes de separar validação e teste. Com isso, o conjunto de avaliação deixa de seguir a distribuição desbalanceada observada na prática clínica.
-
-\pendente{atualizar os valores da Tabela~\ref{tab:comparacao_estado_arte} e revisar o posicionamento frente aos trabalhos relacionados à luz dos resultados finais, informando o número de modelos que compõem o \textit{ensemble} adotado.}
-
-O método proposto não usa anotações em nível de \textit{pixel}, aplica uma filtragem automatizada por entropia e opera em nível de lâmina, com as duas instituições de origem e a distribuição original das classes. A regressão ordinal incorpora a ordem entre os graus, o que concentra os erros em graus adjacentes.
-
-Duas ressalvas se aplicam a essa comparação. A primeira é o custo computacional. O método também usa várias redes convolucionais. O custo de treinamento é menor que o de arquiteturas piramidais multiescala ou de métodos com pré-treinamento auto-supervisionado, mas o custo de inferência é multiplicado pelo número de modelos do \textit{ensemble}. A comparação de custo com os trabalhos relacionados vale, portanto, apenas para o treinamento, e a falta de uma medição sistemática de tempo e memória do método é registrada como limitação no Capítulo~\ref{cap:conclusao}. A segunda ressalva é a redução de dados, já que a filtragem por entropia também descarta amostras de treinamento. Essa filtragem remove cerca de 2\% do conjunto de treinamento, distribuídos entre as duas instituições e sem alterar a proporção entre as classes. A exclusão de uma coorte inteira, por outro lado, elimina a variabilidade institucional, e o balanceamento manual altera a prevalência das classes no conjunto de teste. Neste trabalho, o conjunto de teste não é modificado.
-
+Com um único modelo, a EfficientNet-B1 atingiu kappa de $0{,}892$ e acurácia de $0{,}731$ no teste, com as duas instituições e a distribuição original das classes. O valor supera os de \citeonline{bhattacharyya2024efficient} ($0{,}881$, com \textit{ensemble} e classes balanceadas) e \citeonline{bhattacharyya2026tsor} ($0{,}884$), e fica abaixo dos de \citeonline{kabir2025automating} ($0{,}921$) e do resultado interno de \citeonline{Xiang2023Prostate} ($0{,}931$). Diferentemente de \citeonline{bhattacharyya2024efficient}, o desempenho vem do modelo individual: o \textit{ensemble} adotado empata em kappa. O método não usa anotações em nível de \textit{pixel}, opera em nível de lâmina e não modifica o conjunto de teste; a filtragem por entropia remove cerca de 2\% do treinamento. A busca exaustiva da Seção~\ref{sub:busca-comites-resultados} encontrou, em validação, um comitê de mediana de oito modelos com kappa de teste de $0{,}898$; por ter sido escolhido entre mais de um milhão de combinações, esse valor é exploratório e não substitui o modelo individual como resultado principal.
 
 \section{Discussão}
 \label{sec:discussao-clinica}
 
-Esta seção consolida a leitura dos achados reportados ao longo do capítulo, organizando-a em torno das questões de pesquisa formuladas no Capítulo~\ref{cap:introducao}.
+A Tabela~\ref{tab:sintese-qp} resume a resposta a cada questão de pesquisa e a evidência que a sustenta; as subseções seguintes detalham cada uma.
 
-\subsection{Sobre a Métrica de Avaliação e a Natureza dos Erros}
+\begin{table}[!htb]
+	\centering
+	\caption{Síntese das respostas às questões de pesquisa.}
+	\label{tab:sintese-qp}
+	\small
+	\begin{tabular}{p{1.1cm}p{5.4cm}p{7.6cm}}
+		\toprule
+		\textbf{QP} & \textbf{Resposta} & \textbf{Evidência principal} \\
+		\midrule
+		QP1 & Sim, com remoção moderada. & Remover 20\% das \textit{hard samples} elevou o kappa de $0{,}826$ para $0{,}833$ e a acurácia em 4,6 pontos no treinamento completo; remoções agressivas reduziram o kappa. \\
+		QP2 & Sim, pela modelagem ordinal. & A perda ordinal deslocou os erros para graus vizinhos no estudo preliminar; na campanha, a EfficientNet-B1 erra por dois ou mais graus em apenas 5,5\% das lâminas de teste. O termo de distância é um reforço opcional. \\
+		QP3 & EfficientNet-B1, RGB e mosaico $6 \times 6$ em resolução nativa. & Kappa de teste de $0{,}892$ com 7,8 milhões de parâmetros; nenhuma cor ou composição alternativa superou a configuração adotada, e reduzir a resolução custou $0{,}030$. \\
+		QP4 & O \textit{ensemble} não acrescenta ganho mensurável. & Diferença pareada de $-0{,}001$ ($[-0{,}011;\ 0{,}009]$); o modelo individual basta. \\
+		\bottomrule
+	\end{tabular}
+\end{table}
 
-Os resultados mostram que a acurácia global é insuficiente para avaliar modelos de graduação do câncer de próstata, pois a tarefa é ordinal. Abordagens que simplificam a tarefa, como classificações binárias ou nominais, tendem a obter valores mais altos nas métricas tradicionais, mas não modelam a relação ordinal entre as classes.
+\subsection{Filtragem por Entropia (QP1)}
 
-O método proposto incorpora a natureza ordinal dos graus ISUP, e as confusões do modelo concentram-se entre classes adjacentes. Esse deslocamento aparece na leitura conjunta do kappa quadrático e da acurácia: a queda da acurácia com elevação do kappa indica que o modelo passou a cometer erros menos graves.
+A remoção moderada não prejudicou o desempenho sob repetição e o melhorou no treinamento completo, enquanto remoções agressivas o reduziram: o subconjunto de alta incerteza mistura ruído de rotulagem e casos difíceis informativos. A proporção de 20\% foi definida na EfficientNet-B0 e mantida para as 24 arquiteturas, sem garantia de ser ótima para todas.
 
-\pendente{contrastar a acurácia adjacente dos modelos finais com a do \textit{baseline} de classificação convencional, reportando o complemento $1 - \text{Acc}_{\pm 1}$ como proporção de erros não adjacentes. Este é o critério (ii) do objetivo geral. Discutir, em conjunto, o padrão de leitura antecipado na Seção~\ref{sec:metricas}: elevação simultânea do kappa e da acurácia adjacente com queda ou estabilidade da acurácia exata caracteriza um modelo que passou a errar de forma menos grave, e não um modelo que piorou.}
+\subsection{Formulação da Perda (QP2)}
 
-\subsection{Sobre a Formulação da Perda (QP2 e QP3)}
+A modelagem ordinal cumpre o papel previsto. No estudo preliminar, a perda ordinal deslocou os erros para graus vizinhos e elevou o kappa; na campanha, todos os modelos herdam esse comportamento pela codificação cumulativa dos limiares, e cerca de quatro em cada cinco erros são entre graus adjacentes. A busca mostrou como esse ganho se distribui entre os componentes: o termo de distância foi mantido em 11 das 24 arquiteturas e em quatro das cinco melhores variantes de família, mas os modelos sem ele não erram mais por dois ou mais graus. A estrutura ordinal é assegurada sobretudo pela codificação, e o termo de distância atua como reforço opcional, de efeito adicional não detectável nas condições avaliadas. Como a busca teve orçamento limitado e semente compartilhada, a confirmação do efeito isolado do termo depende da ablação controlada.
 
-\pendente{discutir o resultado da inclusão da variável \texttt{use\_ordinal\_loss} no espaço de busca. Se o termo ordinal foi selecionado pela maioria das arquiteturas, a premissa da versão preliminar é confirmada por um procedimento que poderia tê-la refutado, o que é uma evidência mais forte do que a obtida por um ensaio que assumia o termo desde o início. Se não foi selecionado de forma consistente, esse resultado precisa ser reportado com a mesma clareza, e a implicação sobre a contribuição declarada no Capítulo~\ref{cap:introducao} deve ser explicitada. Em qualquer dos casos, verificar se os modelos que dispensaram o termo ordinal exibem maior proporção de erros não adjacentes, o que indicaria que o kappa agregado esconde uma diferença de comportamento clinicamente relevante.}
+\subsection{Escolha da Arquitetura (QP3)}
 
-\subsection{Sobre a Escolha da Arquitetura (QP4)}
+A EfficientNet-B1 é a recomendação prática, não por superioridade estatística: tem o maior valor pontual nos dois conjuntos, cerca de 7,8 milhões de parâmetros e lotes de oito amostras. A capacidade não se converteu em desempenho com cerca de sete mil lâminas de ajuste, e o paradigma de atenção não trouxe vantagem. A robustez à configuração favorece as famílias convolucionais, em particular a DenseNet e a EfficientNet nas menores escalas.
 
-\pendente{discutir o resultado da comparação entre famílias. A discussão deve evitar a conclusão apressada de que uma família é superior às demais quando os intervalos de confiança se sobrepõem, e deve tratar a relação entre capacidade do modelo e desempenho à luz do volume de dados disponível (aproximadamente nove mil lâminas de treinamento, número modesto para arquiteturas com dezenas de milhões de parâmetros). Deve tratar, ainda, do desempenho do paradigma de atenção frente aos convolucionais, e da relação entre desempenho e custo, que é o critério prático de seleção quando as diferenças de desempenho não são estatisticamente distinguíveis.}
+\subsection{Representação da Entrada (QP3)}
 
-\subsection{Sobre a Representação da Entrada (QP5 e QP6)}
+Nenhuma codificação de cor superou o RGB na validação, e as diferenças positivas pontuais no teste (ConvNeXt-Tiny com HED e XYZ, e Swin-Base com CLAHE) são inconclusivas. Nenhuma composição superou a justaposição $6 \times 6$ em resolução nativa. O pré-treinamento em RGB pesa mais que o realce de canais específicos, ressalvado que as alternativas usaram hiperparâmetros herdados. A sobreposição foi neutra, e a redução de resolução foi a única variante com perda significativa, concentrada nos graus 2 e 3.
 
-\pendente{discutir conjuntamente os dois estudos de representação. Um resultado no qual nenhuma codificação alternativa supera o RGB é informativo e deve ser reportado como tal: indicaria que a informação diagnóstica relevante é preservada pela codificação nativa e que o pré-treinamento em RGB é um fator dominante. Analogamente, um resultado no qual a variante redimensionada se aproxima da configuração de referência a uma fração do custo tem implicação prática direta sobre a acessibilidade do método.}
+\subsection{\textit{Ensemble} (QP4)}
 
-\subsection{Sobre a Filtragem por Entropia (QP1)}
+O \textit{ensemble} não produziu ganho mensurável sobre o melhor modelo individual. A composição adotada empatou com a B1 em kappa ($-0{,}001$, $[-0{,}011;\ 0{,}009]$), e o ganho de validação não se transferiu ao teste. O mesmo ocorreu em uma busca exaustiva sobre 1,79 milhão de comitês de cinco a oito membros, na avaliação anterior: os comitês de maior kappa de validação perderam, em média, $0{,}024$ no teste. Na busca mais ampla da Seção~\ref{sub:busca-comites-resultados}, com 24 modelos e comitês de quatro a oito membros, o comitê escolhido em validação ganhou $0{,}016$ sobre a B1 nessa partição e $0{,}006$ no teste. A causa é a baixa diversidade: modelos treinados com o mesmo \textit{pipeline} sobre os mesmos dados erram, em grande parte, nas mesmas lâminas, dentro e entre famílias. A média foi mantida como regra de operação simples, mas a B1 isolada é estatisticamente indistinguível de qualquer \textit{ensemble} avaliado.
 
-A filtragem por entropia removeu instâncias ruidosas ou ambíguas e melhorou o desempenho no teste, conforme a Seção~\ref{sec:estudo-preliminar}. O desempenho foi máximo com a remoção de 20\% das \textit{hard samples} e caiu nos cenários mais agressivos. Esse comportamento não monotônico indica que o subconjunto de alta incerteza é heterogêneo: parte dele é ruído de rotulagem, e outra parte contém informação útil ao aprendizado.
+\subsection{Métrica de Avaliação e Natureza dos Erros}
 
-O desenho da campanha principal tem uma limitação: a proporção de remoção foi fixada em 20\% com base no estudo preliminar conduzido sobre a EfficientNet-B0 e mantida constante para as 24 arquiteturas, em vez de ser incluída no espaço de busca de hiperparâmetros. Não há garantia de que essa proporção seja ótima para todas as arquiteturas, e a possibilidade de que a intensidade ideal da filtragem dependa da capacidade do modelo permanece em aberto.
-
-\subsection{Sobre o \textit{Ensemble} (QP7)}
-
-\pendente{discutir o ganho do \textit{ensemble} sobre o melhor modelo individual, contrastando-o com a multiplicação do custo de inferência, e reportar o efeito de complementaridade quantificado na Seção~\ref{sub:complementaridade}. A discussão deve incluir os casos em que a agregação introduziu erro sobre amostras previamente resolvidas por consenso, e não apenas os casos recuperados. Deve tratar, ainda, do confronto entre as regras fixas e os meta-aprendizes: se estes últimos vencerem, é preciso avaliar se o ganho compensa a dependência de um segundo modelo ajustado sobre o conjunto de validação e a perda da estrutura ordinal na etapa de combinação; se não vencerem, o resultado é em si informativo, pois indicaria que a informação relevante nas saídas dos membros é capturada por uma regra de combinação simples.}
+A acurácia é insuficiente para avaliar a graduação ISUP. Na EfficientNet-B1, apenas 5,5\% das lâminas de teste foram classificadas a dois ou mais graus do rótulo (acurácia adjacente de $0{,}945$), e cerca de quatro em cada cinco erros são entre graus vizinhos; nas demais arquiteturas, exceto a ConvNeXt-Small e a Swin-Small, os erros não adjacentes ficaram entre 5,5\% e 9,0\% no teste. No limiar ISUP $\geq 2$, a B1 tem sensitivity de $0{,}866$ e specificity de $0{,}941$ (critério (ii) do objetivo geral). A ResNet-101 e a ResNet-152 mostram por que a ordenação por acurácia engana: a primeira tem acurácia menor e kappa maior que a segunda. O contraste direto com a classificação nominal depende da ablação pendente.
 
 \subsection{Limitações}
 
-\pendente{consolidar as limitações do estudo. Devem ser explicitadas, no mínimo: (i) o uso de um único conjunto de dados, ainda que multicêntrico, sem validação externa; (ii) o orçamento reduzido da busca de hiperparâmetros (seis tentativas em um espaço de nove dimensões), que não assegura a identificação do ótimo global e que, embora uniforme entre arquiteturas, pode favorecer aquelas cujo desempenho é menos sensível à configuração; (iii) o uso de um treinamento indireto de 15 épocas como substituto do treinamento completo de 40, que pode subestimar configurações de convergência lenta; (iv) a herança dos hiperparâmetros da configuração RGB nos estudos de espaço de cores e de composição, que impede distinguir o efeito da representação do efeito de uma configuração possivelmente inadequada a ela; (v) a restrição dos estudos de composição a uma única família de arquiteturas; e (vi) o fato de os meta-aprendizes do \textit{ensemble} serem classificadores nominais, que descartam a estrutura ordinal precisamente na etapa de combinação, e de serem ajustados sobre um conjunto de validação finito.}
+\begin{enumerate}
+	\item \textbf{Um único conjunto de dados.} O PANDA é multicêntrico, mas não houve validação externa; o SICAPv2 não foi usado na campanha principal.
+	\item \textbf{Validação usada na seleção.} A validação guiou a busca e a seleção dos pontos de verificação; as estimativas de generalização são as de teste.
+	\item \textbf{Orçamento e semente da busca.} Vinte tentativas de 6 épocas com semente compartilhada produziram configurações repetidas, duas configurações inviáveis e baixa correlação com o desempenho final (Spearman $0{,}280$ entre as viáveis). As configurações são viáveis, não ótimas.
+	\item \textbf{Execução única.} Cada arquitetura foi treinada uma vez; o desvio padrão entre repetições no estudo de filtragem ($0{,}004$ a $0{,}008$) é comparável às diferenças entre as melhores variantes.
+	\item \textbf{Hiperparâmetros herdados.} Os estudos de cor e de composição reutilizaram a configuração RGB, e os de composição foram restritos à EfficientNet-B1.
+	\item \textbf{Filtragem enviesada.} A filtragem removeu sobretudo lâminas ISUP 5 (84 de 180) e do Radboud (152 de 180), e o comitê que a define (EfficientNet-B0 a B3) inclui arquiteturas avaliadas depois.
+	\item \textbf{Ablações pendentes.} Os contrastes do termo ordinal e da focalização não foram executados; as análises de diversidade entre os 24 modelos e a busca de comitês usaram o subconjunto da avaliação anterior.
+	\item \textbf{Explicabilidade exploratória.} A análise de XAI cobre quatro lâminas e uma amostra de 180 lâminas, sem avaliação especializada e sem o vínculo entre mosaicos e máscaras de anotação.
+	\item \textbf{Sem calibração.} A perda de validação cresce junto com o kappa, sinal de descalibração; o uso clínico exigiria calibração e limiares de rejeição.
+\end{enumerate}
 
 \section{Estudos de Caso}
 \label{sec:estudos-caso}
 
-As métricas agregadas descrevem o comportamento médio do método, mas não mostram como ele erra. Esta seção examina quatro lâminas do conjunto de teste que representam modos distintos de acerto e de erro: um erro clinicamente grave, um erro adjacente, um acerto por consenso e uma discordância total entre os modelos. Para identificar a causa provável de cada comportamento, a análise usa as máscaras de anotação em nível de \textit{pixel} da coorte do \textit{Radboud}, que não foram usadas no treinamento.
+Esta seção examina quatro lâminas de teste do Radboud, selecionadas na versão anterior do trabalho para representar modos distintos de acerto e de erro. As predições foram recalculadas com o \textit{ensemble} adotado (Tabela~\ref{tab:casos-predicoes}); duas lâminas mudaram de modo com os modelos finais, e a mudança é registrada em vez de substituir os casos.
 
-\pendente{revisar os quatro estudos de caso à luz dos modelos finais. As lâminas analisadas e a natureza dos fenômenos discutidos permanecem válidas, mas as predições individuais atribuídas a cada modelo referem-se à composição anterior do \textit{ensemble} (EfficientNet-B0, B3 e B7) e precisam ser recalculadas para a composição definida na Seção~\ref{sub:composicao-ensemble}.}
+\begin{table}[!htb]
+	\centering
+	\caption{Predições dos modelos e das regras de agregação nos quatro estudos de caso.}
+	\label{tab:casos-predicoes}
+	\resizebox{\textwidth}{!}{%
+		\begin{tabular}{lccccccccl}
+			\toprule
+			\textbf{Caso} & \textbf{ISUP} & \textbf{Gleason} & \textbf{B1} & \textbf{B7} & \textbf{B6} & \texttt{mean} & \texttt{max} & \texttt{vote} & $P(\text{ISUP} \geq k)$, $k = 1, \ldots, 5$ \\
+			\midrule
+			1 (\texttt{e19325eb\ldots}) & 5 & 5+5 & 0 & 0 & 0 & 0 & 0 & 0 & 0.141, 0.021, 0.019, 0.033, 0.022 \\
+			2 (\texttt{c9cdb735\ldots}) & 5 & 4+5 & 5 & 3 & 5 & 5 & 5 & 5 & 0.958, 0.967, 0.970, 0.708, 0.571 \\
+			3 (\texttt{6f093563\ldots}) & 1 & 3+3 & 1 & 1 & 1 & 1 & 1 & 1 & 0.902, 0.184, 0.056, 0.009, 0.003 \\
+			4 (\texttt{a65bd71b\ldots}) & 5 & 4+5 & 4 & 4 & 5 & 4 & 5 & 4 & 0.995, 0.967, 0.973, 0.665, 0.354 \\
+			\bottomrule
+		\end{tabular}%
+	}
+	\\ \footnotesize \texttt{vote}: voto majoritário com desempate pela mediana. As probabilidades cumulativas da média não são necessariamente monotônicas, pois cada limiar é estimado de forma independente.
+\end{table}
+
+\pendente{confirmar que as lâminas dos casos 1 e 2 correspondem às máscaras de anotação usadas na versão anterior. Havia 3 candidatas para o caso 1 e 15 para o caso 2 com o mesmo padrão de predições, e o \textit{notebook} de reavaliação escolheu a primeira candidata do Radboud. Reconstruir também o vínculo entre os recortes do mosaico e as máscaras de anotação (Seção~9.5 do \textit{notebook} \texttt{testes-pendentes-xai.ipynb}, que requer o PANDA original).}
+
+\subsection{Protocolo de XAI Aplicado}
+\label{sub:xai-casos}
+
+Seguindo a Seção~\ref{sec:xai-metodo}, calcularam-se mapas Grad-CAM do último bloco de características de cada membro, separadamente para cada limiar ordinal, pois o \textit{logit} $k$ estima $P(\text{ISUP} \geq k)$. Como a média não é diferenciável em relação a uma única rede, a decisão do \textit{ensemble} foi examinada por oclusão: cada recorte com tecido é substituído pela cor média do tecido, e mede-se a variação do grau esperado $E = \sum_{k} P(\text{ISUP} \geq k)$; variação negativa indica que o recorte sustenta graus altos (Tabela~\ref{tab:oclusao}). Os mapas são evidência exploratória, e não validação diagnóstica.
+
+\begin{table}[!htb]
+	\centering
+	\caption{Resultados da oclusão de recortes por caso e modelo.}
+	\label{tab:oclusao}
+	\resizebox{\textwidth}{!}{%
+		\begin{tabular}{llcccccc}
+			\toprule
+			\textbf{Caso} & \textbf{Modelo} & $E$ & \textbf{Grau} & \textbf{Recortes} & \textbf{Mudam o grau} & \textbf{Maior queda de} $E$ & \textbf{Maior alta de} $E$ \\
+			\midrule
+			\multirow{4}{*}{1 (erro grave)} & EfficientNet-B1 & 0.202 & 0 & 36 & 0 & $-0.032$ & $+0.015$ \\
+			 & EfficientNet-B7 & 0.470 & 0 & 36 & 0 & $-0.200$ & $+0.075$ \\
+			 & EfficientNet-B6 & 0.037 & 0 & 36 & 0 & $-0.012$ & $+0.017$ \\
+			 & \textit{Ensemble} (\texttt{mean}) & 0.236 & 0 & 36 & 0 & $-0.081$ & $+0.029$ \\
+			\midrule
+			\multirow{4}{*}{2 (acerto pela agregação)} & EfficientNet-B1 & 4.202 & 5 & 36 & 1 & $-0.100$ & $+0.109$ \\
+			 & EfficientNet-B7 & 3.469 & 3 & 36 & 0 & $-0.234$ & $+0.218$ \\
+			 & EfficientNet-B6 & 4.846 & 5 & 36 & 0 & $-0.162$ & $+0.039$ \\
+			 & \textit{Ensemble} (\texttt{mean}) & 4.172 & 5 & 36 & 0 & $-0.080$ & $+0.099$ \\
+			\midrule
+			\multirow{4}{*}{3 (consenso)} & EfficientNet-B1 & 1.184 & 1 & 36 & 0 & $-0.171$ & $+0.041$ \\
+			 & EfficientNet-B7 & 1.197 & 1 & 36 & 0 & $-0.070$ & $+0.075$ \\
+			 & EfficientNet-B6 & 1.081 & 1 & 36 & 0 & $-0.080$ & $+0.035$ \\
+			 & \textit{Ensemble} (\texttt{mean}) & 1.154 & 1 & 36 & 0 & $-0.099$ & $+0.040$ \\
+			\midrule
+			\multirow{4}{*}{4 (discordância)} & EfficientNet-B1 & 4.177 & 4 & 30 & 0 & $-0.047$ & $+0.058$ \\
+			 & EfficientNet-B7 & 3.391 & 4 & 30 & 3 & $-0.779$ & $+0.078$ \\
+			 & EfficientNet-B6 & 4.294 & 5 & 30 & 8 & $-0.591$ & $+0.113$ \\
+			 & \textit{Ensemble} (\texttt{mean}) & 3.954 & 4 & 30 & 1 & $-0.472$ & $+0.073$ \\
+			\bottomrule
+		\end{tabular}%
+	}
+	\\ \footnotesize O grau decodificado conta os limiares com probabilidade acima de $0{,}5$ e pode diferir do arredondamento de $E$, como na EfficientNet-B7 do caso 4.
+\end{table}
+
+Antes dos casos, verificou-se se os modelos usam os artefatos do mosaico como atalho. Em 180 lâminas de teste (30 por grau), a atribuição do Grad-CAM foi dividida entre fundo, junções entre recortes, \textit{padding} e tecido (Figura~\ref{fig:xai-bordas}). O tecido, com 53,1\% da área, recebe de 74,2\% a 77,0\% da atribuição (razão de $1{,}40$ a $1{,}45$); as junções ficam pouco abaixo da área (razão de $0{,}88$ a $0{,}91$) e o fundo, bem abaixo ($0{,}35$ a $0{,}44$). Não há indício de atalho pelas fronteiras, coerente com a neutralidade da sobreposição (Seção~\ref{sub:res-overlap}). O \textit{padding} não pôde ser avaliado, pois nenhuma lâmina da amostra tinha posições vazias.
+
+\begin{figure}[!htb]
+	\centering
+	\includegraphics[width=0.8\linewidth]{figuras/xai/bordas-padding.png}
+	\caption{Atribuição Grad-CAM relativa à área das regiões do mosaico.}
+	\label{fig:xai-bordas}
+\end{figure}
 
 \subsection{Caso 1: Erro Clinicamente Grave}
-No conjunto de teste, 271 instâncias (17\%) não foram classificadas corretamente por nenhum dos modelos do \textit{ensemble}, e algumas delas são clinicamente críticas. O primeiro caso é uma WSI rotulada como ISUP 5 e classificada como ISUP 0 pelos três modelos e por todas as estratégias de \textit{ensemble}.
 
-\begin{figure}[H]
+A lâmina, ISUP 5 (Gleason 5+5), foi classificada como ISUP 0 pelos três membros e por todas as regras. A máscara de anotação mostra tecido majoritariamente benigno, com uma porção menor de padrão 5. No teste, 216 lâminas (13,6\%) não foram acertadas por nenhum membro.
+
+\begin{figure}[!htb]
 	\centering
-	\includegraphics[width=0.8\linewidth]{figuras/mask}
-	\caption{Exemplo de WSI classificada incorretamente.}
-	\label{fig:mask}
+	\includegraphics[width=\linewidth]{figuras/xai/caso1_erro_grave.jpg}
+	\caption{Caso 1: mosaico, Grad-CAM dos membros e oclusão do \textit{ensemble}.}
+	\label{fig:xai-caso1}
 \end{figure}
 
-Na Figura~\ref{fig:mask}, a maior parte do tecido é benigna, e apenas uma porção menor apresenta padrão de Gleason 5. Com essa proporção, a representação da lâmina é dominada por tecido benigno, o que desloca a predição para graus mais baixos.
+As probabilidades já são baixas no primeiro limiar ($0{,}18$, $0{,}21$ e $0{,}03$ para ISUP $\geq 1$). Nenhum dos 36 recortes muda o grau de algum membro quando ocluído, e a maior alta do grau esperado do \textit{ensemble} é de apenas $0{,}029$: se um foco de padrão 5 estivesse diluído por recortes benignos, ocluir os benignos elevaria o grau. O Grad-CAM destaca poucos focos glandulares, coincidentes entre os membros, sem probabilidade de grau alto. A evidência é mais compatível com focos de alto grau ausentes dos recortes selecionados ou não reconhecidos do que com diluição. Em ambos os casos, a falha está na seleção e na representação dos recortes, e não na agregação, que não recupera um sinal ausente em todos os membros.
 
-O sistema ISUP, porém, considera apenas as regiões tumorais na definição do grau, e a presença de tumor de alto grau define essa WSI como ISUP 5. O caso mostra uma limitação das abordagens baseadas em \textit{patches}: a contribuição de cada região para a predição não reflete sua relevância clínica, o que pode levar à subestimação de padrões agressivos.
+\subsection{Caso 2: De Erro Adjacente a Acerto pela Agregação}
 
-\subsection{Caso 2: Erro Adjacente}
-
-Neste caso, os modelos identificam a malignidade e o padrão predominante, mas não o padrão secundário mais agressivo. A WSI tem rótulo ISUP 5 (Gleason 4+5=9) e foi classificada como ISUP 4 (Gleason 4+4=8) pelos modelos individuais e pelas estratégias de \textit{ensemble}.
-
-\begin{figure}[H]
-	\centering
-	\includegraphics[width=0.8\linewidth]{figuras/mask_adjascente}
-	\caption{Exemplo de WSI com erro adjacente (ISUP 5 classificada como ISUP 4).}
-	\label{fig:mask_adjacente}
-\end{figure}
-
-A Figura~\ref{fig:mask_adjacente} mostra que o tecido tumoral predomina na amostra e é composto principalmente pelo padrão de Gleason 4. Há também focos pequenos de padrão 5, que definem o grau ISUP 5. Como a maioria dos \textit{patches} contém padrão 4, os poucos \textit{patches} com padrão 5 têm pouco peso na representação final, e o grau é subestimado. O caso mostra a dificuldade dos modelos em detectar padrões raros quando a proporção entre os padrões é muito desigual e as diferenças morfológicas entre eles são sutis.
+Na versão anterior, os três membros classificavam esta lâmina ISUP 5 (Gleason 4+5) como ISUP 4. Com os modelos finais, B1 e B6 acertam, a B7 prediz ISUP 3, e a média produz ISUP 5. A decisão é frágil: a probabilidade média no último limiar é de $0{,}571$, a partir de membros muito diferentes ($0{,}94$, $0{,}53$ e $0{,}23$), e os recortes que mais sustentam o grau não coincidem entre eles. Nenhum recorte isolado muda a decisão do \textit{ensemble}: a predição decorre de evidência distribuída, e a agregação acertou com margem pequena.
 
 \subsection{Caso 3: Concordância Unânime em Lesão Homogênea}
 
-Neste caso, todos os modelos individuais e todas as estratégias de \textit{ensemble} classificaram corretamente a WSI como ISUP 1.
+Todos os membros e regras classificaram corretamente a lâmina como ISUP 1 (Gleason 3+3), cuja máscara mostra área tumoral extensa e homogênea de padrão 3. A Figura~\ref{fig:xai-caso3} mostra os limiares ISUP $\geq 1$ (último ativo) e ISUP $\geq 2$ (primeiro inativo).
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 	\centering
-	\includegraphics[width=0.8\linewidth]{figuras/6f0935638b47295c4e35008366c8768b}
-	\caption{Exemplo de WSI com predição correta e unânime pelo \textit{ensemble}.}
-	\label{fig:mask_concordance}
+	\includegraphics[width=\linewidth]{figuras/xai/caso3_consenso.jpg}
+	\caption{Caso 3: mosaico, Grad-CAM dos membros e oclusão do \textit{ensemble}.}
+	\label{fig:xai-caso3}
 \end{figure}
 
-A Figura~\ref{fig:mask_concordance} mostra uma área tumoral extensa e homogênea, composta principalmente pelo padrão de Gleason 3, sem outros padrões concorrentes. Como a maioria dos \textit{patches} representa a classe correta, a representação global tem pouca ambiguidade, e as predições coincidem entre os modelos. O método classifica de forma estável lâminas com padrão homogêneo e distribuído por grande parte da amostra.
+Os três membros destacam o mesmo recorte, no canto superior direito, e sua oclusão é a que mais reduz o grau esperado do \textit{ensemble} ($-0{,}099$). A decisão, porém, não depende dele: nenhum recorte muda o grau de algum membro, e as probabilidades ficam longe do ponto de decisão ($0{,}90$ no ISUP $\geq 1$ e $0{,}18$ no ISUP $\geq 2$). Em lesões homogêneas, a evidência está distribuída e a predição é estável e robusta à remoção de regiões isoladas.
 
 \subsection{Caso 4: Discordância entre Modelos}
 
-O quarto caso é uma discordância total entre os modelos do \textit{ensemble}. A WSI tem rótulo ISUP 5 (Gleason $\ge$ 9), tumor de alto risco. A B0 predisse ISUP 0 (benigno), a B3 acertou ISUP 5 e a B7 predisse ISUP 3 (Gleason 4+3=7).
+Nesta lâmina ISUP 5 (Gleason 4+5), B1 e B7 predizem ISUP 4, a B6 acerta, e a média e o voto produzem ISUP 4; apenas o máximo acerta. A biópsia é fragmentada, com predomínio de estroma e epitélio benigno, Gleason 4 em um fragmento e focos esparsos de Gleason 5; apenas 30 das 36 posições do mosaico têm tecido.
 
-\begin{figure}[H]
+\begin{figure}[!htb]
 	\centering
-	\includegraphics[width=0.8\linewidth]{figuras/mask_discordance}
-	\caption{Exemplo de WSI com discordância (ISUP 5 Real vs Predições 0, 3 e 5).}
-	\label{fig:mask_discordancia}
+	\includegraphics[width=\linewidth]{figuras/xai/caso4_discordancia.jpg}
+	\caption{Caso 4: mosaico de entrada, Grad-CAM dos três membros no limiar ISUP $\geq 5$ e oclusão do \textit{ensemble}.}
+	\label{fig:xai-caso4}
 \end{figure}
 
-A Figura~\ref{fig:mask_discordancia} mostra a sobreposição da máscara de anotação. A biópsia é longa e fragmentada, com predomínio de estroma (cinza) e epitélio benigno (azul), e contém áreas malignas: Gleason 4 (laranja) no fragmento superior direito e focos esparsos de Gleason 5 (vermelho) na extremidade inferior direita.
-
-A predição da B0 sugere dificuldade em extrair características malignas em meio a tecido estromal denso. A B7 detectou o padrão predominante de Gleason 4, mas não os focos de Gleason 5, e atribuiu ISUP 3. A B3 foi o único modelo a acertar o grau, o que indica maior sensibilidade a focos esparsos de alto grau neste caso. Entre as estratégias de \textit{ensemble}, apenas a regra do valor máximo (\textit{max rule}) produziu a predição correta.
-
-Em biópsias fragmentadas como esta, o voto majoritário pode descartar a predição do único modelo que detectou o padrão de alto grau. O caso sugere o uso de estratégias de combinação que considerem regiões de alto risco e que aproveitem a diversidade entre as arquiteturas do \textit{ensemble}.
-
+A discordância não é de localização: nos cinco limiares, os três membros concentram a atribuição no mesmo recorte, no canto superior esquerdo, que também é o que mais sustenta o grau esperado. Os membros diferem na probabilidade do último limiar a partir dessa mesma evidência ($0{,}54$ na B6, $0{,}45$ na B1 e $0{,}07$ na B7). A oclusão desse recorte reduz o grau esperado em $0{,}78$ na B7, $0{,}59$ na B6 e $0{,}47$ no \textit{ensemble}, e é o único que muda a decisão do \textit{ensemble}. Na B1, porém, a oclusão altera o grau esperado em apenas $0{,}047$, apesar de o Grad-CAM destacar o mesmo recorte, o que torna a explicação desse membro instável. O caso aponta para a calibração do limiar ISUP $\geq 5$, e não para a diversidade de arquiteturas, como o fator a tratar.

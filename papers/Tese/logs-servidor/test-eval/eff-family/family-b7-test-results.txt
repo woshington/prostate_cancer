@@ -1,0 +1,49 @@
+EfficientNet-B7 — TEST SET evaluation
+======================================================================
+
+Fixed hyperparameters used to rebuild the model:
+  use_ordinal_loss: False
+  lr: 2.304525419065278e-05
+  dropout_rate: 0.35072850771118336
+  focal_gamma: 1.786408599668473
+  focal_alpha: 0.4258806716166087
+  unfreeze_blocks: 5
+  weight_decay: 0.0004966557873034798
+  batch_size: 4
+  ordinal_weight: 0.0
+  (reference: study best val QWK during original HPO: 0.8498)
+
+Test-set results (bootstrap 1000, 95% CI):
+  Accuracy              :  70.70% ± 1.15%  [68.43%-72.90%]
+  Balanced Accuracy     :  65.81% ± 1.24%  [63.16%-68.08%]
+  Adjacent Acc (±1)     :  94.14% ± 0.58%  [92.94%-95.21%]
+  QW Kappa              :  0.8835 ± 0.0093  [0.8642-0.8996]
+  Linear Kappa          :  0.7951 ± 0.0095  [0.7751-0.8127]
+  Macro F1              :  0.6623 ± 0.0123  [0.6363-0.6848]
+  Macro Precision       :  0.6699 ± 0.0121  [0.6455-0.6929]
+  Macro Recall          :  0.6581 ± 0.0124  [0.6316-0.6808]
+  MCC                   :  0.6360 ± 0.0138  [0.6090-0.6624]
+  MAE                   :  0.3863 ± 0.0178  [0.3529-0.4228]
+  RMSE                  :  0.8192 ± 0.0321  [0.7580-0.8825]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+      ISUP 0     0.8750    0.8750    0.8750       432
+      ISUP 1     0.7429    0.7820    0.7619       399
+      ISUP 2     0.5430    0.5050    0.5233       200
+      ISUP 3     0.5000    0.5676    0.5316       185
+      ISUP 4     0.5638    0.5668    0.5653       187
+      ISUP 5     0.7947    0.6522    0.7164       184
+
+    accuracy                         0.7070      1587
+   macro avg     0.6699    0.6581    0.6623      1587
+weighted avg     0.7102    0.7070    0.7073      1587
+
+Confusion Matrix:
+[[378  43   3   4   4   0]
+ [ 35 312  46   5   1   0]
+ [  4  49 101  39   7   0]
+ [  6   6  28 105  32   8]
+ [  5   8   6  39 106  23]
+ [  4   2   2  18  38 120]]

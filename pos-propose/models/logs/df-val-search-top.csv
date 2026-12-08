@@ -1,0 +1,161 @@
+k,regra,rank,val_qwk,n_familias,df_medio,qwk_medio_membros,membros
+5,media,1,0.9215606451034546,2,0.17436548223350254,0.8912773793097919,eff-b0 + eff-b1-resize + eff-b6 + eff-b7 + resnet-18
+5,media,2,0.9212211966514587,3,0.17614213197969544,0.8960309342284738,densenet-201 + eff-b0 + eff-b1 + eff-b7 + resnet-18
+5,media,3,0.9210854768753052,3,0.18045685279187818,0.8898773708851376,eff-b0 + eff-b5 + eff-b7 + resnet-101 + swin-base
+5,media,4,0.9207032918930054,3,0.16700507614213198,0.8902901953780546,convnext-base + eff-b0 + eff-b2 + eff-b7 + swin-base
+5,media,5,0.9206964373588562,2,0.17208121827411166,0.8873911092769167,eff-b0 + eff-b1-resize + eff-b2 + eff-b7 + swin-base
+5,media,6,0.9206871390342712,3,0.18561759729272417,0.8886283724741846,eff-b0 + eff-b7 + resnet-101 + resnet-34 + swin-base
+5,media,7,0.9205941557884216,3,0.16886632825719122,0.8941764654109299,convnext-base + eff-b0 + eff-b6 + eff-b7 + resnet-18
+5,media,8,0.9205793738365173,4,0.17495769881556683,0.8925456226461611,densenet-201 + eff-b0 + eff-b7 + resnet-50 + swin-base
+5,media,9,0.9205512404441833,2,0.1700507614213198,0.8897757515048011,convnext-base + eff-b0 + eff-b1-resize + eff-b6 + eff-b7
+5,media,10,0.9204286932945251,3,0.17174280879864637,0.8908887118905591,convnext-base + eff-b0 + eff-b2 + eff-b7 + resnet-101
+5,media,11,0.9203342795372009,3,0.16878172588832488,0.8958398342511638,densenet-161 + eff-b0 + eff-b6 + eff-b7 + resnet-18
+5,media,12,0.9202888607978821,3,0.1839255499153976,0.8900221227509215,densenet-201 + eff-b0 + eff-b1-resize + eff-b7 + resnet-18
+5,media,13,0.9202876091003418,3,0.172419627749577,0.8911505981027638,eff-b0 + eff-b2 + eff-b7 + resnet-101 + swin-base
+5,media,14,0.9202088117599487,4,0.18553299492385786,0.8898901551545034,densenet-121 + eff-b0 + eff-b7 + resnet-101 + swin-base
+5,media,15,0.9201501607894897,3,0.16903553299492385,0.8886215892632521,eff-b0 + eff-b2 + eff-b6 + resnet-34 + swin-base
+5,media,16,0.9200884699821472,3,0.17944162436548222,0.8911866376215526,eff-b0 + eff-b7 + resnet-101 + resnet-50 + swin-base
+5,media,17,0.9200762510299683,2,0.1614213197969543,0.893502953474038,convnext-base + eff-b0 + eff-b2 + eff-b6 + eff-b7
+5,media,18,0.920038640499115,3,0.1807952622673435,0.8873228583999481,eff-b0 + eff-b5 + eff-b7 + resnet-34 + swin-base
+5,media,19,0.9200283288955688,3,0.1713197969543147,0.8909807278454587,convnext-base + eff-b0 + eff-b6 + eff-b7 + resnet-34
+5,media,20,0.9200246334075928,1,0.16632825719120134,0.8951576553489915,eff-b0 + eff-b2 + eff-b3 + eff-b6 + eff-b7
+5,media_ponderada,1,0.921109139919281,3,0.17614213197969544,0.8960309342284738,densenet-201 + eff-b0 + eff-b1 + eff-b7 + resnet-18
+5,media_ponderada,2,0.92093825340271,4,0.18553299492385786,0.8898901551545034,densenet-121 + eff-b0 + eff-b7 + resnet-101 + swin-base
+5,media_ponderada,3,0.9209139943122864,2,0.17436548223350254,0.8912773793097919,eff-b0 + eff-b1-resize + eff-b6 + eff-b7 + resnet-18
+5,media_ponderada,4,0.9207032918930054,3,0.16700507614213198,0.8902901953780546,convnext-base + eff-b0 + eff-b2 + eff-b7 + swin-base
+5,media_ponderada,5,0.9206870198249817,3,0.172419627749577,0.8911505981027638,eff-b0 + eff-b2 + eff-b7 + resnet-101 + swin-base
+5,media_ponderada,6,0.9206687808036804,3,0.18045685279187818,0.8898773708851376,eff-b0 + eff-b5 + eff-b7 + resnet-101 + swin-base
+5,media_ponderada,7,0.9206538200378418,3,0.1760575296108291,0.8874526524413835,eff-b0 + eff-b1-resize + eff-b6 + resnet-50 + swin-base
+5,media_ponderada,8,0.9205793738365173,4,0.17495769881556683,0.8925456226461611,densenet-201 + eff-b0 + eff-b7 + resnet-50 + swin-base
+5,media_ponderada,9,0.9205304384231567,3,0.18561759729272417,0.8886283724741846,eff-b0 + eff-b7 + resnet-101 + resnet-34 + swin-base
+5,media_ponderada,10,0.9204286932945251,3,0.17174280879864637,0.8908887118905591,convnext-base + eff-b0 + eff-b2 + eff-b7 + resnet-101
+5,media_ponderada,11,0.9203588366508484,2,0.17208121827411166,0.8873911092769167,eff-b0 + eff-b1-resize + eff-b2 + eff-b7 + swin-base
+5,media_ponderada,12,0.9202888607978821,3,0.1839255499153976,0.8900221227509215,densenet-201 + eff-b0 + eff-b1-resize + eff-b7 + resnet-18
+5,media_ponderada,13,0.9202491641044617,3,0.16878172588832488,0.8958398342511638,densenet-161 + eff-b0 + eff-b6 + eff-b7 + resnet-18
+5,media_ponderada,14,0.9202336072921753,2,0.1614213197969543,0.893502953474038,convnext-base + eff-b0 + eff-b2 + eff-b6 + eff-b7
+5,media_ponderada,15,0.9202291965484619,3,0.17944162436548222,0.8911866376215526,eff-b0 + eff-b7 + resnet-101 + resnet-50 + swin-base
+5,media_ponderada,16,0.9202096462249756,3,0.1713197969543147,0.8909807278454587,convnext-base + eff-b0 + eff-b6 + eff-b7 + resnet-34
+5,media_ponderada,17,0.9201732873916626,2,0.1700507614213198,0.8897757515048011,convnext-base + eff-b0 + eff-b1-resize + eff-b6 + eff-b7
+5,media_ponderada,18,0.9201501607894897,3,0.16903553299492385,0.8886215892632521,eff-b0 + eff-b2 + eff-b6 + resnet-34 + swin-base
+5,media_ponderada,19,0.920086145401001,3,0.18257191201353637,0.86864653620848,densenet-201 + eff-b0 + eff-b7 + swin-base + swin-small
+5,media_ponderada,20,0.920038640499115,3,0.1807952622673435,0.8873228583999481,eff-b0 + eff-b5 + eff-b7 + resnet-34 + swin-base
+6,media,1,0.9215011596679688,3,0.16931754089114495,0.8925927851880182,convnext-base + eff-b0 + eff-b2 + eff-b6 + eff-b7 + resnet-101
+6,media,2,0.9211714863777161,4,0.17377326565143825,0.8945047711661057,densenet-201 + eff-b0 + eff-b6 + eff-b7 + resnet-18 + swin-base
+6,media,3,0.9209057092666626,3,0.1795826283135928,0.891587781499907,densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b6 + resnet-18
+6,media,4,0.9209052324295044,3,0.1779469825155104,0.8873580231426627,convnext-base + eff-b0 + eff-b1-resize + eff-b6 + eff-b7 + resnet-34
+6,media,5,0.9208794236183167,4,0.18116187253243093,0.8790700796915392,convnext-small + eff-b0 + eff-b2 + eff-b7 + resnet-101 + swin-base
+6,media,6,0.9208659529685974,4,0.17653694303440495,0.8920767702980356,convnext-base + densenet-121 + eff-b0 + eff-b6 + eff-b7 + resnet-18
+6,media,7,0.9208528399467468,3,0.17044557247602934,0.8949766292126841,densenet-201 + eff-b0 + eff-b2 + eff-b6 + eff-b7 + resnet-18
+6,media,8,0.920799970626831,3,0.16683587140439932,0.8944972536634298,convnext-base + eff-b0 + eff-b1 + eff-b6 + eff-b7 + resnet-50
+6,media,9,0.920701801776886,3,0.17676254935138183,0.8912435232412738,eff-b0 + eff-b6 + eff-b7 + resnet-18 + resnet-34 + swin-base
+6,media,10,0.9206798076629639,2,0.16813310772701634,0.8894598778331454,convnext-base + eff-b0 + eff-b1-resize + eff-b2 + eff-b6 + eff-b7
+6,media,11,0.9205998778343201,4,0.1763113367174281,0.8939824335461237,convnext-base + densenet-201 + eff-b0 + eff-b1 + eff-b7 + resnet-18
+6,media,12,0.9205941557884216,3,0.17687535250987024,0.8895763090252776,eff-b0 + eff-b2 + eff-b4 + eff-b7 + resnet-101 + swin-base
+6,media,13,0.920583963394165,3,0.18189509306260573,0.889660865213754,densenet-121 + eff-b0 + eff-b1-resize + eff-b6 + eff-b7 + resnet-18
+6,media,14,0.9205639362335205,3,0.1712351945854484,0.8946937831409377,densenet-201 + eff-b0 + eff-b1 + eff-b2 + eff-b6 + resnet-18
+6,media,15,0.9205378293991089,4,0.18025944726452342,0.8917606545746383,densenet-121 + eff-b0 + eff-b6 + eff-b7 + resnet-101 + swin-base
+6,media,16,0.92046719789505,2,0.1824027072758037,0.8880781526317357,eff-b0 + eff-b1-resize + eff-b6 + eff-b7 + resnet-34 + resnet-50
+6,media,17,0.9204447865486145,3,0.17540891144952064,0.893915606531329,densenet-201 + eff-b0 + eff-b5 + eff-b6 + eff-b7 + resnet-18
+6,media,18,0.9204357266426086,3,0.17975183305132544,0.8891026523731322,convnext-base + densenet-201 + eff-b0 + eff-b1-resize + eff-b3 + eff-b7
+6,media,19,0.920430600643158,2,0.17439368302312463,0.8941549486955268,eff-b0 + eff-b1 + eff-b4 + eff-b6 + eff-b7 + resnet-101
+6,media,20,0.9204230308532715,3,0.18510998307952622,0.8891265109801861,densenet-121 + eff-b0 + eff-b1-resize + eff-b6 + eff-b7 + resnet-101
+6,media_ponderada,1,0.9216823577880859,3,0.16931754089114495,0.8925927851880182,convnext-base + eff-b0 + eff-b2 + eff-b6 + eff-b7 + resnet-101
+6,media_ponderada,2,0.9214273691177368,3,0.1795826283135928,0.891587781499907,densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b6 + resnet-18
+6,media_ponderada,3,0.9211714863777161,4,0.17377326565143825,0.8945047711661057,densenet-201 + eff-b0 + eff-b6 + eff-b7 + resnet-18 + swin-base
+6,media_ponderada,4,0.921153724193573,3,0.18336153412295544,0.8707197108990373,eff-b0 + eff-b2 + eff-b7 + resnet-101 + swin-base + swin-small
+6,media_ponderada,5,0.9210463166236877,4,0.18116187253243093,0.8790700796915392,convnext-small + eff-b0 + eff-b2 + eff-b7 + resnet-101 + swin-base
+6,media_ponderada,6,0.9209052324295044,3,0.1779469825155104,0.8873580231426627,convnext-base + eff-b0 + eff-b1-resize + eff-b6 + eff-b7 + resnet-34
+6,media_ponderada,7,0.9208659529685974,4,0.17653694303440495,0.8920767702980356,convnext-base + densenet-121 + eff-b0 + eff-b6 + eff-b7 + resnet-18
+6,media_ponderada,8,0.9208604693412781,2,0.16813310772701634,0.8894598778331454,convnext-base + eff-b0 + eff-b1-resize + eff-b2 + eff-b6 + eff-b7
+6,media_ponderada,9,0.9208528399467468,3,0.17044557247602934,0.8949766292126841,densenet-201 + eff-b0 + eff-b2 + eff-b6 + eff-b7 + resnet-18
+6,media_ponderada,10,0.9207763671875,3,0.16683587140439932,0.8944972536634298,convnext-base + eff-b0 + eff-b1 + eff-b6 + eff-b7 + resnet-50
+6,media_ponderada,11,0.9207346439361572,3,0.18996051889452906,0.8714085325714164,eff-b0 + eff-b3 + eff-b7 + resnet-101 + swin-base + swin-small
+6,media_ponderada,12,0.9206727743148804,3,0.17687535250987024,0.8933722836455985,eff-b0 + eff-b6 + eff-b7 + resnet-101 + resnet-18 + swin-base
+6,media_ponderada,13,0.9206725358963013,3,0.17366046249294978,0.8946725301028726,densenet-201 + eff-b0 + eff-b1 + eff-b2 + eff-b7 + resnet-18
+6,media_ponderada,14,0.9206309914588928,3,0.17676254935138183,0.8912435232412738,eff-b0 + eff-b6 + eff-b7 + resnet-18 + resnet-34 + swin-base
+6,media_ponderada,15,0.920583963394165,3,0.18189509306260573,0.889660865213754,densenet-121 + eff-b0 + eff-b1-resize + eff-b6 + eff-b7 + resnet-18
+6,media_ponderada,16,0.9205639362335205,3,0.1712351945854484,0.8946937831409377,densenet-201 + eff-b0 + eff-b1 + eff-b2 + eff-b6 + resnet-18
+6,media_ponderada,17,0.9205524325370789,4,0.1763113367174281,0.8939824335461237,convnext-base + densenet-201 + eff-b0 + eff-b1 + eff-b7 + resnet-18
+6,media_ponderada,18,0.9205378293991089,4,0.18025944726452342,0.8917606545746383,densenet-121 + eff-b0 + eff-b6 + eff-b7 + resnet-101 + swin-base
+6,media_ponderada,19,0.920507550239563,3,0.18155668358714053,0.8925919284504548,densenet-201 + eff-b0 + eff-b1 + eff-b6 + resnet-18 + resnet-34
+6,media_ponderada,20,0.9204920530319214,3,0.17738296672306827,0.8936115074215175,densenet-201 + eff-b0 + eff-b1 + eff-b5 + eff-b7 + resnet-18
+7,media,1,0.9220728278160095,3,0.17790669567319314,0.8908425927861972,densenet-201 + eff-b0 + eff-b1-resize + eff-b2 + eff-b6 + eff-b7 + resnet-101
+7,media,2,0.9218249320983887,4,0.1839900088631053,0.8880963354766772,densenet-201 + eff-b0 + eff-b1-resize + eff-b5 + eff-b7 + resnet-18 + swin-base
+7,media,3,0.9217036366462708,3,0.17629522198050118,0.8910581712106157,densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b2 + eff-b6 + resnet-18
+7,media,4,0.9213683009147644,3,0.1739182982837805,0.8892573158223989,convnext-base + eff-b0 + eff-b1-resize + eff-b2 + eff-b6 + eff-b7 + resnet-101
+7,media,5,0.921305239200592,2,0.17681895093062608,0.8889420596171494,eff-b0 + eff-b1-resize + eff-b2 + eff-b5 + eff-b6 + eff-b7 + resnet-50
+7,media,6,0.9212785959243774,4,0.1786318588349045,0.8906537214564055,densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b6 + resnet-18 + swin-base
+7,media,7,0.9212774038314819,3,0.1850374667633551,0.8912367967471212,densenet-121 + densenet-169 + eff-b0 + eff-b6 + eff-b7 + resnet-101 + resnet-18
+7,media,8,0.9212520122528076,2,0.17214567722181937,0.8946219153099297,eff-b0 + eff-b1 + eff-b2 + eff-b6 + eff-b7 + resnet-101 + resnet-18
+7,media,9,0.9212273955345154,5,0.18290226412053823,0.888414272154911,convnext-base + densenet-201 + eff-b0 + eff-b1-resize + eff-b7 + resnet-18 + swin-base
+7,media,10,0.9212058186531067,4,0.19140278784948833,0.8858227974080303,densenet-121 + densenet-201 + eff-b0 + eff-b1-resize + eff-b7 + resnet-34 + swin-base
+7,media,11,0.9211742877960205,4,0.17818870356941424,0.8890057834892673,densenet-201 + eff-b0 + eff-b1-resize + eff-b2 + eff-b7 + resnet-18 + swin-base
+7,media,12,0.9211516380310059,3,0.17879300620417368,0.8890179410110616,densenet-201 + eff-b0 + eff-b1-resize + eff-b2 + eff-b6 + eff-b7 + resnet-34
+7,media,13,0.9210891723632812,4,0.18008218515832727,0.8917568583326577,densenet-201 + eff-b0 + eff-b6 + eff-b7 + resnet-18 + resnet-34 + swin-base
+7,media,14,0.9210602045059204,3,0.1728708403835307,0.8904150809915511,densenet-201 + eff-b0 + eff-b1-resize + eff-b2 + eff-b6 + eff-b7 + swin-base
+7,media,15,0.9209704399108887,4,0.18318427201675933,0.888165773296867,convnext-base + densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b7 + resnet-34
+7,media,16,0.9209023118019104,4,0.18330513254371122,0.8896757147314548,convnext-base + densenet-121 + eff-b0 + eff-b6 + eff-b7 + resnet-18 + resnet-34
+7,media,17,0.920892596244812,3,0.17218596406413667,0.8894470578755297,eff-b0 + eff-b1-resize + eff-b2 + eff-b6 + eff-b7 + resnet-50 + swin-base
+7,media,18,0.9208728671073914,4,0.1755297719764725,0.8922584891864753,densenet-201 + eff-b0 + eff-b2 + eff-b3 + eff-b7 + resnet-18 + swin-base
+7,media,19,0.9207948446273804,4,0.17806784304246234,0.8924155565679446,densenet-201 + eff-b0 + eff-b1 + eff-b4 + eff-b7 + resnet-18 + swin-base
+7,media,20,0.920789361000061,4,0.1802433325275965,0.8926581316757426,densenet-121 + densenet-201 + eff-b0 + eff-b6 + eff-b7 + resnet-18 + swin-base
+7,media_ponderada,1,0.922191321849823,3,0.17790669567319314,0.8908425927861972,densenet-201 + eff-b0 + eff-b1-resize + eff-b2 + eff-b6 + eff-b7 + resnet-101
+7,media_ponderada,2,0.9219658374786377,4,0.1839900088631053,0.8880963354766772,densenet-201 + eff-b0 + eff-b1-resize + eff-b5 + eff-b7 + resnet-18 + swin-base
+7,media_ponderada,3,0.9218587875366211,3,0.17629522198050118,0.8910581712106157,densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b2 + eff-b6 + resnet-18
+7,media_ponderada,4,0.921817421913147,2,0.17214567722181937,0.8946219153099297,eff-b0 + eff-b1 + eff-b2 + eff-b6 + eff-b7 + resnet-101 + resnet-18
+7,media_ponderada,5,0.9214430451393127,3,0.1850374667633551,0.8912367967471212,densenet-121 + densenet-169 + eff-b0 + eff-b6 + eff-b7 + resnet-101 + resnet-18
+7,media_ponderada,6,0.9213683009147644,3,0.1739182982837805,0.8892573158223989,convnext-base + eff-b0 + eff-b1-resize + eff-b2 + eff-b6 + eff-b7 + resnet-101
+7,media_ponderada,7,0.9212785959243774,4,0.1786318588349045,0.8906537214564055,densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b6 + resnet-18 + swin-base
+7,media_ponderada,8,0.9212166666984558,3,0.1728708403835307,0.8904150809915511,densenet-201 + eff-b0 + eff-b1-resize + eff-b2 + eff-b6 + eff-b7 + swin-base
+7,media_ponderada,9,0.9211742877960205,4,0.17818870356941424,0.8890057834892673,densenet-201 + eff-b0 + eff-b1-resize + eff-b2 + eff-b7 + resnet-18 + swin-base
+7,media_ponderada,10,0.9211264848709106,4,0.18318427201675933,0.888165773296867,convnext-base + densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b7 + resnet-34
+7,media_ponderada,11,0.9209023118019104,4,0.18330513254371122,0.8896757147314548,convnext-base + densenet-121 + eff-b0 + eff-b6 + eff-b7 + resnet-18 + resnet-34
+7,media_ponderada,12,0.9208976030349731,5,0.18290226412053823,0.888414272154911,convnext-base + densenet-201 + eff-b0 + eff-b1-resize + eff-b7 + resnet-18 + swin-base
+7,media_ponderada,13,0.920892596244812,3,0.17218596406413667,0.8894470578755297,eff-b0 + eff-b1-resize + eff-b2 + eff-b6 + eff-b7 + resnet-50 + swin-base
+7,media_ponderada,14,0.9208765029907227,4,0.18008218515832727,0.8917568583326577,densenet-201 + eff-b0 + eff-b6 + eff-b7 + resnet-18 + resnet-34 + swin-base
+7,media_ponderada,15,0.9208256006240845,4,0.1755297719764725,0.8922584891864753,densenet-201 + eff-b0 + eff-b2 + eff-b3 + eff-b7 + resnet-18 + swin-base
+7,media_ponderada,16,0.9207908511161804,3,0.1734348561759729,0.8924006828982051,convnext-base + eff-b0 + eff-b2 + eff-b6 + eff-b7 + resnet-101 + resnet-18
+7,media_ponderada,17,0.920789361000061,4,0.1802433325275965,0.8926581316757426,densenet-121 + densenet-201 + eff-b0 + eff-b6 + eff-b7 + resnet-18 + swin-base
+7,media_ponderada,18,0.9207545518875122,3,0.17665780356135685,0.8930625814299527,densenet-121 + densenet-201 + eff-b0 + eff-b2 + eff-b6 + eff-b7 + resnet-18
+7,media_ponderada,19,0.9207509756088257,3,0.1754894851341552,0.892392813780584,eff-b0 + eff-b1 + eff-b6 + eff-b7 + resnet-18 + resnet-34 + swin-base
+7,media_ponderada,20,0.9207071661949158,3,0.17448231407622272,0.8894443774025451,eff-b0 + eff-b1-resize + eff-b2 + eff-b6 + eff-b7 + resnet-101 + swin-base
+8,media,1,0.9214714765548706,4,0.17811820159535893,0.8942948909713748,densenet-201 + eff-b0 + eff-b1 + eff-b6 + eff-b7 + resnet-101 + resnet-18 + swin-base
+8,media,2,0.9214357137680054,4,0.18827048585931833,0.8880895365118324,densenet-201 + eff-b0 + eff-b1-resize + eff-b5 + eff-b7 + resnet-101 + resnet-18 + swin-base
+8,media,3,0.9214349389076233,3,0.17591249697848682,0.8884554723144304,eff-b0 + eff-b1-resize + eff-b2 + eff-b5 + eff-b6 + eff-b7 + resnet-50 + swin-base
+8,media,4,0.9213753938674927,4,0.17990089436789944,0.8895113029476969,densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b5 + eff-b6 + resnet-18 + swin-base
+8,media,5,0.9212427735328674,4,0.17796712593666905,0.8885218685341035,densenet-201 + eff-b0 + eff-b1-resize + eff-b2 + eff-b6 + eff-b7 + resnet-34 + swin-base
+8,media,6,0.9212157726287842,4,0.18349649504471838,0.8877261015230871,densenet-201 + eff-b0 + eff-b1-resize + eff-b5 + eff-b6 + eff-b7 + resnet-34 + swin-base
+8,media,7,0.9210844039916992,3,0.18177423253565386,0.886607868747894,densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b2 + eff-b7 + resnet-152 + resnet-34
+8,media,8,0.921047568321228,4,0.1766678752719362,0.8928688850286776,densenet-201 + eff-b0 + eff-b2 + eff-b6 + eff-b7 + resnet-101 + resnet-18 + swin-base
+8,media,9,0.9210371971130371,4,0.18283176214648295,0.8888853035228488,densenet-201 + eff-b0 + eff-b1-resize + eff-b2 + eff-b7 + resnet-101 + resnet-18 + swin-base
+8,media,10,0.9209908246994019,3,0.17968938844573362,0.8930450613672478,densenet-121 + densenet-201 + eff-b0 + eff-b1 + eff-b5 + eff-b6 + eff-b7 + resnet-18
+8,media,11,0.9209060072898865,4,0.1843123036016437,0.8887306789408511,densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b6 + resnet-18 + resnet-34 + swin-base
+8,media,12,0.9208207130432129,3,0.1832849891225526,0.8866669467427586,eff-b0 + eff-b1 + eff-b1-resize + eff-b5 + eff-b6 + resnet-34 + resnet-50 + swin-base
+8,media,13,0.9207506775856018,4,0.18047498187092098,0.8879056783438228,convnext-base + densenet-201 + eff-b0 + eff-b1-resize + eff-b2 + eff-b5 + eff-b7 + resnet-18
+8,media,14,0.9207471609115601,5,0.17890379502054632,0.8883475518199054,convnext-base + densenet-201 + eff-b0 + eff-b1-resize + eff-b2 + eff-b7 + resnet-18 + swin-base
+8,media,15,0.920723557472229,4,0.18319434372733864,0.8903272492440948,densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b6 + resnet-101 + resnet-18 + swin-base
+8,media,16,0.9206889867782593,4,0.18346627991298042,0.8918688549666913,densenet-201 + eff-b0 + eff-b1 + eff-b4 + eff-b7 + resnet-101 + resnet-18 + swin-base
+8,media,17,0.920619785785675,4,0.18065627266134882,0.8864516163435918,densenet-169 + eff-b0 + eff-b1-resize + eff-b2 + eff-b5 + eff-b7 + resnet-18 + swin-base
+8,media,18,0.9206176400184631,3,0.1796893884457336,0.8951708176138929,densenet-161 + densenet-201 + eff-b0 + eff-b1 + eff-b6 + eff-b7 + resnet-101 + resnet-18
+8,media,19,0.9205724000930786,3,0.178057771331883,0.8884531269005689,eff-b0 + eff-b1-resize + eff-b2 + eff-b5 + eff-b6 + eff-b7 + resnet-101 + swin-base
+8,media,20,0.9205600023269653,5,0.174492385786802,0.8923237695777549,convnext-tiny + densenet-169 + eff-b0 + eff-b1 + eff-b6 + eff-b7 + resnet-18 + swin-base
+8,media_ponderada,1,0.9216625094413757,4,0.18827048585931833,0.8880895365118324,densenet-201 + eff-b0 + eff-b1-resize + eff-b5 + eff-b7 + resnet-101 + resnet-18 + swin-base
+8,media_ponderada,2,0.9214841723442078,4,0.17990089436789944,0.8895113029476969,densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b5 + eff-b6 + resnet-18 + swin-base
+8,media_ponderada,3,0.9214714765548706,4,0.17811820159535893,0.8942948909713748,densenet-201 + eff-b0 + eff-b1 + eff-b6 + eff-b7 + resnet-101 + resnet-18 + swin-base
+8,media_ponderada,4,0.9213657975196838,4,0.18283176214648295,0.8888853035228488,densenet-201 + eff-b0 + eff-b1-resize + eff-b2 + eff-b7 + resnet-101 + resnet-18 + swin-base
+8,media_ponderada,5,0.9213575124740601,4,0.1843123036016437,0.8887306789408511,densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b6 + resnet-18 + resnet-34 + swin-base
+8,media_ponderada,6,0.9212646484375,3,0.18177423253565386,0.886607868747894,densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b2 + eff-b7 + resnet-152 + resnet-34
+8,media_ponderada,7,0.9212465286254883,3,0.17591249697848682,0.8884554723144304,eff-b0 + eff-b1-resize + eff-b2 + eff-b5 + eff-b6 + eff-b7 + resnet-50 + swin-base
+8,media_ponderada,8,0.9211633205413818,4,0.17796712593666905,0.8885218685341035,densenet-201 + eff-b0 + eff-b1-resize + eff-b2 + eff-b6 + eff-b7 + resnet-34 + swin-base
+8,media_ponderada,9,0.9211065769195557,4,0.18349649504471838,0.8877261015230871,densenet-201 + eff-b0 + eff-b1-resize + eff-b5 + eff-b6 + eff-b7 + resnet-34 + swin-base
+8,media_ponderada,10,0.9210498929023743,3,0.17796712593666905,0.8898651964826307,densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b2 + eff-b5 + eff-b6 + resnet-18
+8,media_ponderada,11,0.921047568321228,4,0.1766678752719362,0.8928688850286776,densenet-201 + eff-b0 + eff-b2 + eff-b6 + eff-b7 + resnet-101 + resnet-18 + swin-base
+8,media_ponderada,12,0.9209908246994019,3,0.17968938844573362,0.8930450613672478,densenet-121 + densenet-201 + eff-b0 + eff-b1 + eff-b5 + eff-b6 + eff-b7 + resnet-18
+8,media_ponderada,13,0.920946478843689,4,0.1814720812182741,0.8904229205378213,densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b3 + eff-b6 + resnet-101 + swin-base
+8,media_ponderada,14,0.9207471609115601,5,0.17890379502054632,0.8883475518199054,convnext-base + densenet-201 + eff-b0 + eff-b1-resize + eff-b2 + eff-b7 + resnet-18 + swin-base
+8,media_ponderada,15,0.9207381010055542,3,0.1834964950447184,0.8880908028955135,densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b5 + eff-b7 + swin-base + swin-tiny
+8,media_ponderada,16,0.920723557472229,4,0.18319434372733864,0.8903272492440948,densenet-201 + eff-b0 + eff-b1 + eff-b1-resize + eff-b6 + resnet-101 + resnet-18 + swin-base
+8,media_ponderada,17,0.9206889867782593,4,0.18346627991298042,0.8918688549666913,densenet-201 + eff-b0 + eff-b1 + eff-b4 + eff-b7 + resnet-101 + resnet-18 + swin-base
+8,media_ponderada,18,0.9206652045249939,3,0.17273990814599952,0.893425346045613,eff-b0 + eff-b1 + eff-b2 + eff-b6 + eff-b7 + resnet-101 + resnet-18 + swin-base
+8,media_ponderada,19,0.9205777645111084,3,0.1832849891225526,0.8866669467427586,eff-b0 + eff-b1 + eff-b1-resize + eff-b5 + eff-b6 + resnet-34 + resnet-50 + swin-base
+8,media_ponderada,20,0.9205724000930786,3,0.178057771331883,0.8884531269005689,eff-b0 + eff-b1-resize + eff-b2 + eff-b5 + eff-b6 + eff-b7 + resnet-101 + swin-base

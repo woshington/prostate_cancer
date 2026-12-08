@@ -1,0 +1,49 @@
+ConvNeXt-Small — TEST SET evaluation
+======================================================================
+
+Fixed hyperparameters used to rebuild the model:
+  use_ordinal_loss: False
+  lr: 0.000462258900102083
+  dropout_rate: 0.20616955533913808
+  focal_gamma: 1.5454749016213019
+  focal_alpha: 0.24672360788274705
+  unfreeze_blocks: 2
+  weight_decay: 3.752055855124284e-05
+  batch_size: 8
+  ordinal_weight: 0.0
+  (reference: study best val QWK during original HPO: 0.6997)
+
+Test-set results (bootstrap 1000, 95% CI):
+  Accuracy              :  57.91% ± 1.25%  [55.39%-60.37%]
+  Balanced Accuracy     :  51.23% ± 1.27%  [48.78%-53.60%]
+  Adjacent Acc (±1)     :  89.79% ± 0.76%  [88.34%-91.18%]
+  QW Kappa              :  0.7925 ± 0.0138  [0.7628-0.8175]
+  Linear Kappa          :  0.6793 ± 0.0122  [0.6552-0.7006]
+  Macro F1              :  0.5172 ± 0.0130  [0.4915-0.5408]
+  Macro Precision       :  0.5286 ± 0.0134  [0.5014-0.5525]
+  Macro Recall          :  0.5123 ± 0.0127  [0.4878-0.5360]
+  MCC                   :  0.4743 ± 0.0149  [0.4436-0.5042]
+  MAE                   :  0.6011 ± 0.0228  [0.5608-0.6471]
+  RMSE                  :  1.0913 ± 0.0361  [1.0246-1.1664]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+      ISUP 0     0.7617    0.8287    0.7938       432
+      ISUP 1     0.6070    0.6541    0.6297       399
+      ISUP 2     0.3889    0.3500    0.3684       200
+      ISUP 3     0.4000    0.3784    0.3889       185
+      ISUP 4     0.3881    0.4171    0.4021       187
+      ISUP 5     0.6260    0.4457    0.5206       184
+
+    accuracy                         0.5791      1587
+   macro avg     0.5286    0.5123    0.5172      1587
+weighted avg     0.5739    0.5791    0.5739      1587
+
+Confusion Matrix:
+[[358  59   2   5   7   1]
+ [ 67 261  62   7   2   0]
+ [ 11  72  70  36   8   3]
+ [  8  17  36  70  41  13]
+ [ 17  17   7  36  78  32]
+ [  9   4   3  21  65  82]]

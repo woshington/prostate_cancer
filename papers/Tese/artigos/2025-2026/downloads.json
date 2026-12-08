@@ -1,0 +1,37 @@
+[
+  {
+    "key": "butt2026",
+    "url": "https://www.nature.com/articles/s41598-026-39196-x.pdf",
+    "file": "butt2026.pdf",
+    "pdf": true,
+    "bytes": 3846150
+  },
+  {
+    "key": "erdem2025",
+    "url": "https://link.springer.com/content/pdf/10.1140/epjs/s11734-025-01510-5.pdf",
+    "file": "erdem2025.pdf",
+    "pdf": true,
+    "bytes": 1613922
+  },
+  {
+    "key": "mai2025",
+    "url": "https://qims.amegroups.org/article/download/135642/100910",
+    "file": "mai2025.html",
+    "pdf": false,
+    "bytes": 0
+  },
+  {
+    "key": "ebbert2025",
+    "url": "https://arxiv.org/pdf/2512.14922",
+    "file": "ebbert2025.pdf",
+    "pdf": true,
+    "bytes": 10340730
+  },
+  {
+    "key": "hopson2025",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12858358/pdf/main.pdf",
+    "file": "hopson2025.html",
+    "pdf": false,
+    "bytes": 1817
+  }
+]
